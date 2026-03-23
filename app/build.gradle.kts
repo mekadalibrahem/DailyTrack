@@ -37,6 +37,8 @@ dependencies {
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
+    implementation(libs.recyclerview)
+    implementation(libs.fragment)
     annotationProcessor(libs.room.compiler)
     implementation(libs.room.runtime)
 //    implementation(libs.room.testing)
