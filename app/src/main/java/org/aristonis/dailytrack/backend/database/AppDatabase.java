@@ -10,8 +10,7 @@ import org.aristonis.dailytrack.backend.database.entities.HabitLog;
 
 @Database(
         entities = {Habit.class, HabitLog.class},
-        version = 1,
-        exportSchema = true
+        version = 1
 )
 public abstract class AppDatabase extends RoomDatabase {
     public abstract HabitDao habitDao();

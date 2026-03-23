@@ -1,6 +1,5 @@
 package org.aristonis.dailytrack.backend.database.entities;
 
-import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
@@ -23,6 +22,36 @@ public class HabitLog {
     public int count = 1;
 
     @ColumnInfo(name = "date")
-    @NonNull
     public long date;
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public int getHabitId() {
+        return habitId;
+    }
+
+    public void setHabitId(int habitId) {
+        this.habitId = habitId;
+    }
+
+    public int getCount() {
+        return count;
+    }
+
+    public void setCount(int count) {
+        this.count = count;
+    }
+
+    public long getDate() {
+        return date;
+    }
+
+    public void setDate(long date) {
+        this.date = date;
+    }
 }

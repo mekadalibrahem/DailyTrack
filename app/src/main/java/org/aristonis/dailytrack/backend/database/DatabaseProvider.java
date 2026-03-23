@@ -12,9 +12,7 @@ public class DatabaseProvider {
                                     AppDatabase.class,
                                     "habits.db"
                             )
-                            // .addMigrations(Migrations.MIGRATION_1_2)           // add here (chain more later)
-                             .fallbackToDestructiveMigration()               // only for dev; never production
-                             .allowMainThreadQueries()                       // avoid in prod
+                            .allowMainThreadQueries()
                             .build();
                 }
             }

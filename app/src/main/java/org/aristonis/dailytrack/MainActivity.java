@@ -1,18 +1,17 @@
 package org.aristonis.dailytrack;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import org.aristonis.dailytrack.backend.database.AppDatabase;
-import org.aristonis.dailytrack.backend.database.DatabaseProvider;
-import org.aristonis.dailytrack.backend.database.daos.HabitDao;
 
 public class MainActivity extends AppCompatActivity {
-
+    private static final int SPLASH_SCREEN_TIME_OUT = 2000;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -23,5 +22,15 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        AppManager appManager = new AppManager(getApplicationContext());
+        appManager.initApp();
+        new Handler().postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                Intent i = new Intent(MainActivity.this,HomeActivity.class);
+                startActivity(i);
+                finish();
+            }
+        }, SPLASH_SCREEN_TIME_OUT);
     }
 }
