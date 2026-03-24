@@ -29,4 +29,7 @@ public class AppManager {
     public AppDatabase getDb() {
         return db;
     }
+    public static AppDatabase getDB(Context context){
+        return  DatabaseProvider.getDatabase(context);
+    }
 }

@@ -11,6 +11,7 @@ roomCompiler = "2.8.4"
 roomRuntime = "2.8.4"
 recyclerview = "1.4.0"
 fragment = "1.8.9"
+navigationFragment = "2.9.7"
 #roomTesting = "2.8.4"
 
 [libraries]
@@ -25,6 +26,7 @@ room-compiler = { group = "androidx.room", name = "room-compiler", version.ref =
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "roomRuntime" }
 recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
 fragment = { group = "androidx.fragment", name = "fragment", version.ref = "fragment" }
+navigation-fragment = { group = "androidx.navigation", name = "navigation-fragment", version.ref = "navigationFragment" }
 #room-testing = { group = "androidx.room", name = "room-testing", version.ref = "roomTesting" }
 
 [plugins]

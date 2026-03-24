@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">DailyTrack</string>
+    <string name="Habits">Habits</string>
+    <string name="habit_title">Habit title</string>
 </resources>
