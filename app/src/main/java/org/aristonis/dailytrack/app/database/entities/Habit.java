@@ -1,4 +1,4 @@
-package org.aristonis.dailytrack.backend.database.entities;
+package org.aristonis.dailytrack.app.database.entities;
 
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;

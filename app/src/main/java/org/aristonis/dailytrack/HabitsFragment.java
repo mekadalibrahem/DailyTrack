@@ -12,10 +12,10 @@ import android.view.ViewGroup;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
-import org.aristonis.dailytrack.adabters.HabitAdapter;
-import org.aristonis.dailytrack.app.AppManager;
-import org.aristonis.dailytrack.backend.database.AppDatabase;
-import org.aristonis.dailytrack.backend.database.entities.Habit;
+import org.aristonis.dailytrack.app.adapters.HabitAdapter;
+import org.aristonis.dailytrack.app.database.AppManager;
+import org.aristonis.dailytrack.app.database.AppDatabase;
+import org.aristonis.dailytrack.app.database.entities.Habit;
 
 import java.util.List;
 

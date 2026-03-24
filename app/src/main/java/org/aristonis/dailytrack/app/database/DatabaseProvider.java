@@ -1,4 +1,4 @@
-package org.aristonis.dailytrack.backend.database;
+package org.aristonis.dailytrack.app.database;
 import androidx.room.Room;
 import android.content.Context;
 public class DatabaseProvider {

@@ -1,4 +1,4 @@
-package org.aristonis.dailytrack.adabters;
+package org.aristonis.dailytrack.app.adapters;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.aristonis.dailytrack.R;
-import org.aristonis.dailytrack.backend.database.entities.Habit;
+import org.aristonis.dailytrack.app.database.entities.Habit;
 
 import java.util.List;
 

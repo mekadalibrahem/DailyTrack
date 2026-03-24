@@ -1,4 +1,4 @@
-package org.aristonis.dailytrack.backend.database.daos;
+package org.aristonis.dailytrack.app.database.daos;
 
 import androidx.room.Dao;
 import androidx.room.Delete;
@@ -6,7 +6,7 @@ import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Update;
 
-import org.aristonis.dailytrack.backend.database.entities.HabitLog;
+import org.aristonis.dailytrack.app.database.entities.HabitLog;
 
 import java.util.List;
 
