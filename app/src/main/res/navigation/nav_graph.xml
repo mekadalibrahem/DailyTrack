@@ -3,10 +3,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/habitFragment">
+    app:startDestination="@id/habitsFragment">
     <fragment
-        android:id="@+id/habitFragment"
-        android:name="org.aristonis.dailytrack.HabitFragment"
+        android:id="@+id/habitsFragment"
+        android:name="org.aristonis.dailytrack.HabitsFragment"
         android:label="Daily Habits"
         tools:layout="@layout/fragment_habit_list" />
 </navigation>

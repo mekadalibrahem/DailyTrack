@@ -27,7 +27,7 @@ public class MainActivity extends AppCompatActivity {
             int itemId = item.getItemId();
 
             if (itemId == R.id.nav_habits) {
-                selectedFragment = new HabitFragment();
+                selectedFragment = new HabitsFragment();
             }
             if (selectedFragment != null) {
                 getSupportFragmentManager().beginTransaction()
@@ -39,7 +39,7 @@ public class MainActivity extends AppCompatActivity {
         // Optional: Set default fragment so the screen isn't empty on launch
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.fragment_container, new HabitFragment())
+                    .replace(R.id.fragment_container, new HabitsFragment())
                     .commit();
         }
     }

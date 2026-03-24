@@ -20,16 +20,16 @@ import java.util.List;
 
 /**
  * A simple {@link Fragment} subclass.
- * Use the {@link HabitFragment#newInstance} factory method to
+ * Use the {@link HabitsFragment#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class HabitFragment extends Fragment {
+public class HabitsFragment extends Fragment {
     private RecyclerView recyclerView;
     private FloatingActionButton fabAdd;
     private List<Habit> habitList;
 
 
-    public HabitFragment() {
+    public HabitsFragment() {
         // Required empty public constructor
     }
 
@@ -37,11 +37,11 @@ public class HabitFragment extends Fragment {
      * Use this factory method to create a new instance of
      * this fragment using the provided parameters.
      *
-     * @return A new instance of fragment HabitFragment.
+     * @return A new instance of fragment HabitsFragment.
      */
 
-    public static HabitFragment newInstance() {
-        HabitFragment fragment = new HabitFragment();
+    public static HabitsFragment newInstance() {
+        HabitsFragment fragment = new HabitsFragment();
         Bundle args = new Bundle();
         fragment.setArguments(args);
         return fragment;
