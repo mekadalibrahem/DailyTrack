@@ -14,11 +14,18 @@ import org.aristonis.dailytrack.app.database.entities.Habit;
 import java.util.List;
 
 public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> {
-    private List<Habit> habits;
-
+    private final List<Habit> habits;
+    private final OnHabitClickListener listener;
+    public interface OnHabitClickListener {
+        void onHabitClick(Habit habit);
+    }
+    public HabitAdapter(List<Habit> habits,OnHabitClickListener listener){
+        this.habits=habits;
+        this.listener = listener;
+    }
     @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public HabitAdapter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view  = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_habit,parent,false);
         return new ViewHolder(view);
@@ -26,7 +33,15 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-       holder.getTitle().setText(habits.get(position).name);
+        Habit habit = habits.get(position);
+        holder.title.setText(habit.name);
+
+        // 4. Set click listener on the entire item view
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onHabitClick(habit);
+            }
+        });
     }
 
     @Override
@@ -45,8 +60,6 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
             return title;
         }
     }
-    public HabitAdapter(List<Habit> habits){
-        this.habits=habits;
-    }
+
 
 }

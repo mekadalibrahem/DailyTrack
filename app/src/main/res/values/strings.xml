@@ -1,5 +1,14 @@
 <resources>
+    <!-- general values    -->
     <string name="app_name">DailyTrack</string>
+    <string name="Save">Save</string>
+    <string name="Delete">Delete</string>
+    <string name="placeholder_date">March 24, 2026</string>
+    <string name="placeholder_time">3:15 PM</string>
+    <string name="placeholder_count">+1</string>
+    <!--  custom values  -->
+    <string name="Recent_Logs">Recent Logs</string>
     <string name="Habits">Habits</string>
     <string name="habit_title">Habit title</string>
+    <string name="Habit_Details">Habit Details</string>
 </resources>

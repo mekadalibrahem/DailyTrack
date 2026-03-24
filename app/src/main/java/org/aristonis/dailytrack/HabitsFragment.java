@@ -66,7 +66,19 @@ public class HabitsFragment extends Fragment {
         AppDatabase  db = AppManager.getDB(getContext()) ;
         habitList = db.habitDao().getAllHabits();
         // You would attach your Adapter here later
-         recyclerView.setAdapter(new HabitAdapter(habitList));
+         recyclerView.setAdapter(new HabitAdapter(habitList, new HabitAdapter.OnHabitClickListener() {
+             @Override
+             public void onHabitClick(Habit habit) {
+                 HabitFragment habitFragment = new HabitFragment();
+                 Bundle bundle = new Bundle();
+                 bundle.putInt("habit_id", habit.id);
+                 habitFragment.setArguments(bundle);
+                 getParentFragmentManager().beginTransaction()
+                         .replace(R.id.fragment_container, habitFragment)
+                         .addToBackStack(null) // Allows user to go 'Back' to the list
+                         .commit();
+             }
+         }));
 
         fabAdd.setOnClickListener(v -> {
             // Logic to open a dialog or another fragment to add a habit
