@@ -40,6 +40,7 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.fragment)
     implementation(libs.navigation.fragment)
+    implementation(libs.core.splashscreen)
     annotationProcessor(libs.room.compiler)
     implementation(libs.room.runtime)
 //    implementation(libs.room.testing)

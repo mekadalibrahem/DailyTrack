@@ -12,6 +12,7 @@ roomRuntime = "2.8.4"
 recyclerview = "1.4.0"
 fragment = "1.8.9"
 navigationFragment = "2.9.7"
+coreSplashscreen = "1.2.0"
 #roomTesting = "2.8.4"
 
 [libraries]
@@ -27,6 +28,7 @@ room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "
 recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
 fragment = { group = "androidx.fragment", name = "fragment", version.ref = "fragment" }
 navigation-fragment = { group = "androidx.navigation", name = "navigation-fragment", version.ref = "navigationFragment" }
+core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
 #room-testing = { group = "androidx.room", name = "room-testing", version.ref = "roomTesting" }
 
 [plugins]
