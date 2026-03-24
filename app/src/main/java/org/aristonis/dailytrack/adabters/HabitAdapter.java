@@ -39,7 +39,7 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
         private final TextView title ;
         public ViewHolder(View view){
             super(view);
-            title = (TextView) view.findViewById(R.id.itemHabit_tv_title);
+            title = view.findViewById(R.id.itemHabit_tv_title);
         }
         public TextView getTitle(){
             return title;
