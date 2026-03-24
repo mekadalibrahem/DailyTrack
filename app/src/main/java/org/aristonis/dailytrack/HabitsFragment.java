@@ -13,6 +13,7 @@ import android.view.ViewGroup;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import org.aristonis.dailytrack.adabters.HabitAdapter;
+import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.backend.database.AppDatabase;
 import org.aristonis.dailytrack.backend.database.entities.Habit;
 

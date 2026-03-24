@@ -1,4 +1,4 @@
-package org.aristonis.dailytrack;
+package org.aristonis.dailytrack.app;
 
 import android.content.Context;
 
