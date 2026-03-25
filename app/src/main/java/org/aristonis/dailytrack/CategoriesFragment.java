@@ -20,6 +20,7 @@ import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.adapters.CategoryAdapter;
 import org.aristonis.dailytrack.app.database.AppDatabase;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
+import org.aristonis.dailytrack.app.dialogs.CategoryInputDialog;
 import org.aristonis.dailytrack.app.repositories.CategoryRepository;
 
 import java.util.List;
@@ -54,10 +55,24 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
     }
 
     private void createNewCategory() {
-        // Implement DialogFragment for input here
-        repository.addCategory("New Category", "#FFFFFF", System.currentTimeMillis(), () -> {
-            requireActivity().runOnUiThread(this::loadCategories);
+        CategoryInputDialog dialog = new CategoryInputDialog();
+        dialog.setListener(new CategoryInputDialog.OnCategoryCreatedListener() {
+            @Override
+            public void onCategoryCreated(String name, String color) {
+                repository.addCategory(name, color, System.currentTimeMillis(), () -> {
+                    requireActivity().runOnUiThread(() -> {
+                        loadCategories();
+                        Snackbar.make(requireView(), "Category created", Snackbar.LENGTH_SHORT).show();
+                    });
+                });
+            }
+
+            @Override
+            public void onCategoryCancelled() {
+                // No action needed
+            }
         });
+        dialog.show(getParentFragmentManager(), "CategoryInputDialog");
     }
 
     @Override
