@@ -27,7 +27,13 @@ public class HabitRepository {
         this.executor = Executors.newSingleThreadExecutor();
         this.mainHandler = new Handler(Looper.getMainLooper());
     }
-
+    public void create(String name, Callback<Integer> callback) {
+        executor.execute(() -> {
+            Habit habit = new Habit(name, null);
+            long id = habitDao.insert(habit);
+            postResult(mainHandler, callback, (int) id);
+        });
+    }
     public void create(String name, Integer categoryId, Callback<Integer> callback) {
         executor.execute(() -> {
             Habit habit = new Habit(name, categoryId);

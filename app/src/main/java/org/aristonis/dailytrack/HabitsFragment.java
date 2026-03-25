@@ -14,12 +14,14 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.snackbar.Snackbar;
 
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.adapters.HabitAdapter;
 import org.aristonis.dailytrack.app.database.AppDatabase;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
+import org.aristonis.dailytrack.app.dialogs.CreateHabitDialog;
 import org.aristonis.dailytrack.app.repositories.HabitRepository;
 
 import java.util.HashMap;
@@ -49,7 +51,6 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         initializeDependencies();
         setupRecyclerView();
         setupToolbar();
-        setupFab();
         loadHabits();
     }
 
@@ -57,6 +58,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         recyclerView = view.findViewById(R.id.f_HabitList_recyclerView_habits);
         fabAdd = view.findViewById(R.id.f_HabitList_fab_add);
         toolbar = view.findViewById(R.id.f_HabitList_toolbar);
+        fabAdd.setOnClickListener(v-> createNewHabit());
     }
 
     private void initializeDependencies() {
@@ -75,11 +77,25 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         toolbar.setTitle(R.string.Habits);
     }
 
-    private void setupFab() {
-        fabAdd.setOnClickListener(v -> {
-            long time = System.currentTimeMillis();
-            habitRepository.create("Test-" + time ,1, null);
+    private void createNewHabit() {
+        CreateHabitDialog dialog = new CreateHabitDialog();
+        dialog.setListener(new CreateHabitDialog.OnCreateHabitListener() {
+            @Override
+            public void OnHabitCreated(String name, Integer categoryId) {
+                habitRepository.create(name,categoryId, unused -> {
+                    requireActivity().runOnUiThread(() ->{
+                        loadHabits();
+                        Snackbar.make(requireView(),"Habit Created", Snackbar.LENGTH_SHORT).show();
+                    });
+                });
+            }
+
+            @Override
+            public void onHabitCancelled() {
+
+            }
         });
+        dialog.show(getParentFragmentManager(),"CreateHabitDialog");
     }
 
 
