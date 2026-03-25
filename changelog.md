@@ -1,0 +1,16 @@
+# V1.0
+
+## Features
+
+### Habit categories
+    - create new category
+    - update category
+    - delete category
+    - view list of category
+    - show all habit on category
+### Habits
+    - create new habit
+    - update habit
+    - delete habit 
+    - view all habit 
+    - show habit information with all habit logs
