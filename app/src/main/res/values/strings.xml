@@ -11,7 +11,6 @@
     <string name="Habits">Habits</string>
     <string name="habit_title">Habit title</string>
     <string name="Habit_Details">Habit Details</string>
-    <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="add_category">Add Category</string>
     <string name="categories">Categories</string>
@@ -22,4 +21,5 @@
     <string name="add_habit">Add Habit</string>
     <string name="Habit">Habit</string>
     <string name="toggle_edit_mode">toggle edit mode</string>
+    <string name="Category">Category</string>
 </resources>

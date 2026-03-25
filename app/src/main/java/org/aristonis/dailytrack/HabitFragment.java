@@ -12,6 +12,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -26,9 +28,12 @@ import org.aristonis.dailytrack.app.adapters.HabitLogAdapter;
 import org.aristonis.dailytrack.app.database.AppDatabase;
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.Habit;
+import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
+import org.aristonis.dailytrack.app.repositories.CategoryRepository;
 import org.aristonis.dailytrack.app.repositories.HabitRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
@@ -55,6 +60,12 @@ public class HabitFragment extends Fragment {
     private Button btnCansel;
     private LinearLayout editActionLayout , viewModeLayout;
     private TextInputLayout editInoutLayout;
+    private TextInputLayout categoryInputLayout;
+    private AutoCompleteTextView categoryAutoComplete;
+    private ArrayAdapter<String> categoryAdapter;
+    private List<String> categoryNames;
+    private List<Integer> categoryIds;
+    private Integer selectedCategoryId;
     public HabitFragment() {
         // Required empty public constructor
     }
@@ -106,6 +117,7 @@ public class HabitFragment extends Fragment {
         bindViews(view);
         setupButtons();
         setupToolbar();
+        loadCategoriesForDropdown();
     }
     private void bindViews(View view) {
         logsRecyclerView = view.findViewById(R.id.f_HabitDetail_recyclerView_logs);
@@ -123,24 +135,34 @@ public class HabitFragment extends Fragment {
         editActionLayout = view.findViewById(R.id.f_HabitDetail_layout_editAction);
         editInoutLayout = view.findViewById(R.id.f_HabitDetail_textInputLayout_name);
         viewModeLayout = view.findViewById(R.id.f_HabitDetail_layout_viewMode);
+        categoryInputLayout = view.findViewById(R.id.f_HabitDetail_textInputLayout_category);
+        categoryAutoComplete = view.findViewById(R.id.f_HabitDetail_autoComplete_category);
+        categoryAutoComplete.setOnItemClickListener((parent,v ,position,id)-> selectedCategoryId = (position == 0) ? null : categoryIds.get(position));
     }
     public void setEditMode(boolean editMode) {
         isEditMode = editMode;
         editActionLayout.setVisibility(isEditMode? View.VISIBLE : View.GONE);
         editInoutLayout.setVisibility(isEditMode? View.VISIBLE : View.GONE);
+        categoryInputLayout.setVisibility(isEditMode? View.VISIBLE : View.GONE);
         viewModeLayout.setVisibility(isEditMode? View.GONE : View.VISIBLE);
+
     }
 
     private void setupToolbar(){
-        toolbar.setNavigationOnClickListener(v -> {
-            requireActivity().getOnBackPressedDispatcher().onBackPressed();
-        });
+        toolbar.setNavigationOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
     }
 
     private void bindHabitData() {
         if (habit == null) return;
         textInputHabitTitle.setText(habit.name);
         nameDisplay.setText(habit.name);
+        if (categoryIds != null && !categoryIds.isEmpty()) {
+            int index = categoryIds.indexOf(habit.category_id);
+            if (index >= 0) {
+                categoryAutoComplete.setText(categoryNames.get(index), false);
+                selectedCategoryId = habit.category_id;
+            }
+        }
         loadHabitLogs();
     }
 
@@ -164,37 +186,74 @@ public class HabitFragment extends Fragment {
 
     private void deleteAction() {
         if (habit == null) return;
-        executor.execute(() -> {
-            habitRepository.delete(habit, unused -> {
-                if (isAdded()) {
-                    requireActivity().runOnUiThread(() ->
-                            NavHostFragment.findNavController(this).navigateUp()
-                    );
-                }
-            });
-        });
+        executor.execute(() -> habitRepository.delete(habit, unused -> {
+            if (isAdded()) {
+                requireActivity().runOnUiThread(() ->
+                        NavHostFragment.findNavController(this).navigateUp()
+                );
+            }
+        }));
     }
 
     private void saveAction() {
         if (habit == null) return;
         String newName = Objects.requireNonNull(textInputHabitTitle.getText()).toString().trim();
+        habit.category_id = selectedCategoryId;
         if (newName.isEmpty()) return;
 
         habit.name = newName;
-        executor.execute(() -> {
-            habitRepository.update(habit, unused -> {
-                if (isAdded()) {
-                    requireActivity().runOnUiThread(() ->
-                            Snackbar.make(requireView(), "Habit updated", Snackbar.LENGTH_SHORT).show()
-                    );
+        executor.execute(() -> habitRepository.update(habit, unused -> {
+            if (isAdded()) {
+                requireActivity().runOnUiThread(() ->{
+                        setEditMode(false);
+                        toolbar.setTitle(habit.name);
+                        Snackbar.make(requireView(), "Habit updated", Snackbar.LENGTH_SHORT).show();
+                });
 
-                }
-            });
-        });
+            }
+        }));
         bindHabitData();
     }
 
+    private void loadCategoriesForDropdown() {
+        CategoryRepository categoryRepository= new CategoryRepository(AppManager.getDB(getContext()));
+        executor.execute(() -> {
 
+            List<HabitCategory> categories = categoryRepository.getAllCategories();
+
+            categoryNames = new ArrayList<>();
+            categoryIds = new ArrayList<>();
+
+            categoryNames.add("None");
+            categoryIds.add(null);
+
+            for (HabitCategory cat : categories) {
+                categoryNames.add(cat.name);
+                categoryIds.add(cat.id);
+            }
+
+            requireActivity().runOnUiThread(() -> {
+
+                if (categoryAdapter == null) {
+                    categoryAdapter = new ArrayAdapter<>(
+                            requireContext(),
+                            android.R.layout.simple_dropdown_item_1line, // or android.R.layout.simple_dropdown_item_1line
+                            categoryNames
+                    );
+                    categoryAutoComplete.setAdapter(categoryAdapter);
+                } else {
+                    categoryAdapter.notifyDataSetChanged();
+                }
+                if (habit != null && habit.category_id != null) {
+                    int index = categoryIds.indexOf(habit.category_id);
+                    if (index >= 0) {
+                        categoryAutoComplete.setText(categoryNames.get(index), false);
+                        selectedCategoryId = habit.category_id;
+                    }
+                }
+            });
+        });
+    }
     @Override
     public void onDestroy() {
         super.onDestroy();
