@@ -1,57 +1,42 @@
 package org.aristonis.dailytrack.app.database.entities;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "habit_logs",
+@Entity(
+        tableName = "habit_logs",
+        indices = {@Index(value = {"habit_id", "start_timestamp"})},
         foreignKeys = @ForeignKey(
                 entity = Habit.class,
                 parentColumns = "id",
                 childColumns = "habit_id",
-                onDelete = ForeignKey.CASCADE))
+                onDelete = ForeignKey.CASCADE
+        )
+)
 public class HabitLog {
     @PrimaryKey(autoGenerate = true)
+    @NonNull
     public long id;
 
-    @ColumnInfo(name = "habit_id", index = true)
-    public int habitId;
+    @ColumnInfo(name = "habit_id")
+    @NonNull
+    public int habit_id;
 
-    @ColumnInfo(name = "count")
-    public int count = 1;
+    @ColumnInfo(name = "start_timestamp")
+    @NonNull
+    public long start_timestamp;
 
-    @ColumnInfo(name = "date")
-    public long date;
-    public long getId() {
-        return id;
-    }
+    @ColumnInfo(name = "duration_seconds")
+    @NonNull
+    public int duration_seconds;
 
-    public void setId(long id) {
-        this.id = id;
-    }
-
-    public int getHabitId() {
-        return habitId;
-    }
-
-    public void setHabitId(int habitId) {
-        this.habitId = habitId;
-    }
-
-    public int getCount() {
-        return count;
-    }
-
-    public void setCount(int count) {
-        this.count = count;
-    }
-
-    public long getDate() {
-        return date;
-    }
-
-    public void setDate(long date) {
-        this.date = date;
+    public HabitLog(int habit_id, long start_timestamp, int duration_seconds) {
+        this.habit_id = habit_id;
+        this.start_timestamp = start_timestamp;
+        this.duration_seconds = duration_seconds;
     }
 }

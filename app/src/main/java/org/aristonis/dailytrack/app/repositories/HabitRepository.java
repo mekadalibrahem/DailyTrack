@@ -1,0 +1,105 @@
+package org.aristonis.dailytrack.app.repositories;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+
+import org.aristonis.dailytrack.app.AppManager;
+import org.aristonis.dailytrack.app.database.AppDatabase;
+import org.aristonis.dailytrack.app.database.daos.HabitDao;
+import org.aristonis.dailytrack.app.database.daos.HabitLogDao;
+import org.aristonis.dailytrack.app.database.entities.Habit;
+import org.aristonis.dailytrack.app.database.entities.HabitLog;
+
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class HabitRepository {
+    private final HabitDao habitDao;
+    private final HabitLogDao logDao;
+    private final ExecutorService executor;
+    private final Handler mainHandler;
+
+    public HabitRepository(AppDatabase database) {
+        this.habitDao = database.habitDao();
+        this.logDao = database.habitLogDao();
+        this.executor = Executors.newSingleThreadExecutor();
+        this.mainHandler = new Handler(Looper.getMainLooper());
+    }
+
+    public void create(String name, Integer categoryId, Callback<Integer> callback) {
+        executor.execute(() -> {
+            Habit habit = new Habit(name, categoryId);
+            long id = habitDao.insert(habit);
+            postResult(mainHandler, callback, (int) id);
+        });
+    }
+
+    public void update(Habit habit, Callback<Void> callback) {
+        executor.execute(() -> {
+            habitDao.update(habit);
+            postResult(mainHandler, callback, null);
+        });
+    }
+
+    public void delete(Habit habit, Callback<Void> callback) {
+        executor.execute(() -> {
+            habitDao.delete(habit);
+            postResult(mainHandler, callback, null);
+        });
+    }
+
+    public List<Habit> getAll() {
+        return habitDao.getAll();
+    }
+
+    public Habit getById(int id) {
+        return habitDao.getById(id);
+    }
+
+    public List<Habit> getByCategory(int categoryId) {
+        return habitDao.getByCategory(categoryId);
+    }
+
+    public List<Habit> getUncategorized() {
+        return habitDao.getUncategorized();
+    }
+
+    private <T> void postResult(Handler handler, Callback<T> callback, T result) {
+        if (callback != null) {
+            handler.post(() -> callback.onComplete(result));
+        }
+    }
+    public List<HabitLog> getLogsForHabit(int habitId) {
+        return habitDao.getLogsForHabit(habitId);
+    }
+
+
+    public long getTodayDuration(int habitId) {
+        long now = System.currentTimeMillis();
+        long startOfDay = now - (now % 86400000);
+        long endOfDay = startOfDay + 86400000;
+        return logDao.getDurationForPeriod(habitId, startOfDay, endOfDay);
+    }
+
+    public void createLog(int habitId, long startTimestamp, int durationSeconds, Callback<Void> callback) {
+        executor.execute(() -> {
+            HabitLog log = new HabitLog(habitId, startTimestamp, durationSeconds);
+            logDao.insert(log);
+            postResult(mainHandler, callback, null);
+        });
+    }
+
+    public void deleteLog(HabitLog log, Callback<Void> callback) {
+        executor.execute(() -> {
+            logDao.delete(log);
+            postResult(mainHandler, callback, null);
+        });
+    }
+
+
+    public interface Callback<T> {
+        void onComplete(T result);
+    }
+}
