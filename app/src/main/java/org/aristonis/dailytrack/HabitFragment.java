@@ -2,26 +2,37 @@ package org.aristonis.dailytrack;
 
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.Toast;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import org.aristonis.dailytrack.app.adapters.HabitLogAdapter;
 import org.aristonis.dailytrack.app.database.AppDatabase;
-import org.aristonis.dailytrack.app.database.AppManager;
+import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
+import org.aristonis.dailytrack.app.repositories.HabitRepository;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -31,11 +42,19 @@ import java.util.List;
 public class HabitFragment extends Fragment {
 
     private Habit habit;
-    private List<HabitLog> habitLogList;
+    private HabitLogAdapter logAdapter;
     private RecyclerView logsRecyclerView;
     private TextInputEditText textInputHabitTitle;
-    private Button btnSave , btnDelete;
-
+    private Button btnSave, btnDelete;
+    private HabitRepository habitRepository;
+    private ExecutorService executor;
+    private MaterialToolbar toolbar;
+    private boolean isEditMode = false;
+    private TextView nameDisplay;
+    private ImageButton btnEditToggle;
+    private Button btnCansel;
+    private LinearLayout editActionLayout , viewModeLayout;
+    private TextInputLayout editInoutLayout;
     public HabitFragment() {
         // Required empty public constructor
     }
@@ -59,52 +78,126 @@ public class HabitFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
-            int habitId = getArguments().getInt("habit_id");
-            AppDatabase db = AppManager.getDB(getContext());
-            habit = db.habitDao().getHabitById(habitId);
+            int habitId = getArguments().getInt("habit_id", -1);
+            if (habitId != -1) {
+                AppDatabase db = AppManager.getDB(getContext());
+                habitRepository = new HabitRepository(db);
+                // Fetch habit on background thread
+                executor = Executors.newSingleThreadExecutor();
+                executor.execute(() -> {
+                    habit = habitRepository.getById(habitId);
+                    if (habit != null && isAdded()) {
+                        requireActivity().runOnUiThread(this::bindHabitData);
+                    }
+                });
+            }
 
         }
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_habit, container, false);
-        logsRecyclerView = view.findViewById(R.id.fHabit_recycler_habit_logs);
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_habit, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        bindViews(view);
+        setupButtons();
+        setupToolbar();
+    }
+    private void bindViews(View view) {
+        logsRecyclerView = view.findViewById(R.id.f_HabitDetail_recyclerView_logs);
         logsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        textInputHabitTitle = view.findViewById(R.id.fHabit_textInput_title);
-        btnSave = view.findViewById(R.id.fHabit_btn_save);
-        btnDelete = view.findViewById(R.id.fHabit_btn_delete);
-        // bind habit data
-        textInputHabitTitle.setText(habit.getName());
-        AppDatabase db = AppManager.getDB(getContext());
-        Log.d("habit fragment", "habit Id :" + habit.getId());
-        habitLogList = db.habitLogDao().getLogsForHabit(habit.getId());
-        Log.d("habit fragment","habit logs counts :" + habitLogList.size() );
-        // bind habit logs data
-        logsRecyclerView.setAdapter(new HabitLogAdapter(habitLogList));
-        // set buttons actions
-        btnDelete.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                deleteAction();
-            }
-        });
-        btnSave.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                saveAction();
-            }
-        });
-        return view;
+        textInputHabitTitle = view.findViewById(R.id.f_HabitDetail_textInput_name);
+        btnSave = view.findViewById(R.id.f_HabitDetail_button_save);
+        btnDelete = view.findViewById(R.id.f_HabitDetail_button_delete);
+        toolbar = view.findViewById(R.id.f_HabitDetail_toolbar);
+        toolbar.setNavigationIcon(R.drawable.ic_arrow_back_24);
+        nameDisplay = view.findViewById(R.id.f_HabitDetail_textView_name_display);
+        btnEditToggle = view.findViewById(R.id.f_HabitDetail_button_edit_toggle);
+        btnEditToggle.setOnClickListener(v -> setEditMode(true));
+        btnCansel= view.findViewById(R.id.f_HabitDetail_button_cansel);
+        btnCansel.setOnClickListener(v-> setEditMode(false));
+        editActionLayout = view.findViewById(R.id.f_HabitDetail_layout_editAction);
+        editInoutLayout = view.findViewById(R.id.f_HabitDetail_textInputLayout_name);
+        viewModeLayout = view.findViewById(R.id.f_HabitDetail_layout_viewMode);
     }
+    public void setEditMode(boolean editMode) {
+        isEditMode = editMode;
+        editActionLayout.setVisibility(isEditMode? View.VISIBLE : View.GONE);
+        editInoutLayout.setVisibility(isEditMode? View.VISIBLE : View.GONE);
+        viewModeLayout.setVisibility(isEditMode? View.GONE : View.VISIBLE);
+    }
+
+    private void setupToolbar(){
+        toolbar.setNavigationOnClickListener(v -> {
+            requireActivity().getOnBackPressedDispatcher().onBackPressed();
+        });
+    }
+
+    private void bindHabitData() {
+        if (habit == null) return;
+        textInputHabitTitle.setText(habit.name);
+        nameDisplay.setText(habit.name);
+        loadHabitLogs();
+    }
+
+    private void loadHabitLogs() {
+        if (habit == null || habitRepository == null) return;
+        executor.execute(() -> {
+            List<HabitLog> logs = habitRepository.getLogsForHabit(habit.id);
+            if (isAdded()) {
+                requireActivity().runOnUiThread(() -> {
+                    logAdapter = new HabitLogAdapter(logs);
+                    logsRecyclerView.setAdapter(logAdapter);
+                });
+            }
+        });
+    }
+
+    private void setupButtons() {
+        btnDelete.setOnClickListener(v -> deleteAction());
+        btnSave.setOnClickListener(v -> saveAction());
+    }
+
     private void deleteAction() {
-        Toast.makeText(getContext(),"delete item action", Toast.LENGTH_LONG).show();
-
+        if (habit == null) return;
+        executor.execute(() -> {
+            habitRepository.delete(habit, unused -> {
+                if (isAdded()) {
+                    requireActivity().runOnUiThread(() ->
+                            NavHostFragment.findNavController(this).navigateUp()
+                    );
+                }
+            });
+        });
     }
 
-    private void saveAction(){
-        Toast.makeText(getContext(),"save item action", Toast.LENGTH_LONG).show();
+    private void saveAction() {
+        if (habit == null) return;
+        String newName = Objects.requireNonNull(textInputHabitTitle.getText()).toString().trim();
+        if (newName.isEmpty()) return;
+
+        habit.name = newName;
+        executor.execute(() -> {
+            habitRepository.update(habit, unused -> {
+                if (isAdded()) {
+                    requireActivity().runOnUiThread(() ->
+                            Snackbar.make(requireView(), "Habit updated", Snackbar.LENGTH_SHORT).show()
+                    );
+
+                }
+            });
+        });
+        bindHabitData();
+    }
+
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (executor != null) executor.shutdown();
     }
 }

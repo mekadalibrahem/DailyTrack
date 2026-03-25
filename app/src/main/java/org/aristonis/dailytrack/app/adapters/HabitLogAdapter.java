@@ -38,14 +38,13 @@ public class HabitLogAdapter extends RecyclerView.Adapter<HabitLogAdapter.ViewHo
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         HabitLog habitLog = habitLogList.get(position);
 
-        Date dateObj = new Date(habitLog.date);
+        Date dateObj = new Date(habitLog.start_timestamp);
 
-        // 2. Format and set the text
         holder.getTextViewDate().setText(dateFormatter.format(dateObj));
         holder.getTextViewTime().setText(timeFormatter.format(dateObj));
 
-        // 3. Set the count (convert int to String)
-        holder.getTextViewCount().setText(String.valueOf(habitLog.count));
+
+        holder.getTextViewDuration().setText(String.valueOf(habitLog.duration_seconds));
 
     }
 
@@ -56,12 +55,12 @@ public class HabitLogAdapter extends RecyclerView.Adapter<HabitLogAdapter.ViewHo
     public static class ViewHolder extends RecyclerView.ViewHolder{
         private final TextView textViewDate;
         private final TextView textViewTime;
-        private final TextView textViewCount;
+        private final TextView textViewDuration;
         public ViewHolder(View view){
             super(view);
-            textViewDate = view.findViewById(R.id.habitLogItem_tv_date);
-            textViewTime = view.findViewById(R.id.habitLogItem_tv_time);
-            textViewCount = view.findViewById(R.id.habitLogItem_tv_count);
+            textViewDate = view.findViewById(R.id.i_HabitLog_textView_date);
+            textViewTime = view.findViewById(R.id.i_HabitLog_textView_startTime);
+            textViewDuration = view.findViewById(R.id.i_Habit_textView_duration);
         }
 
         public TextView getTextViewDate() {
@@ -72,8 +71,8 @@ public class HabitLogAdapter extends RecyclerView.Adapter<HabitLogAdapter.ViewHo
             return textViewTime;
         }
 
-        public TextView getTextViewCount() {
-            return textViewCount;
+        public TextView getTextViewDuration() {
+            return textViewDuration;
         }
     }
 

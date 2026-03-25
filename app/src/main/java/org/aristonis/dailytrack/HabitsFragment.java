@@ -1,89 +1,133 @@
 package org.aristonis.dailytrack;
 
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.appbar.MaterialToolbar;
+
+import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.adapters.HabitAdapter;
-import org.aristonis.dailytrack.app.database.AppManager;
 import org.aristonis.dailytrack.app.database.AppDatabase;
 import org.aristonis.dailytrack.app.database.entities.Habit;
+import org.aristonis.dailytrack.app.database.entities.HabitLog;
+import org.aristonis.dailytrack.app.repositories.HabitRepository;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link HabitsFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
-public class HabitsFragment extends Fragment {
+public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClickListener {
+
     private RecyclerView recyclerView;
     private FloatingActionButton fabAdd;
-    private List<Habit> habitList;
+    private MaterialToolbar toolbar;
+    private HabitAdapter adapter;
+    private HabitRepository habitRepository;
+    private ExecutorService executor;
 
-
-    public HabitsFragment() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @return A new instance of fragment HabitsFragment.
-     */
-
-    public static HabitsFragment newInstance() {
-        HabitsFragment fragment = new HabitsFragment();
-        Bundle args = new Bundle();
-        fragment.setArguments(args);
-        return fragment;
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_habit_list, container, false);
     }
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        bindViews(view);
+        initializeDependencies();
+        setupRecyclerView();
+        setupToolbar();
+        setupFab();
+        loadHabits();
     }
 
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_habit_list, container, false);
+    private void bindViews(View view) {
+        recyclerView = view.findViewById(R.id.f_HabitList_recyclerView_habits);
+        fabAdd = view.findViewById(R.id.f_HabitList_fab_add);
+        toolbar = view.findViewById(R.id.f_HabitList_toolbar);
+    }
 
-        recyclerView = view.findViewById(R.id.recycler_view_habits);
-        fabAdd = view.findViewById(R.id.fab_add_habit);
+    private void initializeDependencies() {
+        AppDatabase db = AppManager.getDB(getContext());
+        habitRepository = new HabitRepository(db);
+        executor = Executors.newSingleThreadExecutor();
+    }
 
+    private void setupRecyclerView() {
+        adapter = new HabitAdapter(null, this);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        AppDatabase  db = AppManager.getDB(getContext()) ;
-        habitList = db.habitDao().getAllHabits();
-        // You would attach your Adapter here later
-         recyclerView.setAdapter(new HabitAdapter(habitList, new HabitAdapter.OnHabitClickListener() {
-             @Override
-             public void onHabitClick(Habit habit) {
-                 HabitFragment habitFragment = new HabitFragment();
-                 Bundle bundle = new Bundle();
-                 bundle.putInt("habit_id", habit.id);
-                 habitFragment.setArguments(bundle);
-                 getParentFragmentManager().beginTransaction()
-                         .replace(R.id.fragment_container, habitFragment)
-                         .addToBackStack(null) // Allows user to go 'Back' to the list
-                         .commit();
-             }
-         }));
+        recyclerView.setAdapter(adapter);
+    }
 
+    private void setupToolbar() {
+        toolbar.setTitle(R.string.Habits);
+    }
+
+    private void setupFab() {
         fabAdd.setOnClickListener(v -> {
-            // Logic to open a dialog or another fragment to add a habit
+            long time = System.currentTimeMillis();
+            habitRepository.create("Test-" + time ,1, null);
         });
+    }
 
-        return view;
+
+    private void loadHabits() {
+        executor.execute(() -> {
+            List<Habit> habits = habitRepository.getAll();
+            Map<Integer, Long> durationMap = calculateTodayDuration(habits);
+
+            requireActivity().runOnUiThread(() -> {
+                adapter.setHabits(habits);
+                adapter.setDurationMap(durationMap);
+            });
+        });
+    }
+
+    private Map<Integer, Long> calculateTodayDuration(List<Habit> habits) {
+        Map<Integer, Long> map = new HashMap<>();
+        long startOfDay = getStartOfDayMillis();
+
+        for (Habit habit : habits) {
+            List<HabitLog> logs = habitRepository.getLogsForHabit(habit.id);
+            long totalSec = 0;
+            for (HabitLog log : logs) {
+                if (log.start_timestamp >= startOfDay) {
+                    totalSec += log.duration_seconds;
+                }
+            }
+            map.put(habit.id, totalSec);
+        }
+        return map;
+    }
+
+    private long getStartOfDayMillis() {
+        long now = System.currentTimeMillis();
+        return now - (now % 86400000);
+    }
+
+    @Override
+    public void onHabitClick(Habit habit) {
+        Bundle bundle = new Bundle();
+        bundle.putInt("habit_id", habit.id);
+        NavHostFragment.findNavController(this)
+                .navigate(R.id.action_habitsFragment_to_habitFragment, bundle);
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (executor != null) executor.shutdown();
     }
 }

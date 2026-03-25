@@ -30,6 +30,18 @@
     <fragment
         android:id="@+id/habitsFragment"
         android:name="org.aristonis.dailytrack.HabitsFragment"
-        android:label="Habits"
-        tools:layout="@layout/fragment_habit_list" />
+        android:label="Habits">
+        <action
+            android:id="@+id/action_habitsFragment_to_habitFragment"
+            app:destination="@id/habitFragment"/>
+    </fragment>
+
+    <fragment
+        android:id="@+id/habitFragment"
+        android:name="org.aristonis.dailytrack.HabitFragment"
+        android:label="Habit Detail">
+        <argument
+            android:name="habit_id"
+            app:argType="integer"/>
+    </fragment>
 </navigation>
