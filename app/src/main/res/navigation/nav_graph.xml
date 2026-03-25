@@ -3,10 +3,33 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/habitsFragment">
+    app:startDestination="@id/categoriesFragment">
+
+    <fragment
+        android:id="@+id/categoriesFragment"
+        android:name="org.aristonis.dailytrack.CategoriesFragment"
+        android:label="Categories" >
+        <action
+            android:id="@+id/action_categoriesFragment_to_categoryDetailFragment"
+            app:destination="@id/categoryDetailFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/categoryDetailFragment"
+        android:name="org.aristonis.dailytrack.CategoryDetailFragment"
+        android:label="Category Detail">
+        <argument
+            android:name="category_id"
+            app:argType="integer" />
+        <argument
+            android:name="category_name"
+            app:argType="string" />
+        <argument
+            android:name="category_color"
+            app:argType="string" />
+    </fragment>
     <fragment
         android:id="@+id/habitsFragment"
         android:name="org.aristonis.dailytrack.HabitsFragment"
-        android:label="Daily Habits"
+        android:label="Habits"
         tools:layout="@layout/fragment_habit_list" />
 </navigation>
