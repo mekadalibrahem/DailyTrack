@@ -103,7 +103,9 @@ public class HabitRepository {
             postResult(mainHandler, callback, null);
         });
     }
-
+    public long getDurationForPeriod(int habitId, long periodStart, long periodEnd) {
+        return logDao.getDurationForPeriod(habitId, periodStart, periodEnd);
+    }
 
     public interface Callback<T> {
         void onComplete(T result);

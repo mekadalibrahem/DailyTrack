@@ -24,4 +24,23 @@
     <string name="Category">Category</string>
     <string name="color">Color</string>
     <string name="change">Change</string>
+    <string name="duration_minutes">Duration minutes</string>
+    <string name="_60m">+60m</string>
+    <string name="_30m">+30m</string>
+    <string name="_15m">+15m</string>
+    <string name="total_0m">Total: 0m</string>
+    <string name="Month">Month</string>
+    <string name="Week">Week</string>
+    <string name="Today">Today</string>
+    <string name="minutes">Minutes</string>
+    <string name="hours">Hours</string>
+    <string name="_0">0</string>
+    <string name="_dots">:</string>
+    <string name="or_custom_time">Or enter custom time</string>
+    <string name="add_log_entry">Add Log Entry</string>
+    <string name="add_log_instruction">Use quick buttons or choose custom time</string>
+    <string name="duration_required">Duration is required</string>
+    <string name="invalid_hours">0–23</string>
+    <string name="invalid_minutes">0–59</string>
+    <string name="invalid_number">Invalid number</string>
 </resources>

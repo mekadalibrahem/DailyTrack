@@ -1,5 +1,6 @@
 package org.aristonis.dailytrack;
 
+import android.icu.util.Calendar;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -20,6 +21,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -30,6 +32,7 @@ import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
+import org.aristonis.dailytrack.app.dialogs.AddHabitLogDialog;
 import org.aristonis.dailytrack.app.repositories.CategoryRepository;
 import org.aristonis.dailytrack.app.repositories.HabitRepository;
 
@@ -66,6 +69,10 @@ public class HabitFragment extends Fragment {
     private List<String> categoryNames;
     private List<Integer> categoryIds;
     private Integer selectedCategoryId;
+    // habit log items:
+    private ChipGroup periodChipGroup;
+    private TextView totalDurationTextView;
+
     public HabitFragment() {
         // Required empty public constructor
     }
@@ -138,6 +145,12 @@ public class HabitFragment extends Fragment {
         categoryInputLayout = view.findViewById(R.id.f_HabitDetail_textInputLayout_category);
         categoryAutoComplete = view.findViewById(R.id.f_HabitDetail_autoComplete_category);
         categoryAutoComplete.setOnItemClickListener((parent,v ,position,id)-> selectedCategoryId = (position == 0) ? null : categoryIds.get(position));
+        // habit logs section
+        periodChipGroup = view.findViewById(R.id.f_HabitDetail_chipGroup_period);
+        totalDurationTextView = view.findViewById(R.id.f_HabitDetail_textView_totalDuration);
+        Button btnAddLog = view.findViewById(R.id.f_HabitDetail_button_addLog);
+        btnAddLog.setOnClickListener(v -> showAddLogDialog());
+        setupPeriodSelector();
     }
     public void setEditMode(boolean editMode) {
         isEditMode = editMode;
@@ -164,6 +177,7 @@ public class HabitFragment extends Fragment {
             }
         }
         loadHabitLogs();
+        updatePeriodTotalDuration();
     }
 
     private void loadHabitLogs() {
@@ -258,5 +272,91 @@ public class HabitFragment extends Fragment {
     public void onDestroy() {
         super.onDestroy();
         if (executor != null) executor.shutdown();
+    }
+
+    // habit logs section :
+    private void showAddLogDialog() {
+        if (habit == null) return;
+
+        AddHabitLogDialog dialog = new AddHabitLogDialog();
+        dialog.setListener(new AddHabitLogDialog.OnLogAddedListener() {
+            @Override
+            public void onLogAdded(int durationSeconds) {
+                if (durationSeconds <= 0) return;
+
+                long startTimestamp = System.currentTimeMillis();
+                habitRepository.createLog(habit.id, startTimestamp, durationSeconds, unused -> {
+                    if (isAdded()) {
+                        requireActivity().runOnUiThread(() -> {
+                            loadHabitLogs();
+                            updatePeriodTotalDuration();
+                            Snackbar.make(requireView(), "Log added", Snackbar.LENGTH_SHORT).show();
+                        });
+                    }
+                });
+            }
+            @Override
+            public void onLogCancelled() {
+                // no-op
+            }
+        });
+        dialog.show(getChildFragmentManager(), "AddHabitLogDialog");
+    }
+    private void setupPeriodSelector() {
+        periodChipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (habit != null) {
+                updatePeriodTotalDuration();
+            }
+        });
+    }
+    private void updatePeriodTotalDuration() {
+        if (habit == null) return;
+
+        executor.execute(() -> {
+            long now = System.currentTimeMillis();
+            long periodStart, periodEnd;
+
+            int selectedChipId = periodChipGroup.getCheckedChipId();
+            if (selectedChipId == R.id.f_HabitDetail_chip_today) {
+                periodStart = now - (now % 86400000);
+                periodEnd = periodStart + 86400000;
+            } else if (selectedChipId == R.id.f_HabitDetail_chip_week) {
+                Calendar cal = Calendar.getInstance();
+                cal.setTimeInMillis(now);
+                cal.set(Calendar.DAY_OF_WEEK, cal.getFirstDayOfWeek());
+                cal.set(Calendar.HOUR_OF_DAY, 0);
+                cal.clear(Calendar.MINUTE);
+                cal.clear(Calendar.SECOND);
+                periodStart = cal.getTimeInMillis();
+                periodEnd = periodStart + 7 * 86400000;
+            } else {
+                Calendar cal = Calendar.getInstance();
+                cal.setTimeInMillis(now);
+                cal.set(Calendar.DAY_OF_MONTH, 1);
+                cal.set(Calendar.HOUR_OF_DAY, 0);
+                cal.clear(Calendar.MINUTE);
+                cal.clear(Calendar.SECOND);
+                periodStart = cal.getTimeInMillis();
+                cal.add(Calendar.MONTH, 1);
+                periodEnd = cal.getTimeInMillis();
+            }
+
+            long totalSeconds = habitRepository.getDurationForPeriod(habit.id, periodStart, periodEnd);
+            String display = formatDuration(totalSeconds);
+
+            if (isAdded()) {
+                requireActivity().runOnUiThread(() ->
+                        totalDurationTextView.setText(display)
+                );
+            }
+        });
+    }
+    private String formatDuration(long seconds) {
+        long hours = seconds / 3600;
+        long minutes = (seconds % 3600) / 60;
+        if (hours > 0) {
+            return hours + "h " + minutes + "m";
+        }
+        return minutes + "m";
     }
 }

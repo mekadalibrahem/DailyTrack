@@ -60,7 +60,7 @@ public class HabitLogAdapter extends RecyclerView.Adapter<HabitLogAdapter.ViewHo
             super(view);
             textViewDate = view.findViewById(R.id.i_HabitLog_textView_date);
             textViewTime = view.findViewById(R.id.i_HabitLog_textView_startTime);
-            textViewDuration = view.findViewById(R.id.i_Habit_textView_duration);
+            textViewDuration = view.findViewById(R.id.i_HabitLog_textView_duration);
         }
 
         public TextView getTextViewDate() {

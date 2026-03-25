@@ -117,6 +117,61 @@
             android:layout_marginTop="24dp"
             android:text="@string/Recent_Logs"
             android:textAppearance="?attr/textAppearanceTitleSmall"/>
+        <!-- Period Selector & Duration Summary -->
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/f_HabitDetail_chipGroup_period"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/f_HabitDetail_chip_today"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/Today"
+                android:checked="true"/>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/f_HabitDetail_chip_week"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/Week"/>
+            <com.google.android.material.chip.Chip
+                style="@style/Widget.Material3.Chip.Filter"
+                android:id="@+id/f_HabitDetail_chip_month"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/Month"/>
+        </com.google.android.material.chip.ChipGroup>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="8dp">
+
+            <TextView
+                android:id="@+id/f_HabitDetail_textView_totalDuration"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:text="Total: 0m"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/f_HabitDetail_button_addLog"
+                style="@style/Widget.Material3.Button.IconButton.Filled"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                app:icon="@drawable/ic_edit_24"
+                android:contentDescription="@string/add_log_entry"/>
+        </LinearLayout>
+
+
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/f_HabitDetail_recyclerView_logs"
