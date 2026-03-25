@@ -1,6 +1,9 @@
-package org.aristonis.dailytrack.app.database;
+package org.aristonis.dailytrack.app;
 
 import android.content.Context;
+
+import org.aristonis.dailytrack.app.database.AppDatabase;
+import org.aristonis.dailytrack.app.database.DatabaseProvider;
 
 public class AppManager {
     private Context AppContext ;

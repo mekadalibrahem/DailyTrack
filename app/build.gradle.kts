@@ -14,6 +14,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        vectorDrawables.useSupportLibrary = true
     }
 
     buildTypes {
@@ -41,6 +42,8 @@ dependencies {
     implementation(libs.fragment)
     implementation(libs.navigation.fragment)
     implementation(libs.core.splashscreen)
+    implementation(libs.vectordrawable)
+    implementation(libs.navigation.ui)
     annotationProcessor(libs.room.compiler)
     implementation(libs.room.runtime)
 //    implementation(libs.room.testing)

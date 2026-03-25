@@ -13,6 +13,9 @@ recyclerview = "1.4.0"
 fragment = "1.8.9"
 navigationFragment = "2.9.7"
 coreSplashscreen = "1.2.0"
+#noinspection GradleDependency
+vectordrawable = "1.2.0"
+navigationUi = "2.9.7"
 #roomTesting = "2.8.4"
 
 [libraries]
@@ -29,6 +32,8 @@ recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version
 fragment = { group = "androidx.fragment", name = "fragment", version.ref = "fragment" }
 navigation-fragment = { group = "androidx.navigation", name = "navigation-fragment", version.ref = "navigationFragment" }
 core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
+vectordrawable = { group = "androidx.vectordrawable", name = "vectordrawable", version.ref = "vectordrawable" }
+navigation-ui = { group = "androidx.navigation", name = "navigation-ui", version.ref = "navigationUi" }
 #room-testing = { group = "androidx.room", name = "room-testing", version.ref = "roomTesting" }
 
 [plugins]
