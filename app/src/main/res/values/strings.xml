@@ -22,4 +22,6 @@
     <string name="Habit">Habit</string>
     <string name="toggle_edit_mode">toggle edit mode</string>
     <string name="Category">Category</string>
+    <string name="color">Color</string>
+    <string name="change">Change</string>
 </resources>
