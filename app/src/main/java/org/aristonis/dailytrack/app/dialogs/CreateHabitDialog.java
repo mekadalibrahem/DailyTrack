@@ -89,7 +89,7 @@ public class CreateHabitDialog extends DialogFragment {
         executor = Executors.newSingleThreadExecutor();
     }
     private void loadCategoriesForDropdown() {
-        CategoryRepository categoryRepository= new CategoryRepository(AppManager.getDB(getContext()));
+        CategoryRepository categoryRepository= new CategoryRepository(AppManager.getInstance(getContext()).getDb());
         executor.execute(() -> {
 
             List<HabitCategory> categories = categoryRepository.getAllCategories();
