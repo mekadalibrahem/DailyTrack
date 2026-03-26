@@ -13,6 +13,7 @@ import com.google.android.material.card.MaterialCardView;
 
 import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.app.database.entities.Habit;
+import org.aristonis.dailytrack.app.utils.date.DateTimeFormater;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -28,12 +29,14 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
     private List<Habit> habits;
     private Map<Integer, Long> durationMap;
     private final OnHabitClickListener listener;
+    private final DateTimeFormater formater;
 
     // Constructor matching call site: (List<Habit>, OnHabitClickListener)
     public HabitAdapter(List<Habit> habits, OnHabitClickListener listener) {
         this.habits = habits != null ? habits : new ArrayList<>();
         this.listener = listener;
         this.durationMap = new HashMap<>();
+        formater = new DateTimeFormater();
     }
 
     // Optional: setter for duration map (updated from repository)
@@ -64,7 +67,7 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
         holder.nameText.setText(habit.name);
 
         long durationSec = durationMap.getOrDefault(habit.id, 0L);
-        holder.durationText.setText(formatDuration(durationSec));
+        holder.durationText.setText("Today : " + formater.formatTime(durationSec));
 
         holder.cardView.setOnClickListener(v -> {
             if (listener != null) {
@@ -78,15 +81,7 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
         return habits.size();
     }
 
-    private String formatDuration(long seconds) {
-        if (seconds <= 0) return "Today: 0m";
-        long hours = seconds / 3600;
-        long minutes = (seconds % 3600) / 60;
-        if (hours > 0) {
-            return String.format("Today: %dh %dm", hours, minutes);
-        }
-        return String.format("Today: %dm", minutes);
-    }
+
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         MaterialCardView cardView;
