@@ -8,7 +8,6 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
@@ -61,14 +60,14 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         // Long Click: Show confirmation dialog before delete
         holder.itemView.setOnLongClickListener(v -> {
             new MaterialAlertDialogBuilder(context)
-                    .setTitle("Delete Category")
-                    .setMessage("Are you sure you want to delete \"" + category.name + "\"?\n\nThis action cannot be undone.")
-                    .setPositiveButton("Delete", (dialog, which) -> {
+                    .setTitle(R.string.delete_category)
+                    .setMessage(R.string.msg_confirm_delete_category)
+                    .setPositiveButton(R.string.delete, (dialog, which) -> {
                         if (interactionListener != null) {
                             interactionListener.onDelete(category);
                         }
                     })
-                    .setNegativeButton("Cancel", null)
+                    .setNegativeButton(R.string.cancel, null)
                     .show();
             return true;
         });
