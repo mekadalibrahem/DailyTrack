@@ -14,3 +14,7 @@
     - delete habit 
     - view all habit 
     - show habit information with all habit logs
+### Habit logs
+    - create habit log
+    - show total time on habit
+    - show total time on habit for ( day,week,month)
