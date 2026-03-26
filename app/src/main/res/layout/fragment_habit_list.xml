@@ -36,6 +36,6 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
         android:contentDescription="@string/add_habit"
-        app:srcCompat="@android:drawable/ic_input_add"/>
+        app:srcCompat="@drawable/ic_add_24"/>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

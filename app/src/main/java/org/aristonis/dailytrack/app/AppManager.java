@@ -6,7 +6,7 @@ import org.aristonis.dailytrack.app.database.AppDatabase;
 import org.aristonis.dailytrack.app.database.DatabaseProvider;
 
 public class AppManager {
-    private Context AppContext ;
+    private final Context AppContext ;
     private TaskScheduler taskScheduler;
     private AppDatabase db;
     private static AppManager instance = null;

@@ -69,7 +69,7 @@ public class HabitFragment extends Fragment {
     // habit log items:
     private ChipGroup periodChipGroup;
     private TextView totalDurationTextView;
-    private DateTimeFormater dateTimeFormater = new DateTimeFormater();
+    private final DateTimeFormater dateTimeFormater = new DateTimeFormater();
     private AppManager appManager ;
     CategoryRepository categoryRepository;
 
