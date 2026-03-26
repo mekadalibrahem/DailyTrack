@@ -67,7 +67,7 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
         holder.nameText.setText(habit.name);
 
         long durationSec = durationMap.getOrDefault(habit.id, 0L);
-        holder.durationText.setText("Today : " + formater.formatTime(durationSec));
+        holder.durationText.setText("Today : " + formater.formatDuration(durationSec));
 
         holder.cardView.setOnClickListener(v -> {
             if (listener != null) {
