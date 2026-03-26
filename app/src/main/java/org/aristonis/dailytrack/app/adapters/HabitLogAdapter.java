@@ -8,21 +8,21 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
-
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
+
 
 import org.aristonis.dailytrack.R;
+import org.aristonis.dailytrack.app.utils.date.DateTimeFormater;
+
 public class HabitLogAdapter extends RecyclerView.Adapter<HabitLogAdapter.ViewHolder> {
 
     private final List<HabitLog> habitLogList;
-    private final SimpleDateFormat dateFormatter = new SimpleDateFormat("MMM dd, yyyy", Locale.getDefault());
-    private final SimpleDateFormat timeFormatter = new SimpleDateFormat("hh:mm a", Locale.getDefault());
+    private  final DateTimeFormater dateTimeFormater;
 
     public HabitLogAdapter(List<HabitLog> habitLogList) {
         this.habitLogList = habitLogList;
+        this.dateTimeFormater = new DateTimeFormater();
+
     }
 
     @NonNull
@@ -37,15 +37,9 @@ public class HabitLogAdapter extends RecyclerView.Adapter<HabitLogAdapter.ViewHo
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         HabitLog habitLog = habitLogList.get(position);
-
-        Date dateObj = new Date(habitLog.start_timestamp);
-
-        holder.getTextViewDate().setText(dateFormatter.format(dateObj));
-        holder.getTextViewTime().setText(timeFormatter.format(dateObj));
-
-
-        holder.getTextViewDuration().setText(String.valueOf(habitLog.duration_seconds));
-
+        holder.getTextViewDate().setText(dateTimeFormater.formatDate(habitLog.start_timestamp));
+        holder.getTextViewTime().setText(dateTimeFormater.formatTime(habitLog.start_timestamp));
+        holder.getTextViewDuration().setText(dateTimeFormater.formatDuration(habitLog.duration_seconds));
     }
 
     @Override

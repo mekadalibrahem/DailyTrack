@@ -35,6 +35,7 @@ import org.aristonis.dailytrack.app.database.entities.HabitLog;
 import org.aristonis.dailytrack.app.dialogs.AddHabitLogDialog;
 import org.aristonis.dailytrack.app.repositories.CategoryRepository;
 import org.aristonis.dailytrack.app.repositories.HabitRepository;
+import org.aristonis.dailytrack.app.utils.date.DateTimeFormater;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -72,6 +73,7 @@ public class HabitFragment extends Fragment {
     // habit log items:
     private ChipGroup periodChipGroup;
     private TextView totalDurationTextView;
+    private DateTimeFormater dateTimeFormater = new DateTimeFormater();
 
     public HabitFragment() {
         // Required empty public constructor
@@ -342,7 +344,7 @@ public class HabitFragment extends Fragment {
             }
 
             long totalSeconds = habitRepository.getDurationForPeriod(habit.id, periodStart, periodEnd);
-            String display = formatDuration(totalSeconds);
+            String display = dateTimeFormater.formatDuration(totalSeconds);
 
             if (isAdded()) {
                 requireActivity().runOnUiThread(() ->
@@ -351,12 +353,5 @@ public class HabitFragment extends Fragment {
             }
         });
     }
-    private String formatDuration(long seconds) {
-        long hours = seconds / 3600;
-        long minutes = (seconds % 3600) / 60;
-        if (hours > 0) {
-            return hours + "h " + minutes + "m";
-        }
-        return minutes + "m";
-    }
+
 }
