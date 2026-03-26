@@ -39,8 +39,6 @@ import org.aristonis.dailytrack.app.utils.date.DateTimeFormater;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -55,7 +53,6 @@ public class HabitFragment extends Fragment {
     private TextInputEditText textInputHabitTitle;
     private Button btnSave, btnDelete;
     private HabitRepository habitRepository;
-    private ExecutorService executor;
     private MaterialToolbar toolbar;
     private boolean isEditMode = false;
     private TextView nameDisplay;
@@ -73,6 +70,7 @@ public class HabitFragment extends Fragment {
     private ChipGroup periodChipGroup;
     private TextView totalDurationTextView;
     private DateTimeFormater dateTimeFormater = new DateTimeFormater();
+    private AppManager appManager ;
 
     public HabitFragment() {
         // Required empty public constructor
@@ -99,11 +97,11 @@ public class HabitFragment extends Fragment {
         if (getArguments() != null) {
             int habitId = getArguments().getInt("habit_id", -1);
             if (habitId != -1) {
-                AppManager appManager = AppManager.getInstance(getContext());
-                habitRepository = new HabitRepository(appManager.getDb());
+                appManager = AppManager.getInstance(requireContext());
+                habitRepository = new HabitRepository(appManager.getDb(), appManager.getTaskScheduler());
                 // Fetch habit on background thread
-                executor = Executors.newSingleThreadExecutor();
-                executor.execute(() -> {
+
+                appManager.getTaskScheduler().getExecutor().execute(() -> {
                     habit = habitRepository.getById(habitId);
                     if (habit != null && isAdded()) {
                         requireActivity().runOnUiThread(this::bindHabitData);
@@ -183,7 +181,7 @@ public class HabitFragment extends Fragment {
 
     private void loadHabitLogs() {
         if (habit == null || habitRepository == null) return;
-        executor.execute(() -> {
+        appManager.getTaskScheduler().getExecutor().execute(() -> {
             List<HabitLog> logs = habitRepository.getLogsForHabit(habit.id);
             if (isAdded()) {
                 requireActivity().runOnUiThread(() -> {
@@ -201,7 +199,7 @@ public class HabitFragment extends Fragment {
 
     private void deleteAction() {
         if (habit == null) return;
-        executor.execute(() -> habitRepository.delete(habit, unused -> {
+        appManager.getTaskScheduler().getExecutor().execute(() -> habitRepository.delete(habit, unused -> {
             if (isAdded()) {
                 requireActivity().runOnUiThread(() ->
                         NavHostFragment.findNavController(this).navigateUp()
@@ -217,7 +215,7 @@ public class HabitFragment extends Fragment {
         if (newName.isEmpty()) return;
 
         habit.name = newName;
-        executor.execute(() -> habitRepository.update(habit, unused -> {
+        appManager.getTaskScheduler().getExecutor().execute(() -> habitRepository.update(habit, unused -> {
             if (isAdded()) {
                 requireActivity().runOnUiThread(() ->{
                         setEditMode(false);
@@ -231,8 +229,8 @@ public class HabitFragment extends Fragment {
     }
 
     private void loadCategoriesForDropdown() {
-        CategoryRepository categoryRepository= new CategoryRepository(AppManager.getInstance(getContext()).getDb());
-        executor.execute(() -> {
+        CategoryRepository categoryRepository= new CategoryRepository(appManager.getDb(),appManager.getTaskScheduler());
+        appManager.getTaskScheduler().getExecutor().execute(() -> {
 
             List<HabitCategory> categories = categoryRepository.getAllCategories();
 
@@ -272,7 +270,7 @@ public class HabitFragment extends Fragment {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        if (executor != null) executor.shutdown();
+
     }
 
     // habit logs section :
@@ -313,7 +311,7 @@ public class HabitFragment extends Fragment {
     private void updatePeriodTotalDuration() {
         if (habit == null) return;
 
-        executor.execute(() -> {
+        appManager.getTaskScheduler().getExecutor().execute(() -> {
             long now = System.currentTimeMillis();
             long periodStart, periodEnd;
 

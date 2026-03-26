@@ -34,4 +34,8 @@ public class AppManager {
     public AppDatabase getDb() {
         return db;
     }
+
+    public TaskScheduler getTaskScheduler() {
+        return taskScheduler;
+    }
 }

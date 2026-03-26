@@ -24,13 +24,10 @@ import org.aristonis.dailytrack.app.repositories.CategoryRepository;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class CreateHabitDialog extends DialogFragment {
     private TextInputLayout habitNameTextInputLayout, categoryTextInputLayout;
     private EditText    habitNameEditText ;
-    private ExecutorService executor;
     private AutoCompleteTextView categoryAutoComplete;
     private ArrayAdapter<String> categoryAdapter;
     private List<String> categoryNames;
@@ -86,11 +83,11 @@ public class CreateHabitDialog extends DialogFragment {
         categoryAutoComplete = v.findViewById(R.id.d_createHabit_autoComplete_category);
         categoryTextInputLayout = v.findViewById(R.id.d_createHabit_textInputLayout_category);
         categoryAutoComplete.setOnItemClickListener((parent,view ,position,id)-> selectedCategoryId = (position == 0) ? null : categoryIds.get(position));
-        executor = Executors.newSingleThreadExecutor();
     }
     private void loadCategoriesForDropdown() {
-        CategoryRepository categoryRepository= new CategoryRepository(AppManager.getInstance(getContext()).getDb());
-        executor.execute(() -> {
+        AppManager appManager = AppManager.getInstance(getContext());
+        CategoryRepository categoryRepository= new CategoryRepository(appManager.getDb(),appManager.getTaskScheduler());
+        appManager.getTaskScheduler().getExecutor().execute(() -> {
 
             List<HabitCategory> categories = categoryRepository.getAllCategories();
 

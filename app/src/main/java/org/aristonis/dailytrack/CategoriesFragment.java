@@ -18,7 +18,6 @@ import com.google.android.material.snackbar.Snackbar;
 
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.adapters.CategoryAdapter;
-import org.aristonis.dailytrack.app.database.AppDatabase;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.dialogs.CategoryInputDialog;
 import org.aristonis.dailytrack.app.repositories.CategoryRepository;
@@ -35,8 +34,8 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_categories, container, false);
 
-        AppManager appManager = AppManager.getInstance(getContext());
-        repository = new CategoryRepository(appManager.getDb());
+        AppManager appManager = AppManager.getInstance(requireContext());
+        repository = new CategoryRepository(appManager.getDb(), appManager.getTaskScheduler());
 
         recyclerView = root.findViewById(R.id.recycler_categories);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));

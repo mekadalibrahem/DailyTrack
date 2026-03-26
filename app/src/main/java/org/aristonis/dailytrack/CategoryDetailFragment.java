@@ -21,7 +21,6 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.adapters.HabitAdapter;
-import org.aristonis.dailytrack.app.database.AppDatabase;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.repositories.CategoryRepository;
@@ -121,9 +120,9 @@ public class CategoryDetailFragment extends Fragment {
     }
 
     private void initializeDependencies() {
-       AppManager appManager = AppManager.getInstance(getContext());
-        habitRepository = new HabitRepository(appManager.getDb());
-        categoryRepository = new CategoryRepository(appManager.getDb());
+        AppManager appManager = AppManager.getInstance(requireContext());
+        habitRepository = new HabitRepository(appManager.getDb(), appManager.getTaskScheduler());
+        categoryRepository = new CategoryRepository(appManager.getDb(),appManager.getTaskScheduler());
     }
 
     private void setupEditListeners() {

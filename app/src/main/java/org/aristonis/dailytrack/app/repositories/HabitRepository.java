@@ -1,10 +1,10 @@
 package org.aristonis.dailytrack.app.repositories;
 
-import android.content.Context;
+
 import android.os.Handler;
 import android.os.Looper;
 
-import org.aristonis.dailytrack.app.AppManager;
+import org.aristonis.dailytrack.app.TaskScheduler;
 import org.aristonis.dailytrack.app.database.AppDatabase;
 import org.aristonis.dailytrack.app.database.daos.HabitDao;
 import org.aristonis.dailytrack.app.database.daos.HabitLogDao;
@@ -12,30 +12,28 @@ import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
 
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class HabitRepository {
     private final HabitDao habitDao;
     private final HabitLogDao logDao;
-    private final ExecutorService executor;
+    private final TaskScheduler taskScheduler;
     private final Handler mainHandler;
 
-    public HabitRepository(AppDatabase database) {
+    public HabitRepository(AppDatabase database , TaskScheduler taskScheduler) {
         this.habitDao = database.habitDao();
         this.logDao = database.habitLogDao();
-        this.executor = Executors.newSingleThreadExecutor();
+        this.taskScheduler = taskScheduler;
         this.mainHandler = new Handler(Looper.getMainLooper());
     }
     public void create(String name, Callback<Integer> callback) {
-        executor.execute(() -> {
+        taskScheduler.getExecutor().execute(() -> {
             Habit habit = new Habit(name, null);
             long id = habitDao.insert(habit);
             postResult(mainHandler, callback, (int) id);
         });
     }
     public void create(String name, Integer categoryId, Callback<Integer> callback) {
-        executor.execute(() -> {
+        taskScheduler.getExecutor().execute(() -> {
             Habit habit = new Habit(name, categoryId);
             long id = habitDao.insert(habit);
             postResult(mainHandler, callback, (int) id);
@@ -43,14 +41,14 @@ public class HabitRepository {
     }
 
     public void update(Habit habit, Callback<Void> callback) {
-        executor.execute(() -> {
+        taskScheduler.getExecutor().execute(() -> {
             habitDao.update(habit);
             postResult(mainHandler, callback, null);
         });
     }
 
     public void delete(Habit habit, Callback<Void> callback) {
-        executor.execute(() -> {
+        taskScheduler.getExecutor().execute(() -> {
             habitDao.delete(habit);
             postResult(mainHandler, callback, null);
         });
@@ -90,7 +88,7 @@ public class HabitRepository {
     }
 
     public void createLog(int habitId, long startTimestamp, int durationSeconds, Callback<Void> callback) {
-        executor.execute(() -> {
+        taskScheduler.getExecutor().execute(() -> {
             HabitLog log = new HabitLog(habitId, startTimestamp, durationSeconds);
             logDao.insert(log);
             postResult(mainHandler, callback, null);
@@ -98,7 +96,7 @@ public class HabitRepository {
     }
 
     public void deleteLog(HabitLog log, Callback<Void> callback) {
-        executor.execute(() -> {
+        taskScheduler.getExecutor().execute(() -> {
             logDao.delete(log);
             postResult(mainHandler, callback, null);
         });

@@ -18,7 +18,6 @@ import com.google.android.material.snackbar.Snackbar;
 
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.adapters.HabitAdapter;
-import org.aristonis.dailytrack.app.database.AppDatabase;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
 import org.aristonis.dailytrack.app.dialogs.CreateHabitDialog;
@@ -27,8 +26,6 @@ import org.aristonis.dailytrack.app.repositories.HabitRepository;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClickListener {
 
@@ -37,7 +34,6 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     private MaterialToolbar toolbar;
     private HabitAdapter adapter;
     private HabitRepository habitRepository;
-    private ExecutorService executor;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -63,8 +59,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
 
     private void initializeDependencies() {
         AppManager appManager = AppManager.getInstance(getContext());
-        habitRepository = new HabitRepository(appManager.getDb());
-        executor = Executors.newSingleThreadExecutor();
+        habitRepository = new HabitRepository(appManager.getDb(), appManager.getTaskScheduler());
     }
 
     private void setupRecyclerView() {
@@ -100,7 +95,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
 
 
     private void loadHabits() {
-        executor.execute(() -> {
+        AppManager.getInstance(requireContext()).getTaskScheduler().getExecutor().execute(() -> {
             List<Habit> habits = habitRepository.getAll();
             Map<Integer, Long> durationMap = calculateTodayDuration(habits);
 
@@ -144,6 +139,5 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     @Override
     public void onDestroy() {
         super.onDestroy();
-        if (executor != null) executor.shutdown();
     }
 }
