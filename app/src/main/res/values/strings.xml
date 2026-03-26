@@ -60,4 +60,7 @@
     <string name="msg_confirm_delete_log">Delete log entry started at %1$s?</string>
     <string name="delete_log">Delete habit log</string>
     <string name="log_deleted">Log item deleted</string>
+    <string name="filter_by_category">Filter by Category</string>
+    <string name="all">All</string>
+    <string name="uncategorized">Uncategorized</string>
 </resources>
