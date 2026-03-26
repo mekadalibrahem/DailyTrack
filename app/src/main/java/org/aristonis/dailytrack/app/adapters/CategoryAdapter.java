@@ -61,7 +61,7 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         holder.itemView.setOnLongClickListener(v -> {
             new MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.delete_category)
-                    .setMessage(R.string.msg_confirm_delete_category)
+                    .setMessage(context.getString(R.string.msg_confirm_delete_category,category.name))
                     .setPositiveButton(R.string.delete, (dialog, which) -> {
                         if (interactionListener != null) {
                             interactionListener.onDelete(category);

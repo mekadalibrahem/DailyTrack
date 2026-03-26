@@ -44,7 +44,7 @@
     <string name="invalid_minutes">0–59</string>
     <string name="invalid_number">Invalid number</string>
     <string name="delete">Delete</string>
-    <string name="msg_confirm_delete_category">Are you sure you want to delete \\\"\" + category.name + \"\\\"?\\n\\nThis action cannot be undone\\n\\nNote: delete category not delete habits belongs to this category.</string>
+    <string name="msg_confirm_delete_category">Are you sure you want to delete \"%1$s\"?\n\nThis action cannot be undone.\n\nNote: Deleting this category will NOT delete habits assigned to it.</string>
     <string name="delete_category">Delete Category</string>
     <string name="Create">Create</string>
     <string name="error_name_required">Name is required</string>
