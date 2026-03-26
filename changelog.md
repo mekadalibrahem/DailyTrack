@@ -14,6 +14,7 @@
     - delete habit 
     - view all habit 
     - show habit information with all habit logs
+    - filter by category
 ### Habit logs
     - create habit log
     - show total time on habit
