@@ -15,6 +15,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import org.aristonis.dailytrack.R;
+import org.aristonis.dailytrack.app.utils.date.DateTimeFormater;
 
 import java.util.Objects;
 public class AddHabitLogDialog extends DialogFragment{
@@ -22,6 +23,7 @@ public class AddHabitLogDialog extends DialogFragment{
     private TextInputEditText hoursInput, minutesInput;
     private TextView previewTextView;
     private int totalSeconds = 0;
+    private final DateTimeFormater formater = new DateTimeFormater();
 
     public interface OnLogAddedListener {
         void onLogAdded(int durationSeconds);
@@ -76,6 +78,8 @@ public class AddHabitLogDialog extends DialogFragment{
         btn15.setOnClickListener(x -> setDuration(0, 15));
         btn30.setOnClickListener(x -> setDuration(0, 30));
         btn60.setOnClickListener(x -> setDuration(1, 0));
+        //
+
     }
     private void setDuration(int hours, int minutes) {
         hoursInput.setText(String.valueOf(hours));
@@ -122,18 +126,12 @@ public class AddHabitLogDialog extends DialogFragment{
 
     private void updatePreview() {
         if (validateAndCalculate()) {
-            previewTextView.setText(formatDuration(totalSeconds));
+            previewTextView.setText(formater.formatDuration(totalSeconds));
         } else {
             previewTextView.setText("");
         }
     }
 
-    private String formatDuration(long seconds) {
-        long hours = seconds / 3600;
-        long minutes = (seconds % 3600) / 60;
-        if (hours > 0 && minutes > 0) return hours + "h " + minutes + "m";
-        if (hours > 0) return hours + "h";
-        return minutes + "m";
-    }
+
 
 }
