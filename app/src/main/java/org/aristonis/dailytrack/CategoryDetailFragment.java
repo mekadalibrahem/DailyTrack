@@ -121,9 +121,9 @@ public class CategoryDetailFragment extends Fragment {
     }
 
     private void initializeDependencies() {
-        AppDatabase db = AppManager.getDB(getContext());
-        habitRepository = new HabitRepository(db);
-        categoryRepository = new CategoryRepository(db);
+       AppManager appManager = AppManager.getInstance(getContext());
+        habitRepository = new HabitRepository(appManager.getDb());
+        categoryRepository = new CategoryRepository(appManager.getDb());
     }
 
     private void setupEditListeners() {

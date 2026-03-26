@@ -62,8 +62,8 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     }
 
     private void initializeDependencies() {
-        AppDatabase db = AppManager.getDB(getContext());
-        habitRepository = new HabitRepository(db);
+        AppManager appManager = AppManager.getInstance(getContext());
+        habitRepository = new HabitRepository(appManager.getDb());
         executor = Executors.newSingleThreadExecutor();
     }
 

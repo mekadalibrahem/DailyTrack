@@ -7,23 +7,28 @@ import org.aristonis.dailytrack.app.database.DatabaseProvider;
 
 public class AppManager {
     private Context AppContext ;
+    private TaskScheduler taskScheduler;
     private AppDatabase db;
-    public  AppManager(Context context){
+    private static AppManager instance = null;
+    private AppManager(Context context){
         this.AppContext = context;
+    }
+    public static  AppManager getInstance(Context context){
+        if(instance==null){
+            instance = new AppManager(context);
+        }
+        return instance;
     }
     public void initApp(){
         if(getAppContext() == null){
             throw new NullPointerException("context can't be null");
         }
         db = DatabaseProvider.getDatabase(getAppContext());
+        taskScheduler = new TaskScheduler();
     }
     //setter and getter
     public Context getAppContext() {
         return AppContext;
-    }
-
-    public void setAppContext(Context appContext) {
-        AppContext = appContext;
     }
 
     public AppDatabase getDb() {

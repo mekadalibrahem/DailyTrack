@@ -27,7 +27,6 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import org.aristonis.dailytrack.app.adapters.HabitLogAdapter;
-import org.aristonis.dailytrack.app.database.AppDatabase;
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
@@ -100,8 +99,8 @@ public class HabitFragment extends Fragment {
         if (getArguments() != null) {
             int habitId = getArguments().getInt("habit_id", -1);
             if (habitId != -1) {
-                AppDatabase db = AppManager.getDB(getContext());
-                habitRepository = new HabitRepository(db);
+                AppManager appManager = AppManager.getInstance(getContext());
+                habitRepository = new HabitRepository(appManager.getDb());
                 // Fetch habit on background thread
                 executor = Executors.newSingleThreadExecutor();
                 executor.execute(() -> {
@@ -232,7 +231,7 @@ public class HabitFragment extends Fragment {
     }
 
     private void loadCategoriesForDropdown() {
-        CategoryRepository categoryRepository= new CategoryRepository(AppManager.getDB(getContext()));
+        CategoryRepository categoryRepository= new CategoryRepository(AppManager.getInstance(getContext()).getDb());
         executor.execute(() -> {
 
             List<HabitCategory> categories = categoryRepository.getAllCategories();

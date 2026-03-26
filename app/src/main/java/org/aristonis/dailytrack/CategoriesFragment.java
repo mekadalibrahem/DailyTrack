@@ -35,8 +35,8 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_categories, container, false);
 
-        AppDatabase db = AppManager.getDB(getContext());
-        repository = new CategoryRepository(db);
+        AppManager appManager = AppManager.getInstance(getContext());
+        repository = new CategoryRepository(appManager.getDb());
 
         recyclerView = root.findViewById(R.id.recycler_categories);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
