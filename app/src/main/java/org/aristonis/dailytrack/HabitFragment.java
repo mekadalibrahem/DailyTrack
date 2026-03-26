@@ -187,7 +187,17 @@ public class HabitFragment extends Fragment {
             List<HabitLog> logs = habitRepository.getLogsForHabit(habit.id);
             if (isAdded()) {
                 requireActivity().runOnUiThread(() -> {
-                    logAdapter = new HabitLogAdapter(logs);
+                    logAdapter = new HabitLogAdapter(logs, log -> {
+                        habitRepository.deleteLog(log,unused -> {
+                                if(isAdded()){
+                                    requireActivity().runOnUiThread(()-> {
+                                        loadHabitLogs();
+                                        updatePeriodTotalDuration();
+                                        Snackbar.make(requireView(),getString(R.string.log_deleted), Snackbar.LENGTH_SHORT).show();
+                                    });
+                                }
+                        });
+                    });
                     logsRecyclerView.setAdapter(logAdapter);
                 });
             }

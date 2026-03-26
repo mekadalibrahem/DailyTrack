@@ -57,4 +57,7 @@
     <string name="msg_habit_created">Habit Created</string>
     <string name="my_daily_habits">My Daily Habits</string>
     <string name="plus_item">+</string>
+    <string name="msg_confirm_delete_log">Delete log entry started at %1$s?</string>
+    <string name="delete_log">Delete habit log</string>
+    <string name="log_deleted">Log item deleted</string>
 </resources>

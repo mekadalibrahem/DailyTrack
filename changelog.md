@@ -18,3 +18,4 @@
     - create habit log
     - show total time on habit
     - show total time on habit for ( day,week,month)
+    - delete habit log item
