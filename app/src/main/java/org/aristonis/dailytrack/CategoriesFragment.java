@@ -62,7 +62,7 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
                 repository.addCategory(name, color, System.currentTimeMillis(), () -> {
                     requireActivity().runOnUiThread(() -> {
                         loadCategories();
-                        Snackbar.make(requireView(), "Category created", Snackbar.LENGTH_SHORT).show();
+                        Snackbar.make(requireView(), getString(R.string.msg_category_created), Snackbar.LENGTH_SHORT).show();
                     });
                 });
             }
@@ -80,7 +80,7 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
         repository.deleteCategory(category, () -> {
             requireActivity().runOnUiThread(() -> {
                 loadCategories();
-                Snackbar.make(requireView(), "Category deleted", Snackbar.LENGTH_SHORT).show();
+                Snackbar.make(requireView(), getString(R.string.msg_category_deleted), Snackbar.LENGTH_SHORT).show();
             });
         });
     }

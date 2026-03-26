@@ -71,10 +71,10 @@ public class CategoryInputDialog extends DialogFragment {
         });
 
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("New Category")
+                .setTitle(R.string.add_category)
                 .setView(dialogView)
-                .setPositiveButton("Create", null) // Override below to prevent auto-dismiss
-                .setNegativeButton("Cancel", (dialog, which) -> {
+                .setPositiveButton(R.string.Create, null) // Override below to prevent auto-dismiss
+                .setNegativeButton(R.string.cancel, (dialog, which) -> {
                     if (listener != null) listener.onCategoryCancelled();
                     dismiss();
                 });
@@ -87,7 +87,7 @@ public class CategoryInputDialog extends DialogFragment {
             btnPositive.setOnClickListener(v -> {
                 String name = nameEditText.getText().toString().trim();
                 if (name.isEmpty()) {
-                    nameInputLayout.setError("Category name is required");
+                    nameInputLayout.setError(getString(R.string.error_name_required));
                     nameEditText.requestFocus();
                     return;
                 }

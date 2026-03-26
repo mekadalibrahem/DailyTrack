@@ -43,4 +43,18 @@
     <string name="invalid_hours">0–23</string>
     <string name="invalid_minutes">0–59</string>
     <string name="invalid_number">Invalid number</string>
+    <string name="delete">Delete</string>
+    <string name="msg_confirm_delete_category">Are you sure you want to delete \\\"\" + category.name + \"\\\"?\\n\\nThis action cannot be undone\\n\\nNote: delete category not delete habits belongs to this category.</string>
+    <string name="delete_category">Delete Category</string>
+    <string name="Create">Create</string>
+    <string name="error_name_required">Name is required</string>
+    <string name="msg_category_created">Category created</string>
+    <string name="msg_category_deleted">Category deleted</string>
+    <string name="msg_category_updated">Category updated</string>
+    <string name="msg_habits_empty">No habits in this category</string>
+    <string name="msg_habit_updated">Habit updated</string>
+    <string name="msg_log_created">Log added</string>
+    <string name="msg_habit_created">Habit Created</string>
+    <string name="my_daily_habits">My Daily Habits</string>
+    <string name="plus_item">+</string>
 </resources>

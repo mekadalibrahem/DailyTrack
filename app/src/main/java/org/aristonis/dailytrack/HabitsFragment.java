@@ -85,7 +85,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
                 habitRepository.create(name,categoryId, unused -> {
                     requireActivity().runOnUiThread(() ->{
                         loadHabits();
-                        Snackbar.make(requireView(),"Habit Created", Snackbar.LENGTH_SHORT).show();
+                        Snackbar.make(requireView(),getString(R.string.msg_habit_created), Snackbar.LENGTH_SHORT).show();
                     });
                 });
             }

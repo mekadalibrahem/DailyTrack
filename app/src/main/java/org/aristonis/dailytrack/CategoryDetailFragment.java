@@ -163,7 +163,7 @@ public class CategoryDetailFragment extends Fragment {
             categoryName = newName;
             requireActivity().runOnUiThread(() -> {
                 setEditMode(false);
-                Snackbar.make(requireView(), "Category updated", Snackbar.LENGTH_SHORT).show();
+                Snackbar.make(requireView(), getString(R.string.msg_category_updated), Snackbar.LENGTH_SHORT).show();
             });
         });
     }
@@ -176,8 +176,8 @@ public class CategoryDetailFragment extends Fragment {
         List<Habit> categoryHabits = habitRepository.getByCategory(categoryId);
         durationSummary.setText(
                 categoryHabits.isEmpty() ?
-                        "No habits in this category" :
-                        categoryHabits.size() + " habit(s)"
+                        getString(R.string.msg_habits_empty) :
+                        categoryHabits.size() + getString(R.string.Habits)
         );
 
         habitAdapter = new HabitAdapter(categoryHabits, null);

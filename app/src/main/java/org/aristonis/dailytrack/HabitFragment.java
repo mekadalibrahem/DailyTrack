@@ -223,7 +223,7 @@ public class HabitFragment extends Fragment {
                 requireActivity().runOnUiThread(() ->{
                         setEditMode(false);
                         toolbar.setTitle(habit.name);
-                        Snackbar.make(requireView(), "Habit updated", Snackbar.LENGTH_SHORT).show();
+                        Snackbar.make(requireView(), getString(R.string.msg_habit_updated), Snackbar.LENGTH_SHORT).show();
                 });
 
             }
@@ -292,7 +292,7 @@ public class HabitFragment extends Fragment {
                         requireActivity().runOnUiThread(() -> {
                             loadHabitLogs();
                             updatePeriodTotalDuration();
-                            Snackbar.make(requireView(), "Log added", Snackbar.LENGTH_SHORT).show();
+                            Snackbar.make(requireView(), getString(R.string.msg_log_created), Snackbar.LENGTH_SHORT).show();
                         });
                     }
                 });
