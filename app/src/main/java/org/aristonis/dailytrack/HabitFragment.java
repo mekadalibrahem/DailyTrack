@@ -71,6 +71,7 @@ public class HabitFragment extends Fragment {
     private TextView totalDurationTextView;
     private DateTimeFormater dateTimeFormater = new DateTimeFormater();
     private AppManager appManager ;
+    CategoryRepository categoryRepository;
 
     public HabitFragment() {
         // Required empty public constructor
@@ -150,6 +151,7 @@ public class HabitFragment extends Fragment {
         Button btnAddLog = view.findViewById(R.id.f_HabitDetail_button_addLog);
         btnAddLog.setOnClickListener(v -> showAddLogDialog());
         setupPeriodSelector();
+        categoryRepository= new CategoryRepository(appManager.getDb(),appManager.getTaskScheduler());
     }
     public void setEditMode(boolean editMode) {
         isEditMode = editMode;
@@ -229,7 +231,7 @@ public class HabitFragment extends Fragment {
     }
 
     private void loadCategoriesForDropdown() {
-        CategoryRepository categoryRepository= new CategoryRepository(appManager.getDb(),appManager.getTaskScheduler());
+
         appManager.getTaskScheduler().getExecutor().execute(() -> {
 
             List<HabitCategory> categories = categoryRepository.getAllCategories();
