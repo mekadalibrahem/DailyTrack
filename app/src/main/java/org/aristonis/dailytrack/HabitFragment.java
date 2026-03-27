@@ -31,7 +31,7 @@ import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
-import org.aristonis.dailytrack.app.dialogs.AddHabitLogDialog;
+import org.aristonis.dailytrack.app.dialogs.CreateHabitLogDialog;
 import org.aristonis.dailytrack.app.repositories.CategoryRepository;
 import org.aristonis.dailytrack.app.repositories.HabitRepository;
 import org.aristonis.dailytrack.app.utils.date.DateTimeFormater;
@@ -300,8 +300,8 @@ public class HabitFragment extends Fragment {
     private void showAddLogDialog() {
         if (habit == null) return;
 
-        AddHabitLogDialog dialog = new AddHabitLogDialog();
-        dialog.setListener(new AddHabitLogDialog.OnLogAddedListener() {
+        CreateHabitLogDialog dialog = new CreateHabitLogDialog();
+        dialog.setListener(new CreateHabitLogDialog.OnLogAddedListener() {
             @Override
             public void onLogAdded(int durationSeconds) {
                 if (durationSeconds <= 0) return;
@@ -322,7 +322,7 @@ public class HabitFragment extends Fragment {
                 // no-op
             }
         });
-        dialog.show(getChildFragmentManager(), "AddHabitLogDialog");
+        dialog.show(getChildFragmentManager(), "CreateHabitLogDialog");
     }
     private void setupPeriodSelector() {
         periodChipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {

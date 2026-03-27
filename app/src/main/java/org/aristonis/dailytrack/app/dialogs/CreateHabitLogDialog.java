@@ -18,7 +18,7 @@ import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.app.utils.date.DateTimeFormater;
 
 import java.util.Objects;
-public class AddHabitLogDialog extends DialogFragment{
+public class CreateHabitLogDialog extends DialogFragment{
     private TextInputLayout hoursInputLayout, minutesInputLayout;
     private TextInputEditText hoursInput, minutesInput;
     private TextView previewTextView;
@@ -38,7 +38,7 @@ public class AddHabitLogDialog extends DialogFragment{
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_habit_log, null);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_create_habit_log, null);
         bindViews(dialogView);
         setupPreviewListener();
 
@@ -65,15 +65,15 @@ public class AddHabitLogDialog extends DialogFragment{
         return dialog;
     }
     private void bindViews(View v) {
-        hoursInputLayout = v.findViewById(R.id.d_AddLog_textInputLayout_hours);
-        minutesInputLayout = v.findViewById(R.id.d_AddLog_textInputLayout_minutes);
-        hoursInput = v.findViewById(R.id.d_AddLog_textInput_hours);
-        minutesInput = v.findViewById(R.id.d_AddLog_textInput_minutes);
-        previewTextView = v.findViewById(R.id.d_AddLog_textView_preview);
+        hoursInputLayout = v.findViewById(R.id.d_createHabitLog_textInputLayout_hours);
+        minutesInputLayout = v.findViewById(R.id.d_createHabitLog_textInputLayout_minutes);
+        hoursInput = v.findViewById(R.id.d_createHabitLog_textInput_hours);
+        minutesInput = v.findViewById(R.id.d_createHabitLog_textInput_minutes);
+        previewTextView = v.findViewById(R.id.d_createHabitLog_textView_preview);
 
-        MaterialButton btn15 = v.findViewById(R.id.d_AddLog_button_15min);
-        MaterialButton btn30 = v.findViewById(R.id.d_AddLog_button_30min);
-        MaterialButton btn60 = v.findViewById(R.id.d_AddLog_button_60min);
+        MaterialButton btn15 = v.findViewById(R.id.d_createHabitLog_button_15min);
+        MaterialButton btn30 = v.findViewById(R.id.d_createHabitLog_button_30min);
+        MaterialButton btn60 = v.findViewById(R.id.d_createHabitLog_button_60min);
 
         btn15.setOnClickListener(x -> setDuration(0, 15));
         btn30.setOnClickListener(x -> setDuration(0, 30));

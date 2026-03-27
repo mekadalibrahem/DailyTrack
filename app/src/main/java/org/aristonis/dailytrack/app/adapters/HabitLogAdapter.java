@@ -17,7 +17,6 @@ import java.util.List;
 
 
 import org.aristonis.dailytrack.R;
-import org.aristonis.dailytrack.app.dialogs.AddHabitLogDialog;
 import org.aristonis.dailytrack.app.utils.date.DateTimeFormater;
 
 public class HabitLogAdapter extends RecyclerView.Adapter<HabitLogAdapter.ViewHolder> {
@@ -41,7 +40,7 @@ public class HabitLogAdapter extends RecyclerView.Adapter<HabitLogAdapter.ViewHo
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         return new ViewHolder(
                 LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.habit_log_item,parent,false)
+                    .inflate(R.layout.item_habit_log,parent,false)
         );
     }
 

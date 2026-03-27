@@ -15,7 +15,7 @@
     </fragment>
     <fragment
         android:id="@+id/categoryDetailFragment"
-        android:name="org.aristonis.dailytrack.CategoryDetailFragment"
+        android:name="org.aristonis.dailytrack.CategoryFragment"
         android:label="Category Detail">
         <argument
             android:name="category_id"

@@ -18,7 +18,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import org.aristonis.dailytrack.R;
 
-public class CategoryInputDialog extends DialogFragment {
+public class CreateCategoryDialog extends DialogFragment {
     public interface OnCategoryCreatedListener {
         void onCategoryCreated(String name, String color);
         void onCategoryCancelled();
@@ -34,12 +34,12 @@ public class CategoryInputDialog extends DialogFragment {
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         View dialogView = LayoutInflater.from(requireContext())
-                .inflate(R.layout.dialog_category_input, null);
+                .inflate(R.layout.dialog_create_category, null);
 
-        TextInputLayout nameInputLayout = dialogView.findViewById(R.id.layout_category_name);
-        EditText nameEditText = dialogView.findViewById(R.id.edit_category_name);
-        MaterialButton btnColorPicker = dialogView.findViewById(R.id.btn_color_picker);
-        View colorPreview = dialogView.findViewById(R.id.view_color_preview);
+        TextInputLayout nameInputLayout = dialogView.findViewById(R.id.d_createCategory_layout_category_name);
+        EditText nameEditText = dialogView.findViewById(R.id.d_createCategory_edit_category_name);
+        MaterialButton btnColorPicker = dialogView.findViewById(R.id.d_createCategory_button_colorPicker);
+        View colorPreview = dialogView.findViewById(R.id.d_createCategory_view_color_preview);
 
         // Default values
         String defaultColor = "#b2f8ee";

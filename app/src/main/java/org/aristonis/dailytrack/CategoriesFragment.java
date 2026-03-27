@@ -18,19 +18,16 @@ import com.google.android.material.snackbar.Snackbar;
 
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.adapters.CategoryAdapter;
-import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
-import org.aristonis.dailytrack.app.dialogs.CategoryInputDialog;
+import org.aristonis.dailytrack.app.dialogs.CreateCategoryDialog;
 import org.aristonis.dailytrack.app.repositories.CategoryRepository;
 import org.aristonis.dailytrack.app.views.EmptyStateView;
 
 import java.util.List;
 
 public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCategoryInteractionListener{
-    private RecyclerView recyclerView;
-    private CategoryAdapter adapter;
-    private CategoryRepository repository;
-    private List<HabitCategory> categories;
+    private RecyclerView categoriesRecyclerView;
+    private CategoryRepository categoryRepository;
     private EmptyStateView categoriesEmptyStateView;
 
     @Override
@@ -38,10 +35,10 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
         View root = inflater.inflate(R.layout.fragment_categories, container, false);
 
         AppManager appManager = AppManager.getInstance(requireContext());
-        repository = new CategoryRepository(appManager.getDb(), appManager.getTaskScheduler());
+        categoryRepository = new CategoryRepository(appManager.getDb(), appManager.getTaskScheduler());
 
-        recyclerView = root.findViewById(R.id.recycler_categories);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        categoriesRecyclerView = root.findViewById(R.id.recycler_categories);
+        categoriesRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         FloatingActionButton fab = root.findViewById(R.id.fab_add_category);
         fab.setOnClickListener(v -> createNewCategory());
@@ -57,23 +54,21 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
     }
 
     private void loadCategories() {
-        categories = repository.getAllCategories();
-        adapter = new CategoryAdapter(categories, this);
-        recyclerView.setAdapter(adapter);
+        List<HabitCategory> categories = categoryRepository.getAllCategories();
+        CategoryAdapter categoryAdapter = new CategoryAdapter(categories, this);
+        categoriesRecyclerView.setAdapter(categoryAdapter);
         updateEmptyState(categories);
     }
 
     private void createNewCategory() {
-        CategoryInputDialog dialog = new CategoryInputDialog();
-        dialog.setListener(new CategoryInputDialog.OnCategoryCreatedListener() {
+        CreateCategoryDialog dialog = new CreateCategoryDialog();
+        dialog.setListener(new CreateCategoryDialog.OnCategoryCreatedListener() {
             @Override
             public void onCategoryCreated(String name, String color) {
-                repository.addCategory(name, color, System.currentTimeMillis(), () -> {
-                    requireActivity().runOnUiThread(() -> {
-                        loadCategories();
-                        Snackbar.make(requireView(), getString(R.string.msg_category_created), Snackbar.LENGTH_SHORT).show();
-                    });
-                });
+                categoryRepository.addCategory(name, color, System.currentTimeMillis(), () -> requireActivity().runOnUiThread(() -> {
+                    loadCategories();
+                    Snackbar.make(requireView(), getString(R.string.msg_category_created), Snackbar.LENGTH_SHORT).show();
+                }));
             }
 
             @Override
@@ -81,17 +76,15 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
                 // No action needed
             }
         });
-        dialog.show(getParentFragmentManager(), "CategoryInputDialog");
+        dialog.show(getParentFragmentManager(), "CreateCategoryDialog");
     }
 
     @Override
     public void onDelete(HabitCategory category) {
-        repository.deleteCategory(category, () -> {
-            requireActivity().runOnUiThread(() -> {
-                loadCategories();
-                Snackbar.make(requireView(), getString(R.string.msg_category_deleted), Snackbar.LENGTH_SHORT).show();
-            });
-        });
+        categoryRepository.deleteCategory(category, () -> requireActivity().runOnUiThread(() -> {
+            loadCategories();
+            Snackbar.make(requireView(), getString(R.string.msg_category_deleted), Snackbar.LENGTH_SHORT).show();
+        }));
     }
 
     @Override
@@ -109,10 +102,10 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
     private void updateEmptyState(List<HabitCategory> items) {
         boolean isEmpty = items == null || items.isEmpty();
         if (isEmpty) {
-            recyclerView.setVisibility(View.GONE);
+            categoriesRecyclerView.setVisibility(View.GONE);
             categoriesEmptyStateView.show();
         } else {
-            recyclerView.setVisibility(View.VISIBLE);
+            categoriesRecyclerView.setVisibility(View.VISIBLE);
             categoriesEmptyStateView.hide();
         }
     }

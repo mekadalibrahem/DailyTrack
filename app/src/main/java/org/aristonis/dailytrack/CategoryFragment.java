@@ -32,10 +32,10 @@ import java.util.Objects;
 
 /**
  * A simple {@link Fragment} subclass.
- * Use the {@link CategoryDetailFragment#newInstance} factory method to
+ * Use the {@link CategoryFragment#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class CategoryDetailFragment extends Fragment {
+public class CategoryFragment extends Fragment {
     private static final String ARG_CATEGORY_ID = "category_id";
     private static final String ARG_CATEGORY_NAME = "category_name";
     private static final String ARG_CATEGORY_COLOR = "category_color";
@@ -46,7 +46,7 @@ public class CategoryDetailFragment extends Fragment {
     private boolean isEditMode = false;
 
     private TextView headerTitle;
-    private TextView durationSummary;
+    private TextView durationSummaryTextView;
     private RecyclerView habitsRecyclerView;
     private HabitAdapter habitAdapter;
     private HabitRepository habitRepository;
@@ -63,7 +63,7 @@ public class CategoryDetailFragment extends Fragment {
 
 
 
-    public CategoryDetailFragment() {
+    public CategoryFragment() {
         // Required empty public constructor
     }
 
@@ -71,11 +71,11 @@ public class CategoryDetailFragment extends Fragment {
      * Use this factory method to create a new instance of
      * this fragment using the provided parameters.
      *
-     * @return A new instance of fragment CategoryDetailFragment.
+     * @return A new instance of fragment CategoryFragment.
      */
 
-    public static CategoryDetailFragment newInstance(int categoryId, String name, String color) {
-        CategoryDetailFragment fragment = new CategoryDetailFragment();
+    public static CategoryFragment newInstance(int categoryId, String name, String color) {
+        CategoryFragment fragment = new CategoryFragment();
         Bundle args = new Bundle();
         args.putInt(ARG_CATEGORY_ID, categoryId);
         args.putString(ARG_CATEGORY_NAME, name);
@@ -97,7 +97,7 @@ public class CategoryDetailFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_category_detail, container, false);
+        return inflater.inflate(R.layout.fragment_category, container, false);
     }
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
@@ -109,16 +109,16 @@ public class CategoryDetailFragment extends Fragment {
         loadCategoryData();
     }
     private void bindViews(View view) {
-        headerTitle = view.findViewById(R.id.text_detail_title);
-        durationSummary = view.findViewById(R.id.text_duration_summary);
-        habitsRecyclerView = view.findViewById(R.id.recycler_category_habits);
-        layoutViewMode = view.findViewById(R.id.layout_view_mode);
-        layoutEditName = view.findViewById(R.id.layout_edit_name);
-        layoutEditActions = view.findViewById(R.id.layout_edit_actions);
-        editCategoryName = view.findViewById(R.id.edit_category_name);
-        btnEditToggle = view.findViewById(R.id.btn_edit_toggle);
-        btnSaveChanges = view.findViewById(R.id.btn_save_changes);
-        btnCancelChanges = view.findViewById(R.id.btn_cancel_changes);
+        headerTitle = view.findViewById(R.id.f_category_textView_title);
+        durationSummaryTextView = view.findViewById(R.id.f_category_textView_durationSummary);
+        habitsRecyclerView = view.findViewById(R.id.f_category_recycler_categoryHabits);
+        layoutViewMode = view.findViewById(R.id.f_category_layout_view_mode);
+        layoutEditName = view.findViewById(R.id.f_category_layout_edit_name);
+        layoutEditActions = view.findViewById(R.id.f_category_layout_edit_actions);
+        editCategoryName = view.findViewById(R.id.f_category_editText_category_name);
+        btnEditToggle = view.findViewById(R.id.f_category_imageButton_edit_toggle);
+        btnSaveChanges = view.findViewById(R.id.f_category_button_saveChanges);
+        btnCancelChanges = view.findViewById(R.id.f_category_button_cancelChanges);
         habitsEmptyStateView = view.findViewById(R.id.f_category_emptyStateView_emptyHabits);
         habitsEmptyStateView.setState(
                 getString(R.string.label_category_empty_habits),
@@ -180,7 +180,7 @@ public class CategoryDetailFragment extends Fragment {
         editCategoryName.setText(categoryName);
 
         List<Habit> categoryHabits = habitRepository.getByCategory(categoryId);
-        durationSummary.setText(
+        durationSummaryTextView.setText(
                 categoryHabits.isEmpty() ?
                         getString(R.string.msg_habits_empty) :
                         categoryHabits.size() + getString(R.string.Habits)
@@ -192,7 +192,7 @@ public class CategoryDetailFragment extends Fragment {
         updateEmptyState(categoryHabits);
     }
     private void setupToolbar() {
-        MaterialToolbar toolbar = requireView().findViewById(R.id.toolbar_category_detail);
+        MaterialToolbar toolbar = requireView().findViewById(R.id.f_category_toolbar);
         toolbar.setNavigationIcon(R.drawable.ic_arrow_back_24);
         toolbar.setNavigationOnClickListener(v ->
                 requireActivity().getOnBackPressedDispatcher().onBackPressed()
