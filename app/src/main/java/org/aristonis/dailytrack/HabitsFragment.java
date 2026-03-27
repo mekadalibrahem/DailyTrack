@@ -38,7 +38,6 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
 
     private RecyclerView recyclerView;
     private FloatingActionButton fabAdd;
-    private MaterialToolbar toolbar;
     private HabitAdapter adapter;
     private HabitRepository habitRepository;
     // State
@@ -67,7 +66,6 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         bindViews(view);
         initializeDependencies();
         setupRecyclerView();
-        setupToolbar();
         setupFilterDropdown();
         loadCategories();
         loadHabits();
@@ -76,7 +74,6 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     private void bindViews(View view) {
         recyclerView = view.findViewById(R.id.f_Habits_recyclerView_habits);
         fabAdd = view.findViewById(R.id.f_Habits_fab_add);
-        toolbar = view.findViewById(R.id.f_Habits_toolbar);
         fabAdd.setOnClickListener(v-> createNewHabit());
         filterInputLayout = view.findViewById(R.id.f_Habits_textInputLayout_filter);
         filterAutoComplete = view.findViewById(R.id.f_Habits_autoComplete_filter);
@@ -99,9 +96,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         recyclerView.setAdapter(adapter);
     }
 
-    private void setupToolbar() {
-        toolbar.setTitle(R.string.Habits);
-    }
+
 
     private void createNewHabit() {
         CreateHabitDialog dialog = new CreateHabitDialog();
