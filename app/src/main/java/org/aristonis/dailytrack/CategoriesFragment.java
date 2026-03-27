@@ -18,9 +18,11 @@ import com.google.android.material.snackbar.Snackbar;
 
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.adapters.CategoryAdapter;
+import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.dialogs.CategoryInputDialog;
 import org.aristonis.dailytrack.app.repositories.CategoryRepository;
+import org.aristonis.dailytrack.app.views.EmptyStateView;
 
 import java.util.List;
 
@@ -29,6 +31,7 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
     private CategoryAdapter adapter;
     private CategoryRepository repository;
     private List<HabitCategory> categories;
+    private EmptyStateView categoriesEmptyStateView;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -42,6 +45,12 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
 
         FloatingActionButton fab = root.findViewById(R.id.fab_add_category);
         fab.setOnClickListener(v -> createNewCategory());
+        categoriesEmptyStateView = root.findViewById(R.id.f_categories_emptyStateView_emptyCategories);
+        categoriesEmptyStateView.setState(
+                getString(R.string.label_empty_categories),
+                getString(R.string.desc_add_category_prompt)
+
+        );
 
         loadCategories();
         return root;
@@ -51,6 +60,7 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
         categories = repository.getAllCategories();
         adapter = new CategoryAdapter(categories, this);
         recyclerView.setAdapter(adapter);
+        updateEmptyState(categories);
     }
 
     private void createNewCategory() {
@@ -95,5 +105,15 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
         NavController navController = NavHostFragment.findNavController(this);
 
         navController.navigate(R.id.action_categoriesFragment_to_categoryDetailFragment, bundle);
+    }
+    private void updateEmptyState(List<HabitCategory> items) {
+        boolean isEmpty = items == null || items.isEmpty();
+        if (isEmpty) {
+            recyclerView.setVisibility(View.GONE);
+            categoriesEmptyStateView.show();
+        } else {
+            recyclerView.setVisibility(View.VISIBLE);
+            categoriesEmptyStateView.hide();
+        }
     }
 }

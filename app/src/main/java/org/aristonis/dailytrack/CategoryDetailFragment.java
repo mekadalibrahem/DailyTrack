@@ -25,6 +25,7 @@ import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.repositories.CategoryRepository;
 import org.aristonis.dailytrack.app.repositories.HabitRepository;
+import org.aristonis.dailytrack.app.views.EmptyStateView;
 
 import java.util.List;
 import java.util.Objects;
@@ -58,6 +59,7 @@ public class CategoryDetailFragment extends Fragment {
     private ImageButton btnEditToggle;
     private MaterialButton btnSaveChanges;
     private MaterialButton btnCancelChanges;
+    private EmptyStateView habitsEmptyStateView;
 
 
 
@@ -117,6 +119,11 @@ public class CategoryDetailFragment extends Fragment {
         btnEditToggle = view.findViewById(R.id.btn_edit_toggle);
         btnSaveChanges = view.findViewById(R.id.btn_save_changes);
         btnCancelChanges = view.findViewById(R.id.btn_cancel_changes);
+        habitsEmptyStateView = view.findViewById(R.id.f_category_emptyStateView_emptyHabits);
+        habitsEmptyStateView.setState(
+                getString(R.string.label_category_empty_habits),
+                getString(R.string.desc_add_category_habit_prompt)
+        );
     }
 
     private void initializeDependencies() {
@@ -182,6 +189,7 @@ public class CategoryDetailFragment extends Fragment {
         habitAdapter = new HabitAdapter(categoryHabits, null);
         habitsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         habitsRecyclerView.setAdapter(habitAdapter);
+        updateEmptyState(categoryHabits);
     }
     private void setupToolbar() {
         MaterialToolbar toolbar = requireView().findViewById(R.id.toolbar_category_detail);
@@ -189,5 +197,15 @@ public class CategoryDetailFragment extends Fragment {
         toolbar.setNavigationOnClickListener(v ->
                 requireActivity().getOnBackPressedDispatcher().onBackPressed()
         );
+    }
+    private void updateEmptyState(List<Habit> items) {
+        boolean isEmpty = items == null || items.isEmpty();
+        if (isEmpty) {
+            habitsRecyclerView.setVisibility(View.GONE);
+            habitsEmptyStateView.show();
+        } else {
+            habitsRecyclerView.setVisibility(View.VISIBLE);
+            habitsEmptyStateView.hide();
+        }
     }
 }

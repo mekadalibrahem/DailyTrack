@@ -35,6 +35,7 @@ import org.aristonis.dailytrack.app.dialogs.AddHabitLogDialog;
 import org.aristonis.dailytrack.app.repositories.CategoryRepository;
 import org.aristonis.dailytrack.app.repositories.HabitRepository;
 import org.aristonis.dailytrack.app.utils.date.DateTimeFormater;
+import org.aristonis.dailytrack.app.views.EmptyStateView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -71,7 +72,8 @@ public class HabitFragment extends Fragment {
     private TextView totalDurationTextView;
     private final DateTimeFormater dateTimeFormater = new DateTimeFormater();
     private AppManager appManager ;
-    CategoryRepository categoryRepository;
+    private CategoryRepository categoryRepository;
+    private EmptyStateView logsEmptyStateView;
 
     public HabitFragment() {
         // Required empty public constructor
@@ -152,6 +154,11 @@ public class HabitFragment extends Fragment {
         btnAddLog.setOnClickListener(v -> showAddLogDialog());
         setupPeriodSelector();
         categoryRepository= new CategoryRepository(appManager.getDb(),appManager.getTaskScheduler());
+        logsEmptyStateView = view.findViewById(R.id.f_Habit_emptyStateView_emptyLogs);
+        logsEmptyStateView.setState(
+                getString(R.string.label_no_logs),
+                getString(R.string.desc_add_log_prompt)
+        );
     }
     public void setEditMode(boolean editMode) {
         isEditMode = editMode;
@@ -185,8 +192,10 @@ public class HabitFragment extends Fragment {
         if (habit == null || habitRepository == null) return;
         appManager.getTaskScheduler().getExecutor().execute(() -> {
             List<HabitLog> logs = habitRepository.getLogsForHabit(habit.id);
+
             if (isAdded()) {
                 requireActivity().runOnUiThread(() -> {
+                    updateEmptyState(logs);
                     logAdapter = new HabitLogAdapter(logs, log -> {
                         habitRepository.deleteLog(log,unused -> {
                                 if(isAdded()){
@@ -199,9 +208,11 @@ public class HabitFragment extends Fragment {
                         });
                     });
                     logsRecyclerView.setAdapter(logAdapter);
+
                 });
             }
         });
+
     }
 
     private void setupButtons() {
@@ -361,6 +372,16 @@ public class HabitFragment extends Fragment {
                 );
             }
         });
+    }
+    private void updateEmptyState(List<HabitLog> items){
+        boolean isEmpty = items == null || items.isEmpty();
+        if(isEmpty){
+            logsRecyclerView.setVisibility(View.GONE);
+            logsEmptyStateView.show();
+        }else{
+            logsRecyclerView.setVisibility(View.VISIBLE);
+            logsEmptyStateView.hide();
+        }
     }
 
 }

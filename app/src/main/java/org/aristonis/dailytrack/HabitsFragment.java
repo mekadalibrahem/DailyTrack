@@ -27,6 +27,7 @@ import org.aristonis.dailytrack.app.database.entities.HabitLog;
 import org.aristonis.dailytrack.app.dialogs.CreateHabitDialog;
 import org.aristonis.dailytrack.app.repositories.CategoryRepository;
 import org.aristonis.dailytrack.app.repositories.HabitRepository;
+import org.aristonis.dailytrack.app.views.EmptyStateView;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -52,6 +53,8 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     // Data for Dropdown
     private final List<String> categoryNames = new ArrayList<>();
     private final List<Integer> categoryIds = new ArrayList<>();
+    // empty state
+    private EmptyStateView emptyStateView ;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -77,6 +80,11 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         fabAdd.setOnClickListener(v-> createNewHabit());
         filterInputLayout = view.findViewById(R.id.f_Habits_textInputLayout_filter);
         filterAutoComplete = view.findViewById(R.id.f_Habits_autoComplete_filter);
+        emptyStateView = view.findViewById(R.id.f_habits_view_emptyState);
+        emptyStateView.setState(
+                getString(R.string.label_no_habits),
+                getString(R.string.desc_create_habit_prompt)
+        );
     }
 
     private void initializeDependencies() {
@@ -123,8 +131,10 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
                 this.allHabits = habits;
                 this.durationMap = durations;
                 filterAndSubmitList();
+                updateEmptyState(habits);
             });
         });
+
     }
     private void loadCategories() {
         if (isCategoriesLoaded) return;
@@ -214,7 +224,16 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         adapter.setHabits(filteredList);
         adapter.setDurationMap(durationMap);
     }
-
+    private void updateEmptyState(List<Habit> habits) {
+        boolean isEmpty = habits == null || habits.isEmpty();
+        if (isEmpty) {
+            recyclerView.setVisibility(View.GONE);
+            emptyStateView.show();
+        } else {
+            recyclerView.setVisibility(View.VISIBLE);
+            emptyStateView.hide();
+        }
+    }
     @Override
     public void onHabitClick(Habit habit) {
         Bundle bundle = new Bundle();

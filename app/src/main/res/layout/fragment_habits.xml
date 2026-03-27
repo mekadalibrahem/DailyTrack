@@ -46,7 +46,16 @@
             android:clipToPadding="false"
             android:padding="16dp"
             tools:listitem="@layout/item_habit"/>
-
+        <!-- Empty state container -->
+        <org.aristonis.dailytrack.app.views.EmptyStateView
+            android:id="@+id/f_habits_view_emptyState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton

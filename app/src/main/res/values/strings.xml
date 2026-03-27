@@ -63,4 +63,13 @@
     <string name="filter_by_category">Filter by Category</string>
     <string name="all">All</string>
     <string name="uncategorized">Uncategorized</string>
+    <string name="label_no_habits">No habits tracked</string>
+    <string name="desc_create_habit_prompt">Tap the + button to start tracking</string>
+    <string name="label_no_logs">No logs recorded</string>
+    <string name="desc_add_log_prompt">Tap the + button to add duration</string>
+    <string name="desc_empty_habits">Empty habits list illustration</string>
+    <string name="label_empty_categories">No categories yet</string>
+    <string name="desc_add_category_prompt">Tap the + button to add new category</string>
+    <string name="label_category_empty_habits">Category Do not have any habit yet</string>
+    <string name="desc_add_category_habit_prompt">Go to habits and create new one or update one to belong this category</string>
 </resources>
