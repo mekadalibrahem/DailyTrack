@@ -30,7 +30,7 @@ public class AppManager {
         HabitLogRepository logRepository = new HabitLogRepository(database, taskScheduler);
         CategoryRepository categoryRepository = new CategoryRepository(database, taskScheduler);
 
-        HabitService habitService = new HabitService(habitRepository, logRepository);
+        HabitService habitService = new HabitService(habitRepository, logRepository, this.appTimeProvider);
         CategoryService categoryService = new CategoryService(categoryRepository);
 
         this.facade = new DatabaseFacade(habitService, categoryService);

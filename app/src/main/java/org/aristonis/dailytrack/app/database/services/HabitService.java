@@ -5,6 +5,7 @@ import org.aristonis.dailytrack.app.database.entities.HabitLog;
 import org.aristonis.dailytrack.app.database.entities.HabitWithLogs;
 import org.aristonis.dailytrack.app.database.repositories.HabitLogRepository;
 import org.aristonis.dailytrack.app.database.repositories.HabitRepository;
+import org.aristonis.dailytrack.app.utils.date.AppTimeProvider;
 import org.aristonis.dailytrack.app.utils.date.DateTimeUtils;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,10 +15,12 @@ import java.util.Map;
 public class HabitService {
     private final HabitRepository habitRepository;
     private final HabitLogRepository logRepository;
+    private final AppTimeProvider timeProvider;
 
-    public HabitService(HabitRepository habitRepository, HabitLogRepository logRepository) {
+    public HabitService(HabitRepository habitRepository, HabitLogRepository logRepository, AppTimeProvider appTimeProvider) {
         this.habitRepository = habitRepository;
         this.logRepository = logRepository;
+        this.timeProvider = appTimeProvider;
     }
 
     public void create(String name, HabitRepository.Callback<Integer> callback) {
@@ -82,7 +85,7 @@ public class HabitService {
 
     public Map<Integer, Long> getTodayDurationMap(List<Habit> habits) {
         if (habits.isEmpty()) return new HashMap<>();
-        long now = System.currentTimeMillis();
+        long now = timeProvider.currentTimeMillis();
         long startOfDay = DateTimeUtils.getStartOfDayMillis(now);
         long endOfDay = startOfDay + DateTimeUtils.MILLIS_PER_DAY;
         return getDurationMapForPeriod(habits, startOfDay, endOfDay);
