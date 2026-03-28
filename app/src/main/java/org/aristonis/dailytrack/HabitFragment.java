@@ -1,6 +1,7 @@
 package org.aristonis.dailytrack;
 
 import android.icu.util.Calendar;
+import android.icu.util.TimeZone;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -344,26 +345,31 @@ public class HabitFragment extends Fragment {
             long now = System.currentTimeMillis();
             long periodStart, periodEnd;
 
+            Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+            cal.setTimeInMillis(now);
+
             int selectedChipId = periodChipGroup.getCheckedChipId();
             if (selectedChipId == R.id.f_HabitDetail_chip_today) {
-                periodStart = now - (now % 86400000);
+                cal.set(Calendar.HOUR_OF_DAY, 0);
+                cal.clear(Calendar.MINUTE);
+                cal.clear(Calendar.SECOND);
+                cal.clear(Calendar.MILLISECOND);
+                periodStart = cal.getTimeInMillis();
                 periodEnd = periodStart + 86400000;
             } else if (selectedChipId == R.id.f_HabitDetail_chip_week) {
-                Calendar cal = Calendar.getInstance();
-                cal.setTimeInMillis(now);
                 cal.set(Calendar.DAY_OF_WEEK, cal.getFirstDayOfWeek());
                 cal.set(Calendar.HOUR_OF_DAY, 0);
                 cal.clear(Calendar.MINUTE);
                 cal.clear(Calendar.SECOND);
+                cal.clear(Calendar.MILLISECOND);
                 periodStart = cal.getTimeInMillis();
                 periodEnd = periodStart + 7 * 86400000;
             } else {
-                Calendar cal = Calendar.getInstance();
-                cal.setTimeInMillis(now);
                 cal.set(Calendar.DAY_OF_MONTH, 1);
                 cal.set(Calendar.HOUR_OF_DAY, 0);
                 cal.clear(Calendar.MINUTE);
                 cal.clear(Calendar.SECOND);
+                cal.clear(Calendar.MILLISECOND);
                 periodStart = cal.getTimeInMillis();
                 cal.add(Calendar.MONTH, 1);
                 periodEnd = cal.getTimeInMillis();
