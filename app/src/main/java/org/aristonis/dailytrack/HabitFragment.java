@@ -1,7 +1,5 @@
 package org.aristonis.dailytrack;
 
-import android.icu.util.Calendar;
-import android.icu.util.TimeZone;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -37,6 +35,9 @@ import org.aristonis.dailytrack.app.repositories.CategoryRepository;
 import org.aristonis.dailytrack.app.repositories.HabitRepository;
 import org.aristonis.dailytrack.app.utils.date.DateTimeFormater;
 import org.aristonis.dailytrack.app.views.EmptyStateView;
+import org.aristonis.dailytrack.app.utils.date.PeriodCalculator;
+import org.aristonis.dailytrack.app.utils.date.PeriodType;
+import org.aristonis.dailytrack.app.utils.date.TimeRange;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,6 +77,8 @@ public class HabitFragment extends Fragment {
     private AppManager appManager ;
     private CategoryRepository categoryRepository;
     private EmptyStateView logsEmptyStateView;
+    private PeriodCalculator periodCalculator;
+    private PeriodType currentPeriodType = PeriodType.TODAY;
 
     public HabitFragment() {
         // Required empty public constructor
@@ -166,6 +169,8 @@ public class HabitFragment extends Fragment {
                 getString(R.string.label_no_logs),
                 getString(R.string.desc_add_log_prompt)
         );
+        periodCalculator = new PeriodCalculator(appManager.getAppTimeProvider());
+        setupPeriodSelector();
     }
     public void setEditMode(boolean editMode) {
         isEditMode = editMode;
@@ -333,49 +338,30 @@ public class HabitFragment extends Fragment {
     }
     private void setupPeriodSelector() {
         periodChipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (habit != null) {
-                updatePeriodTotalDuration();
+            if (checkedIds.isEmpty()) return;
+            int checkedId = checkedIds.get(0);
+            if (checkedId == R.id.f_HabitDetail_chip_today) {
+                currentPeriodType = PeriodType.TODAY;
+            } else if (checkedId == R.id.f_HabitDetail_chip_week) {
+                currentPeriodType = PeriodType.WEEK;
+            } else if (checkedId == R.id.f_HabitDetail_chip_month) {
+                currentPeriodType = PeriodType.MONTH;
+            } else {
+                currentPeriodType = PeriodType.YEAR;
             }
+            updatePeriodTotalDuration();
         });
     }
     private void updatePeriodTotalDuration() {
         if (habit == null) return;
 
         appManager.getTaskScheduler().getExecutor().execute(() -> {
-            long now = appManager.getAppTimeProvider().currentTimeMillis();
-            long periodStart, periodEnd;
-
-            Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-            cal.setTimeInMillis(now);
-
-            int selectedChipId = periodChipGroup.getCheckedChipId();
-            if (selectedChipId == R.id.f_HabitDetail_chip_today) {
-                cal.set(Calendar.HOUR_OF_DAY, 0);
-                cal.clear(Calendar.MINUTE);
-                cal.clear(Calendar.SECOND);
-                cal.clear(Calendar.MILLISECOND);
-                periodStart = cal.getTimeInMillis();
-                periodEnd = periodStart + 86400000;
-            } else if (selectedChipId == R.id.f_HabitDetail_chip_week) {
-                cal.set(Calendar.DAY_OF_WEEK, cal.getFirstDayOfWeek());
-                cal.set(Calendar.HOUR_OF_DAY, 0);
-                cal.clear(Calendar.MINUTE);
-                cal.clear(Calendar.SECOND);
-                cal.clear(Calendar.MILLISECOND);
-                periodStart = cal.getTimeInMillis();
-                periodEnd = periodStart + 7 * 86400000;
-            } else {
-                cal.set(Calendar.DAY_OF_MONTH, 1);
-                cal.set(Calendar.HOUR_OF_DAY, 0);
-                cal.clear(Calendar.MINUTE);
-                cal.clear(Calendar.SECOND);
-                cal.clear(Calendar.MILLISECOND);
-                periodStart = cal.getTimeInMillis();
-                cal.add(Calendar.MONTH, 1);
-                periodEnd = cal.getTimeInMillis();
-            }
-
-            long totalSeconds = habitRepository.getDurationForPeriod(habit.id, periodStart, periodEnd);
+            TimeRange range = periodCalculator.calculateRange(currentPeriodType);
+            long totalSeconds = habitRepository.getDurationForPeriod(
+                    habit.id,
+                    range.getStartMillis(),
+                    range.getEndMillis()
+            );
             String display = dateTimeFormater.formatDuration(totalSeconds);
 
             if (isAdded()) {
