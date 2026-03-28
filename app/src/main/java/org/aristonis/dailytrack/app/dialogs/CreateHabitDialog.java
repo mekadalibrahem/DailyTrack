@@ -86,7 +86,7 @@ public class CreateHabitDialog extends DialogFragment {
     }
     private void loadCategoriesForDropdown() {
         AppManager appManager = AppManager.getInstance(getContext());
-        CategoryRepository categoryRepository= new CategoryRepository(appManager.getDb(),appManager.getTaskScheduler());
+        CategoryRepository categoryRepository= appManager.getCategoryRepository();
         appManager.getTaskScheduler().getExecutor().execute(() -> {
 
             List<HabitCategory> categories = categoryRepository.getAllCategories();
