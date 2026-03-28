@@ -128,6 +128,9 @@ public class HabitFragment extends Fragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        if(getArguments() == null || !getArguments().containsKey(ARG_HABIT_ID)){
+            throw new IllegalStateException("Missing required argument");
+        }
         return inflater.inflate(R.layout.fragment_habit, container, false);
     }
 

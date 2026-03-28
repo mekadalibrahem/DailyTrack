@@ -108,6 +108,13 @@ public class CategoryFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+        if(     getArguments() == null
+                || !getArguments().containsKey(ARG_CATEGORY_ID)
+                || !getArguments().containsKey(ARG_CATEGORY_NAME)
+                || !getArguments().containsKey(ARG_CATEGORY_COLOR)
+        ){
+            throw new IllegalStateException("Missing required argument");
+        }
         return inflater.inflate(R.layout.fragment_category, container, false);
     }
     @Override
