@@ -8,6 +8,7 @@ import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
+import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
@@ -40,7 +41,20 @@ public class MainActivity extends AppCompatActivity {
 
         BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
         if (bottomNav != null) {
-            NavigationUI.setupWithNavController(bottomNav, navController);
+            bottomNav.setOnItemSelectedListener(item -> {
+                int itemId = item.getItemId();
+                NavOptions navOptions = new NavOptions.Builder()
+                        .setPopUpTo(R.id.f_Habits, false)
+                        .setLaunchSingleTop(true)
+                        .setEnterAnim(androidx.navigation.ui.R.anim.nav_default_enter_anim)
+                        .setExitAnim(androidx.navigation.ui.R.anim.nav_default_exit_anim)
+                        .build();
+                if (itemId == R.id.f_Habits || itemId == R.id.f_Categories) {
+                    navController.navigate(itemId, null, navOptions);
+                    return true;
+                }
+                return false;
+            });
         }
     }
     @Override
@@ -48,7 +62,7 @@ public class MainActivity extends AppCompatActivity {
         NavController navController = ((NavHostFragment) Objects.requireNonNull(getSupportFragmentManager()
                 .findFragmentById(R.id.fragment_container))).getNavController();
         AppBarConfiguration appBarConfiguration = new AppBarConfiguration.Builder(
-                R.id.categoriesFragment, R.id.habitsFragment).build();
+                R.id.f_Categories, R.id.f_Habits).build();
         return NavigationUI.navigateUp(navController, appBarConfiguration) || super.onSupportNavigateUp();
     }
 }

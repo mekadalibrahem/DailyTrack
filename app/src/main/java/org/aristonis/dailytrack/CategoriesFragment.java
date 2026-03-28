@@ -97,7 +97,7 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
         bundle.putString("category_color", category.color);
         NavController navController = NavHostFragment.findNavController(this);
 
-        navController.navigate(R.id.action_categoriesFragment_to_categoryDetailFragment, bundle);
+        navController.navigate(R.id.action_fCategories_to_fCategory, bundle);
     }
     private void updateEmptyState(List<HabitCategory> items) {
         boolean isEmpty = items == null || items.isEmpty();

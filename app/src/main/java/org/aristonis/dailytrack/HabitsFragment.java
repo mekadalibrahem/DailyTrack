@@ -15,7 +15,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -234,7 +233,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         Bundle bundle = new Bundle();
         bundle.putInt("habit_id", habit.id);
         NavHostFragment.findNavController(this)
-                .navigate(R.id.action_habitsFragment_to_habitFragment, bundle);
+                .navigate(R.id.action_fHabits_to_fHabit, bundle);
     }
 
     @Override

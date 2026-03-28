@@ -3,18 +3,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/categoriesFragment">
+    app:startDestination="@id/f_Habits">
 
     <fragment
-        android:id="@+id/categoriesFragment"
+        android:id="@+id/f_Categories"
         android:name="org.aristonis.dailytrack.CategoriesFragment"
         android:label="Categories" >
         <action
-            android:id="@+id/action_categoriesFragment_to_categoryDetailFragment"
-            app:destination="@id/categoryDetailFragment" />
+            android:id="@+id/action_fCategories_to_fCategory"
+            app:destination="@id/f_Category" />
     </fragment>
     <fragment
-        android:id="@+id/categoryDetailFragment"
+        android:id="@+id/f_Category"
         android:name="org.aristonis.dailytrack.CategoryFragment"
         android:label="Category Detail">
         <argument
@@ -28,16 +28,16 @@
             app:argType="string" />
     </fragment>
     <fragment
-        android:id="@+id/habitsFragment"
+        android:id="@+id/f_Habits"
         android:name="org.aristonis.dailytrack.HabitsFragment"
         android:label="Habits">
         <action
-            android:id="@+id/action_habitsFragment_to_habitFragment"
-            app:destination="@id/habitFragment"/>
+            android:id="@+id/action_fHabits_to_fHabit"
+            app:destination="@id/f_Habit"/>
     </fragment>
 
     <fragment
-        android:id="@+id/habitFragment"
+        android:id="@+id/f_Habit"
         android:name="org.aristonis.dailytrack.HabitFragment"
         android:label="Habit Detail">
         <argument
