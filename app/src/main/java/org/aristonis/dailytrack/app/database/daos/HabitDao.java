@@ -33,6 +33,5 @@ public interface HabitDao {
 
     @Query("SELECT * FROM habits WHERE category_id IS NULL ORDER BY created_at ASC")
     List<Habit> getUncategorized();
-    @Query("SELECT * FROM habit_logs WHERE habit_id = :habitId")
-    List<HabitLog> getLogsForHabit(int habitId);
+
 }

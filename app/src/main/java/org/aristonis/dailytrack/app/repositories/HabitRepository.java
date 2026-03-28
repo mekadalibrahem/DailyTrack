@@ -76,7 +76,7 @@ public class HabitRepository {
         }
     }
     public List<HabitLog> getLogsForHabit(int habitId) {
-        return habitDao.getLogsForHabit(habitId);
+        return logDao.getLogsForHabit(habitId);
     }
 
 
