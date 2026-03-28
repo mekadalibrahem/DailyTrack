@@ -1,5 +1,6 @@
 package org.aristonis.dailytrack;
 
+import android.app.Activity;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -80,7 +81,10 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
 
     @Override
     public void onDelete(HabitCategory category) {
-        categoryRepository.deleteCategory(category, () -> requireActivity().runOnUiThread(() -> {
+        Activity activity = getActivity();
+        if(activity==null) return;
+        categoryRepository.deleteCategory(category, () -> activity.runOnUiThread(() -> {
+            if(!isAdded()) return;
             loadCategories();
             Snackbar.make(requireView(), getString(R.string.msg_category_deleted), Snackbar.LENGTH_SHORT).show();
         }));

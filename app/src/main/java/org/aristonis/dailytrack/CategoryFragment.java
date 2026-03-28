@@ -1,5 +1,6 @@
 package org.aristonis.dailytrack;
 
+import android.app.Activity;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -174,10 +175,12 @@ public class CategoryFragment extends Fragment {
     private void saveCategoryChanges(String newName) {
         HabitCategory updatedCategory = new HabitCategory(newName, categoryColor,AppManager.getInstance(requireContext()).getAppTimeProvider().currentTimeMillis());
         updatedCategory.id = categoryId;
-
+        Activity activity = getActivity();
+        if(activity==null) return;
         categoryRepository.updateCategory(updatedCategory, () -> {
             categoryName = newName;
-            requireActivity().runOnUiThread(() -> {
+            activity.runOnUiThread(() -> {
+                if(!isAdded()) return;
                 setEditMode(false);
                 Snackbar.make(requireView(), getString(R.string.msg_category_updated), Snackbar.LENGTH_SHORT).show();
             });

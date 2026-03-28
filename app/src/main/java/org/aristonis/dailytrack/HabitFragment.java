@@ -1,5 +1,6 @@
 package org.aristonis.dailytrack;
 
+import android.app.Activity;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -202,16 +203,18 @@ public class HabitFragment extends Fragment {
 
     private void loadHabitLogs() {
         if (habit == null || habitRepository == null) return;
+        Activity activity = getActivity();
+        if(activity==null) return;
         appManager.getTaskScheduler().getExecutor().execute(() -> {
             List<HabitLog> logs = habitRepository.getLogsForHabit(habit.id);
 
             if (isAdded()) {
-                requireActivity().runOnUiThread(() -> {
+                activity.runOnUiThread(() -> {
                     updateEmptyState(logs);
                     logAdapter = new HabitLogAdapter(logs, log -> {
                         habitRepository.deleteLog(log,unused -> {
                                 if(isAdded()){
-                                    requireActivity().runOnUiThread(()-> {
+                                    activity.runOnUiThread(()-> {
                                         loadHabitLogs();
                                         updatePeriodTotalDuration();
                                         Snackbar.make(requireView(),getString(R.string.log_deleted), Snackbar.LENGTH_SHORT).show();
@@ -234,17 +237,22 @@ public class HabitFragment extends Fragment {
 
     private void deleteAction() {
         if (habit == null) return;
+        Activity activity = getActivity();
+        if(activity==null) return;
         appManager.getTaskScheduler().getExecutor().execute(() -> habitRepository.delete(habit, unused -> {
             if (isAdded()) {
-                requireActivity().runOnUiThread(() ->
-                        NavHostFragment.findNavController(this).navigateUp()
-                );
+                activity.runOnUiThread(() -> {
+                    if (!isAdded()) return;
+                    NavHostFragment.findNavController(this).navigateUp();
+                });
             }
         }));
     }
 
     private void saveAction() {
         if (habit == null) return;
+        Activity activity = getActivity();
+        if(activity==null) return;
         String newName = Objects.requireNonNull(textInputHabitTitle.getText()).toString().trim();
         habit.category_id = selectedCategoryId;
         if (newName.isEmpty()) return;
@@ -252,10 +260,10 @@ public class HabitFragment extends Fragment {
         habit.name = newName;
         appManager.getTaskScheduler().getExecutor().execute(() -> habitRepository.update(habit, unused -> {
             if (isAdded()) {
-                requireActivity().runOnUiThread(() ->{
-                        setEditMode(false);
-                        toolbar.setTitle(habit.name);
-                        Snackbar.make(requireView(), getString(R.string.msg_habit_updated), Snackbar.LENGTH_SHORT).show();
+                activity.runOnUiThread(() ->{
+                    setEditMode(false);
+                    toolbar.setTitle(habit.name);
+                    Snackbar.make(requireView(), getString(R.string.msg_habit_updated), Snackbar.LENGTH_SHORT).show();
                 });
 
             }
@@ -264,7 +272,8 @@ public class HabitFragment extends Fragment {
     }
 
     private void loadCategoriesForDropdown() {
-
+        Activity activity = getActivity();
+        if(activity==null) return;
         appManager.getTaskScheduler().getExecutor().execute(() -> {
 
             List<HabitCategory> categories = categoryRepository.getAllCategories();
@@ -280,12 +289,12 @@ public class HabitFragment extends Fragment {
                 categoryIds.add(cat.id);
             }
 
-            requireActivity().runOnUiThread(() -> {
-
+            activity.runOnUiThread(() -> {
+                if(!isAdded()) return;
                 if (categoryAdapter == null) {
                     categoryAdapter = new ArrayAdapter<>(
                             requireContext(),
-                            android.R.layout.simple_dropdown_item_1line, // or android.R.layout.simple_dropdown_item_1line
+                            android.R.layout.simple_dropdown_item_1line,
                             categoryNames
                     );
                     categoryAutoComplete.setAdapter(categoryAdapter);
@@ -311,7 +320,8 @@ public class HabitFragment extends Fragment {
     // habit logs section :
     private void showAddLogDialog() {
         if (habit == null) return;
-
+        Activity activity = getActivity();
+        if(activity==null) return;
         CreateHabitLogDialog dialog = new CreateHabitLogDialog();
         dialog.setListener(new CreateHabitLogDialog.OnLogAddedListener() {
             @Override
@@ -321,7 +331,7 @@ public class HabitFragment extends Fragment {
                 long startTimestamp = appManager.getAppTimeProvider().currentTimeMillis();
                 habitRepository.createLog(habit.id, startTimestamp, durationSeconds, unused -> {
                     if (isAdded()) {
-                        requireActivity().runOnUiThread(() -> {
+                        activity.runOnUiThread(() -> {
                             loadHabitLogs();
                             updatePeriodTotalDuration();
                             Snackbar.make(requireView(), getString(R.string.msg_log_created), Snackbar.LENGTH_SHORT).show();
@@ -354,7 +364,8 @@ public class HabitFragment extends Fragment {
     }
     private void updatePeriodTotalDuration() {
         if (habit == null) return;
-
+        Activity activity = getActivity();
+        if(activity==null) return;
         appManager.getTaskScheduler().getExecutor().execute(() -> {
             TimeRange range = periodCalculator.calculateRange(currentPeriodType);
             long totalSeconds = habitRepository.getDurationForPeriod(
@@ -365,7 +376,7 @@ public class HabitFragment extends Fragment {
             String display = dateTimeFormater.formatDuration(totalSeconds);
 
             if (isAdded()) {
-                requireActivity().runOnUiThread(() ->
+                activity.runOnUiThread(() ->
                         totalDurationTextView.setText(display)
                 );
             }

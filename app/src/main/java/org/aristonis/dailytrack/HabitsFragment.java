@@ -1,5 +1,6 @@
 package org.aristonis.dailytrack;
 
+import android.app.Activity;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -119,10 +120,13 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
 
 
     private void loadHabits() {
+        Activity activity = getActivity();
+        if(activity==null) return;
         AppManager.getInstance(requireContext()).getTaskScheduler().getExecutor().execute(() -> {
             List<Habit> habits = habitRepository.getAll();
             Map<Integer, Long> durations = calculateTodayDuration(habits);
-            requireActivity().runOnUiThread(() -> {
+            activity.runOnUiThread(() -> {
+                if(!isAdded()) return;
                 this.allHabits = habits;
                 this.durationMap = durations;
                 filterAndSubmitList();
@@ -133,9 +137,12 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     }
     private void loadCategories() {
         if (isCategoriesLoaded) return;
+        Activity activity = getActivity();
+        if(activity==null) return;
         AppManager.getInstance(requireContext()).getTaskScheduler().getExecutor().execute(() -> {
             List<HabitCategory> categories = categoryRepository.getAllCategories();
-            requireActivity().runOnUiThread(() -> {
+            activity.runOnUiThread(() -> {
+                if(!isAdded()) return ;
                 categoryNames.clear();
                 categoryIds.clear();
                 categoryNames.add(getString(R.string.all));
