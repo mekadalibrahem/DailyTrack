@@ -29,7 +29,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         />
-
+    </LinearLayout>
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_add_category"
         android:layout_width="wrap_content"
@@ -38,5 +38,4 @@
         android:layout_margin="16dp"
         android:contentDescription="@string/add_category"
         app:srcCompat="@drawable/ic_add_24"/>
-    </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
