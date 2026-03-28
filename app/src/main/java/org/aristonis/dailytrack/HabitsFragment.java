@@ -26,6 +26,7 @@ import org.aristonis.dailytrack.app.database.entities.HabitLog;
 import org.aristonis.dailytrack.app.dialogs.CreateHabitDialog;
 import org.aristonis.dailytrack.app.repositories.CategoryRepository;
 import org.aristonis.dailytrack.app.repositories.HabitRepository;
+import org.aristonis.dailytrack.app.utils.date.DateTimeUtils;
 import org.aristonis.dailytrack.app.views.EmptyStateView;
 
 import java.util.ArrayList;
@@ -154,7 +155,8 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     }
     private Map<Integer, Long> calculateTodayDuration(List<Habit> habits) {
         Map<Integer, Long> map = new HashMap<>();
-        long startOfDay = getStartOfDayMillis();
+        long now = AppManager.getInstance(requireContext()).getAppTimeProvider().currentTimeMillis();
+        long startOfDay = DateTimeUtils.getStartOfDayMillis(now);
 
         for (Habit habit : habits) {
             List<HabitLog> logs = habitRepository.getLogsForHabit(habit.id);
@@ -167,11 +169,6 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
             map.put(habit.id, totalSec);
         }
         return map;
-    }
-
-    private long getStartOfDayMillis() {
-        long now = AppManager.getInstance(requireContext()).getAppTimeProvider().currentTimeMillis();
-        return now - (now % 86400000);
     }
     private void setupFilterDropdown() {
         // Initialize with "All"
