@@ -8,7 +8,6 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -35,7 +34,7 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
         View root = inflater.inflate(R.layout.fragment_categories, container, false);
 
         AppManager appManager = AppManager.getInstance(requireContext());
-        categoryRepository = new CategoryRepository(appManager.getDb(), appManager.getTaskScheduler());
+        categoryRepository = appManager.getCategoryRepository();
 
         categoriesRecyclerView = root.findViewById(R.id.recycler_categories);
         categoriesRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));

@@ -138,8 +138,8 @@ public class CategoryFragment extends Fragment {
 
     private void initializeDependencies() {
         AppManager appManager = AppManager.getInstance(requireContext());
-        habitRepository = new HabitRepository(appManager.getDb(), appManager.getTaskScheduler(),appManager.getAppTimeProvider());
-        categoryRepository = new CategoryRepository(appManager.getDb(),appManager.getTaskScheduler());
+        habitRepository = appManager.getHabitRepository();
+        categoryRepository =appManager.getCategoryRepository();
     }
 
     private void setupEditListeners() {

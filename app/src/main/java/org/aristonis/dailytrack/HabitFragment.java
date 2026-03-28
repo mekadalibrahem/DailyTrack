@@ -111,7 +111,7 @@ public class HabitFragment extends Fragment {
             int habitId = getArguments().getInt(ARG_HABIT_ID, -1);
             if (habitId != -1) {
                 appManager = AppManager.getInstance(requireContext());
-                habitRepository = new HabitRepository(appManager.getDb(), appManager.getTaskScheduler(),appManager.getAppTimeProvider());
+                habitRepository = appManager.getHabitRepository();
                 // Fetch habit on background thread
 
                 appManager.getTaskScheduler().getExecutor().execute(() -> {
@@ -163,7 +163,7 @@ public class HabitFragment extends Fragment {
         Button btnAddLog = view.findViewById(R.id.f_HabitDetail_button_addLog);
         btnAddLog.setOnClickListener(v -> showAddLogDialog());
         setupPeriodSelector();
-        categoryRepository= new CategoryRepository(appManager.getDb(),appManager.getTaskScheduler());
+        categoryRepository= appManager.getCategoryRepository();
         logsEmptyStateView = view.findViewById(R.id.f_Habit_emptyStateView_emptyLogs);
         logsEmptyStateView.setState(
                 getString(R.string.label_no_logs),

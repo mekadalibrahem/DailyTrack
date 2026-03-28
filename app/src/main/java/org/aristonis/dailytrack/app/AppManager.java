@@ -4,18 +4,26 @@ import android.content.Context;
 
 import org.aristonis.dailytrack.app.database.AppDatabase;
 import org.aristonis.dailytrack.app.database.DatabaseProvider;
+import org.aristonis.dailytrack.app.repositories.CategoryRepository;
+import org.aristonis.dailytrack.app.repositories.HabitRepository;
 import org.aristonis.dailytrack.app.utils.date.AppTimeProvider;
 
 public class AppManager {
-    private final Context AppContext ;
+    private final Context appContext ;
     private TaskScheduler taskScheduler;
     private AppDatabase db;
     private final AppTimeProvider appTimeProvider;
+    private final HabitRepository habitRepository;
+    private final CategoryRepository categoryRepository;
     private static AppManager instance = null;
     private AppManager(Context context){
+        this.appContext = context.getApplicationContext();
+        this.db = DatabaseProvider.getDatabase(context);
+        this.taskScheduler = new TaskScheduler();
+        this.appTimeProvider = new AppTimeProvider();
 
-        this.AppContext = context;
-        appTimeProvider = new AppTimeProvider();
+        this.habitRepository = new HabitRepository(db, taskScheduler, appTimeProvider);
+        this.categoryRepository = new CategoryRepository(db, taskScheduler);
     }
     public static  AppManager getInstance(Context context){
         if(instance==null){
@@ -32,7 +40,7 @@ public class AppManager {
     }
     //setter and getter
     public Context getAppContext() {
-        return AppContext;
+        return appContext;
     }
 
     public AppDatabase getDb() {
@@ -45,5 +53,12 @@ public class AppManager {
 
     public AppTimeProvider getAppTimeProvider() {
         return appTimeProvider;
+    }
+    public HabitRepository getHabitRepository() {
+        return habitRepository;
+    }
+
+    public CategoryRepository getCategoryRepository() {
+        return categoryRepository;
     }
 }

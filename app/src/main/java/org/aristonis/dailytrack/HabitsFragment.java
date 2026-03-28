@@ -85,8 +85,8 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
 
     private void initializeDependencies() {
         AppManager appManager = AppManager.getInstance(getContext());
-        habitRepository = new HabitRepository(appManager.getDb(), appManager.getTaskScheduler(),appManager.getAppTimeProvider());
-        categoryRepository = new CategoryRepository(appManager.getDb(), appManager.getTaskScheduler());
+        habitRepository = appManager.getHabitRepository();
+        categoryRepository =appManager.getCategoryRepository();
     }
 
     private void setupRecyclerView() {
