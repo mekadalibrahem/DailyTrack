@@ -22,7 +22,7 @@ public class AppManager {
         this.taskScheduler = new TaskScheduler();
         this.appTimeProvider = new AppTimeProvider();
 
-        this.habitRepository = new HabitRepository(db, taskScheduler, appTimeProvider);
+        this.habitRepository = new HabitRepository(db, taskScheduler);
         this.categoryRepository = new CategoryRepository(db, taskScheduler);
     }
     public static  AppManager getInstance(Context context){

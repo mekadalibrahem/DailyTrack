@@ -19,14 +19,12 @@ public class HabitRepository {
     private final HabitLogDao logDao;
     private final TaskScheduler taskScheduler;
     private final Handler mainHandler;
-    private final AppTimeProvider timeProvider;
 
-    public HabitRepository(AppDatabase database , TaskScheduler taskScheduler, AppTimeProvider timeProvider) {
+    public HabitRepository(AppDatabase database , TaskScheduler taskScheduler) {
         this.habitDao = database.habitDao();
         this.logDao = database.habitLogDao();
         this.taskScheduler = taskScheduler;
         this.mainHandler = new Handler(Looper.getMainLooper());
-        this.timeProvider = timeProvider;
     }
     public void create(String name, Callback<Integer> callback) {
         taskScheduler.getExecutor().execute(() -> {
@@ -80,14 +78,6 @@ public class HabitRepository {
     }
     public List<HabitLog> getLogsForHabit(int habitId) {
         return logDao.getLogsForHabit(habitId);
-    }
-
-
-    public long getTodayDuration(int habitId) {
-        long now = timeProvider.currentTimeMillis();
-        long startOfDay = now - (now % 86400000);
-        long endOfDay = startOfDay + 86400000;
-        return logDao.getDurationForPeriod(habitId, startOfDay, endOfDay);
     }
 
     public void createLog(int habitId, long startTimestamp, int durationSeconds, Callback<Void> callback) {
