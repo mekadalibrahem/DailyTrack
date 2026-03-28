@@ -234,8 +234,4 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         NavHostFragment.findNavController(this).navigate(R.id.action_fHabits_to_fHabit, args);
     }
 
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-    }
 }
