@@ -19,7 +19,6 @@ import com.google.android.material.textfield.TextInputLayout;
 import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
-import org.aristonis.dailytrack.app.database.repositories.CategoryRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,10 +84,10 @@ public class CreateHabitDialog extends DialogFragment {
     }
     private void loadCategoriesForDropdown() {
         AppManager appManager = AppManager.getInstance(getContext());
-        CategoryRepository categoryRepository= appManager.getCategoryRepository();
+
         appManager.getTaskScheduler().getExecutor().execute(() -> {
 
-            List<HabitCategory> categories = categoryRepository.getAllCategories();
+            List<HabitCategory> categories = appManager.getFacade().getAllCategories();
 
             categoryNames = new ArrayList<>();
             categoryIds = new ArrayList<>();

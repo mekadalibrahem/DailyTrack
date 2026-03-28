@@ -3,27 +3,37 @@ package org.aristonis.dailytrack.app;
 import android.content.Context;
 
 import org.aristonis.dailytrack.app.database.AppDatabase;
+import org.aristonis.dailytrack.app.database.DatabaseFacade;
 import org.aristonis.dailytrack.app.database.DatabaseProvider;
 import org.aristonis.dailytrack.app.database.repositories.CategoryRepository;
+import org.aristonis.dailytrack.app.database.repositories.HabitLogRepository;
 import org.aristonis.dailytrack.app.database.repositories.HabitRepository;
+import org.aristonis.dailytrack.app.database.services.CategoryService;
+import org.aristonis.dailytrack.app.database.services.HabitService;
 import org.aristonis.dailytrack.app.utils.date.AppTimeProvider;
 
 public class AppManager {
-    private final Context appContext ;
-    private TaskScheduler taskScheduler;
-    private AppDatabase db;
+    private final Context appContext;
+    private final AppDatabase database;
+    private final TaskScheduler taskScheduler;
     private final AppTimeProvider appTimeProvider;
-    private final HabitRepository habitRepository;
-    private final CategoryRepository categoryRepository;
-    private static AppManager instance = null;
-    private AppManager(Context context){
+    private final DatabaseFacade facade;
+    private static volatile AppManager instance;
+
+    private AppManager(Context context) {
         this.appContext = context.getApplicationContext();
-        this.db = DatabaseProvider.getDatabase(context);
+        this.database = DatabaseProvider.getDatabase(appContext);
         this.taskScheduler = new TaskScheduler();
         this.appTimeProvider = new AppTimeProvider();
 
-        this.habitRepository = new HabitRepository(db, taskScheduler);
-        this.categoryRepository = new CategoryRepository(db, taskScheduler);
+        HabitRepository habitRepository = new HabitRepository(database, taskScheduler);
+        HabitLogRepository logRepository = new HabitLogRepository(database, taskScheduler);
+        CategoryRepository categoryRepository = new CategoryRepository(database, taskScheduler);
+
+        HabitService habitService = new HabitService(habitRepository, logRepository);
+        CategoryService categoryService = new CategoryService(categoryRepository);
+
+        this.facade = new DatabaseFacade(habitService, categoryService);
     }
     public static  AppManager getInstance(Context context){
         if(instance==null){
@@ -31,20 +41,9 @@ public class AppManager {
         }
         return instance;
     }
-    public void initApp(){
-        if(getAppContext() == null){
-            throw new NullPointerException("context can't be null");
-        }
-        db = DatabaseProvider.getDatabase(getAppContext());
-        taskScheduler = new TaskScheduler();
-    }
-    //setter and getter
+
     public Context getAppContext() {
         return appContext;
-    }
-
-    public AppDatabase getDb() {
-        return db;
     }
 
     public TaskScheduler getTaskScheduler() {
@@ -54,11 +53,12 @@ public class AppManager {
     public AppTimeProvider getAppTimeProvider() {
         return appTimeProvider;
     }
-    public HabitRepository getHabitRepository() {
-        return habitRepository;
+
+    public DatabaseFacade getFacade() {
+        return facade;
     }
 
-    public CategoryRepository getCategoryRepository() {
-        return categoryRepository;
+    public void shutdown() {
+        database.close();
     }
 }

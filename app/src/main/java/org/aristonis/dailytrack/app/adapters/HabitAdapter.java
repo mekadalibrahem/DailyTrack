@@ -39,7 +39,6 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
         formater = new DateTimeFormater();
     }
 
-    // Optional: setter for duration map (updated from repository)
     @SuppressLint("NotifyDataSetChanged")
     public void setDurationMap(Map<Integer, Long> durationMap) {
         this.durationMap = durationMap != null ? durationMap : new HashMap<>();

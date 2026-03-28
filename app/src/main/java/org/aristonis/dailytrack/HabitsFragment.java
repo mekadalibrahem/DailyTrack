@@ -24,8 +24,6 @@ import org.aristonis.dailytrack.app.adapters.HabitAdapter;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.dialogs.CreateHabitDialog;
-import org.aristonis.dailytrack.app.database.repositories.CategoryRepository;
-import org.aristonis.dailytrack.app.database.repositories.HabitRepository;
 import org.aristonis.dailytrack.app.views.EmptyStateView;
 
 import java.util.ArrayList;
@@ -35,14 +33,13 @@ import java.util.Map;
 
 public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClickListener {
 
+    private AppManager appManager;
     private RecyclerView recyclerView;
     private FloatingActionButton fabAdd;
     private HabitAdapter adapter;
-    private HabitRepository habitRepository;
     // State
     private List<Habit> allHabits = new ArrayList<>();
     private Map<Integer, Long> durationMap = new HashMap<>();
-    private CategoryRepository categoryRepository;
     private TextInputLayout filterInputLayout;
     private AutoCompleteTextView filterAutoComplete;
     private Integer selectedCategoryId = null;
@@ -69,6 +66,9 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         loadCategories();
         loadHabits();
     }
+    private void initializeDependencies(){
+        appManager = AppManager.getInstance(requireContext());
+    }
 
     private void bindViews(View view) {
         recyclerView = view.findViewById(R.id.f_Habits_recyclerView_habits);
@@ -81,12 +81,6 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
                 getString(R.string.label_no_habits),
                 getString(R.string.desc_create_habit_prompt)
         );
-    }
-
-    private void initializeDependencies() {
-        AppManager appManager = AppManager.getInstance(getContext());
-        habitRepository = appManager.getHabitRepository();
-        categoryRepository =appManager.getCategoryRepository();
     }
 
     private void setupRecyclerView() {
@@ -102,7 +96,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         dialog.setListener(new CreateHabitDialog.OnCreateHabitListener() {
             @Override
             public void onHabitCreated(String name, Integer categoryId) {
-                habitRepository.create(name,categoryId, unused -> {
+                appManager.getFacade().createHabit(name,categoryId, unused -> {
                     requireActivity().runOnUiThread(() ->{
                         loadHabits();
                         Snackbar.make(requireView(),getString(R.string.msg_habit_created), Snackbar.LENGTH_SHORT).show();
@@ -121,8 +115,8 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         Activity activity = getActivity();
         if(activity==null) return;
         AppManager.getInstance(requireContext()).getTaskScheduler().getExecutor().execute(() -> {
-            List<Habit> habits = habitRepository.getAll();
-            Map<Integer, Long> durations = habitRepository.getTodayDurationMap(habits);
+            List<Habit> habits = appManager.getFacade().getAllHabits();
+            Map<Integer, Long> durations = AppManager.getInstance(requireContext()).getFacade().getTodayDurationForHabits(habits);
             activity.runOnUiThread(() -> {
                 if(!isAdded()) return;
                 this.allHabits = habits;
@@ -138,7 +132,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         Activity activity = getActivity();
         if(activity==null) return;
         AppManager.getInstance(requireContext()).getTaskScheduler().getExecutor().execute(() -> {
-            List<HabitCategory> categories = categoryRepository.getAllCategories();
+            List<HabitCategory> categories =appManager.getFacade().getAllCategories();
             activity.runOnUiThread(() -> {
                 if(!isAdded()) return ;
                 categoryNames.clear();

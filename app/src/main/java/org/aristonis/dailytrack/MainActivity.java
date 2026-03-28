@@ -31,7 +31,6 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
         AppManager appManager = AppManager.getInstance(getApplicationContext());
-        appManager.initApp();
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.fragment_container);
 

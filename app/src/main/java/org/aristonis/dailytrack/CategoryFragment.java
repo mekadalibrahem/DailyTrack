@@ -24,8 +24,6 @@ import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.adapters.HabitAdapter;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
-import org.aristonis.dailytrack.app.database.repositories.CategoryRepository;
-import org.aristonis.dailytrack.app.database.repositories.HabitRepository;
 import org.aristonis.dailytrack.app.views.EmptyStateView;
 
 import java.util.List;
@@ -50,8 +48,7 @@ public class CategoryFragment extends Fragment {
     private TextView durationSummaryTextView;
     private RecyclerView habitsRecyclerView;
     private HabitAdapter habitAdapter;
-    private HabitRepository habitRepository;
-    private CategoryRepository categoryRepository;
+    private AppManager appManager;
 
     private View layoutViewMode;
     private View layoutEditName;
@@ -145,9 +142,7 @@ public class CategoryFragment extends Fragment {
     }
 
     private void initializeDependencies() {
-        AppManager appManager = AppManager.getInstance(requireContext());
-        habitRepository = appManager.getHabitRepository();
-        categoryRepository =appManager.getCategoryRepository();
+        appManager = AppManager.getInstance(requireContext());
     }
 
     private void setupEditListeners() {
@@ -184,7 +179,7 @@ public class CategoryFragment extends Fragment {
         updatedCategory.id = categoryId;
         Activity activity = getActivity();
         if(activity==null) return;
-        categoryRepository.updateCategory(updatedCategory, () -> {
+       appManager.getFacade().updateCategory(updatedCategory, unused -> {
             categoryName = newName;
             activity.runOnUiThread(() -> {
                 if(!isAdded()) return;
@@ -199,7 +194,7 @@ public class CategoryFragment extends Fragment {
         headerTitle.setText(categoryName);
         editCategoryName.setText(categoryName);
 
-        List<Habit> categoryHabits = habitRepository.getByCategory(categoryId);
+        List<Habit> categoryHabits =  appManager.getFacade().getHabitsByCategory(categoryId);
         durationSummaryTextView.setText(
                 categoryHabits.isEmpty() ?
                         getString(R.string.msg_habits_empty) :

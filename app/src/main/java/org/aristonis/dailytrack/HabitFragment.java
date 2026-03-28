@@ -32,8 +32,6 @@ import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
 import org.aristonis.dailytrack.app.dialogs.CreateHabitLogDialog;
-import org.aristonis.dailytrack.app.database.repositories.CategoryRepository;
-import org.aristonis.dailytrack.app.database.repositories.HabitRepository;
 import org.aristonis.dailytrack.app.utils.date.DateTimeFormater;
 import org.aristonis.dailytrack.app.views.EmptyStateView;
 import org.aristonis.dailytrack.app.utils.date.PeriodCalculator;
@@ -57,7 +55,6 @@ public class HabitFragment extends Fragment {
     private RecyclerView logsRecyclerView;
     private TextInputEditText textInputHabitTitle;
     private Button btnSave, btnDelete;
-    private HabitRepository habitRepository;
     private MaterialToolbar toolbar;
     private boolean isEditMode = false;
     private TextView nameDisplay;
@@ -76,7 +73,6 @@ public class HabitFragment extends Fragment {
     private TextView totalDurationTextView;
     private final DateTimeFormater dateTimeFormater = new DateTimeFormater();
     private AppManager appManager ;
-    private CategoryRepository categoryRepository;
     private EmptyStateView logsEmptyStateView;
     private PeriodCalculator periodCalculator;
     private PeriodType currentPeriodType = PeriodType.TODAY;
@@ -112,11 +108,9 @@ public class HabitFragment extends Fragment {
             int habitId = getArguments().getInt(ARG_HABIT_ID, -1);
             if (habitId != -1) {
                 appManager = AppManager.getInstance(requireContext());
-                habitRepository = appManager.getHabitRepository();
-                // Fetch habit on background thread
 
                 appManager.getTaskScheduler().getExecutor().execute(() -> {
-                    habit = habitRepository.getById(habitId);
+                    habit = appManager.getFacade().getHabitById(habitId);
                     if (habit != null && isAdded()) {
                         requireActivity().runOnUiThread(this::bindHabitData);
                     }
@@ -167,7 +161,6 @@ public class HabitFragment extends Fragment {
         Button btnAddLog = view.findViewById(R.id.f_HabitDetail_button_addLog);
         btnAddLog.setOnClickListener(v -> showAddLogDialog());
         setupPeriodSelector();
-        categoryRepository= appManager.getCategoryRepository();
         logsEmptyStateView = view.findViewById(R.id.f_Habit_emptyStateView_emptyLogs);
         logsEmptyStateView.setState(
                 getString(R.string.label_no_logs),
@@ -205,17 +198,17 @@ public class HabitFragment extends Fragment {
     }
 
     private void loadHabitLogs() {
-        if (habit == null || habitRepository == null) return;
+        if (habit == null) return;
         Activity activity = getActivity();
         if(activity==null) return;
         appManager.getTaskScheduler().getExecutor().execute(() -> {
-            List<HabitLog> logs = habitRepository.getLogsForHabit(habit.id);
+            List<HabitLog> logs =  appManager.getFacade().getLogsForHabit(habit.id);
 
             if (isAdded()) {
                 activity.runOnUiThread(() -> {
                     updateEmptyState(logs);
                     logAdapter = new HabitLogAdapter(logs, log -> {
-                        habitRepository.deleteLog(log,unused -> {
+                        appManager.getFacade().deleteHabitLog(log,unused -> {
                                 if(isAdded()){
                                     activity.runOnUiThread(()-> {
                                         loadHabitLogs();
@@ -242,7 +235,7 @@ public class HabitFragment extends Fragment {
         if (habit == null) return;
         Activity activity = getActivity();
         if(activity==null) return;
-        appManager.getTaskScheduler().getExecutor().execute(() -> habitRepository.delete(habit, unused -> {
+        appManager.getTaskScheduler().getExecutor().execute(() -> appManager.getFacade().deleteHabit(habit, unused -> {
             if (isAdded()) {
                 activity.runOnUiThread(() -> {
                     if (!isAdded()) return;
@@ -261,7 +254,7 @@ public class HabitFragment extends Fragment {
         if (newName.isEmpty()) return;
 
         habit.name = newName;
-        appManager.getTaskScheduler().getExecutor().execute(() -> habitRepository.update(habit, unused -> {
+        appManager.getTaskScheduler().getExecutor().execute(() -> appManager.getFacade().updateHabit(habit, unused -> {
             if (isAdded()) {
                 activity.runOnUiThread(() ->{
                     setEditMode(false);
@@ -279,7 +272,7 @@ public class HabitFragment extends Fragment {
         if(activity==null) return;
         appManager.getTaskScheduler().getExecutor().execute(() -> {
 
-            List<HabitCategory> categories = categoryRepository.getAllCategories();
+            List<HabitCategory> categories = appManager.getFacade().getAllCategories();
 
             categoryNames = new ArrayList<>();
             categoryIds = new ArrayList<>();
@@ -332,7 +325,7 @@ public class HabitFragment extends Fragment {
                 if (durationSeconds <= 0) return;
 
                 long startTimestamp = appManager.getAppTimeProvider().currentTimeMillis();
-                habitRepository.createLog(habit.id, startTimestamp, durationSeconds, unused -> {
+                appManager.getFacade().createHabitLog(habit.id, startTimestamp, durationSeconds, unused -> {
                     if (isAdded()) {
                         activity.runOnUiThread(() -> {
                             loadHabitLogs();
@@ -371,7 +364,7 @@ public class HabitFragment extends Fragment {
         if(activity==null) return;
         appManager.getTaskScheduler().getExecutor().execute(() -> {
             TimeRange range = periodCalculator.calculateRange(currentPeriodType);
-            long totalSeconds = habitRepository.getDurationForPeriod(
+            long totalSeconds =  appManager.getFacade().getDurationForPeriod(
                     habit.id,
                     range.getStartMillis(),
                     range.getEndMillis()
