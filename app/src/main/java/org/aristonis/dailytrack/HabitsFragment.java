@@ -23,12 +23,9 @@ import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.adapters.HabitAdapter;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
-import org.aristonis.dailytrack.app.database.entities.HabitLog;
-import org.aristonis.dailytrack.app.database.entities.HabitWithLogs;
 import org.aristonis.dailytrack.app.dialogs.CreateHabitDialog;
 import org.aristonis.dailytrack.app.repositories.CategoryRepository;
 import org.aristonis.dailytrack.app.repositories.HabitRepository;
-import org.aristonis.dailytrack.app.utils.date.DateTimeUtils;
 import org.aristonis.dailytrack.app.views.EmptyStateView;
 
 import java.util.ArrayList;
