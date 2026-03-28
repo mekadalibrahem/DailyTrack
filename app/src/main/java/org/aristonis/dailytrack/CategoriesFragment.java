@@ -20,7 +20,7 @@ import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.adapters.CategoryAdapter;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.dialogs.CreateCategoryDialog;
-import org.aristonis.dailytrack.app.repositories.CategoryRepository;
+import org.aristonis.dailytrack.app.database.repositories.CategoryRepository;
 import org.aristonis.dailytrack.app.views.EmptyStateView;
 
 import java.util.List;

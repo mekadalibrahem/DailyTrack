@@ -2,7 +2,6 @@ package org.aristonis.dailytrack.app.dialogs;
 
 import android.app.Dialog;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
@@ -20,7 +19,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
-import org.aristonis.dailytrack.app.repositories.CategoryRepository;
+import org.aristonis.dailytrack.app.database.repositories.CategoryRepository;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,4 +1,4 @@
-package org.aristonis.dailytrack.app.repositories;
+package org.aristonis.dailytrack.app.database.repositories;
 
 
 import android.os.Handler;

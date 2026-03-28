@@ -4,8 +4,8 @@ import android.content.Context;
 
 import org.aristonis.dailytrack.app.database.AppDatabase;
 import org.aristonis.dailytrack.app.database.DatabaseProvider;
-import org.aristonis.dailytrack.app.repositories.CategoryRepository;
-import org.aristonis.dailytrack.app.repositories.HabitRepository;
+import org.aristonis.dailytrack.app.database.repositories.CategoryRepository;
+import org.aristonis.dailytrack.app.database.repositories.HabitRepository;
 import org.aristonis.dailytrack.app.utils.date.AppTimeProvider;
 
 public class AppManager {
