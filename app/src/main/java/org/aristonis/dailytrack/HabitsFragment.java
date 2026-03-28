@@ -211,7 +211,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
             } else if (selectedCategoryId == -1) {
                 matches = (habit.category_id == null); // Show Uncategorized
             } else {
-                matches = (habit.category_id != null && habit.category_id == selectedCategoryId);
+                matches = (habit.category_id != null && habit.category_id.equals(selectedCategoryId));
             }
 
             if (matches) {
