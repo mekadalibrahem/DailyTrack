@@ -71,6 +71,7 @@ public class HabitFragment extends Fragment {
     // habit log items:
     private ChipGroup periodChipGroup;
     private TextView totalDurationTextView;
+    private TextView totalCountTextView;
     private final DateTimeFormater dateTimeFormater = new DateTimeFormater();
     private AppManager appManager ;
     private EmptyStateView logsEmptyStateView;
@@ -158,6 +159,7 @@ public class HabitFragment extends Fragment {
         // habit logs section
         periodChipGroup = view.findViewById(R.id.f_HabitDetail_chipGroup_period);
         totalDurationTextView = view.findViewById(R.id.f_HabitDetail_textView_totalDuration);
+        totalCountTextView = view.findViewById(R.id.f_HabitDetail_textView_totalCount);
         Button btnAddLog = view.findViewById(R.id.f_HabitDetail_button_addLog);
         btnAddLog.setOnClickListener(v -> showAddLogDialog());
         setupPeriodSelector();
@@ -364,17 +366,24 @@ public class HabitFragment extends Fragment {
         if(activity==null) return;
         appManager.getTaskScheduler().getExecutor().execute(() -> {
             TimeRange range = periodCalculator.calculateRange(currentPeriodType);
-            long totalSeconds =  appManager.getFacade().getDurationForPeriod(
+            long totalSeconds = appManager.getFacade().getDurationForPeriod(
                     habit.id,
                     range.getStartMillis(),
                     range.getEndMillis()
             );
-            String display = dateTimeFormater.formatDuration(totalSeconds);
+            int totalCount = appManager.getFacade().getCountForHabitByPeriod(
+                    habit.id,
+                    range.getStartMillis(),
+                    range.getEndMillis()
+            );
+            String durationDisplay = dateTimeFormater.formatDuration(totalSeconds);
+            String countDisplay = totalCount + " sessions";
 
             if (isAdded()) {
-                activity.runOnUiThread(() ->
-                        totalDurationTextView.setText(display)
-                );
+                activity.runOnUiThread(() -> {
+                    totalDurationTextView.setText(durationDisplay);
+                    totalCountTextView.setText(countDisplay);
+                });
             }
         });
     }

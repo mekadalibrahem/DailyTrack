@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:tools="http://schemas.android.com/tools"
     android:fillViewport="true">
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
@@ -161,6 +161,14 @@
                 android:layout_weight="1"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:text="@string/total_0m"/>
+            <TextView
+                android:id="@+id/f_HabitDetail_textView_totalCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="12 sessions" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/f_HabitDetail_button_addLog"

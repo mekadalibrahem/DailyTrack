@@ -1,5 +1,7 @@
 package org.aristonis.dailytrack.app.database.services;
 
+import android.util.Log;
+
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
 import org.aristonis.dailytrack.app.database.entities.HabitWithLogs;
@@ -138,4 +140,17 @@ public class HabitService {
         }
         return durationMap;
     }
+    public Map<Integer, Integer> getCountMapForPeriod(List<Habit> habits, long start, long end) {
+        if (habits.isEmpty()) return new HashMap<>();
+        List<Integer> habitIds = extractIds(habits);
+        Map<Integer, Integer> countMap = logRepository.getCountLogsForHabitsByTimeRange(habitIds, start, end);
+        for (Habit habit : habits) {
+            countMap.putIfAbsent(habit.id, 0);
+        }
+        return countMap;
+    }
+    public int getCountForPeriod(int habitId, long start, long end) {
+        return logRepository.getCountForHabitByTimeRange(habitId, start, end);
+    }
+
 }

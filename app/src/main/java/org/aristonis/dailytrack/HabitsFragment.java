@@ -40,6 +40,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     // State
     private List<Habit> allHabits = new ArrayList<>();
     private Map<Integer, Long> durationMap = new HashMap<>();
+    private Map<Integer,Integer> countMap = new HashMap<>();
     private TextInputLayout filterInputLayout;
     private AutoCompleteTextView filterAutoComplete;
     private Integer selectedCategoryId = null;
@@ -117,10 +118,12 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         AppManager.getInstance(requireContext()).getTaskScheduler().getExecutor().execute(() -> {
             List<Habit> habits = appManager.getFacade().getAllHabits();
             Map<Integer, Long> durations = AppManager.getInstance(requireContext()).getFacade().getTodayDurationForHabits(habits);
+            Map<Integer, Integer> counts = appManager.getFacade().getTodayCountForHabits(habits);
             activity.runOnUiThread(() -> {
                 if(!isAdded()) return;
                 this.allHabits = habits;
                 this.durationMap = durations;
+                this.countMap = counts;
                 filterAndSubmitList();
                 updateEmptyState(habits);
             });
@@ -196,6 +199,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
 
         adapter.setHabits(filteredList);
         adapter.setDurationMap(durationMap);
+        adapter.setCountMap(countMap);
     }
     private void updateEmptyState(List<Habit> habits) {
         boolean isEmpty = habits == null || habits.isEmpty();

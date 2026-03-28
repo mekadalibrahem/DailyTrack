@@ -28,6 +28,7 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
 
     private List<Habit> habits;
     private Map<Integer, Long> durationMap;
+    private Map<Integer,Integer> countMap ;
     private final OnHabitClickListener listener;
     private final DateTimeFormater formater;
 
@@ -36,6 +37,7 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
         this.habits = habits != null ? habits : new ArrayList<>();
         this.listener = listener;
         this.durationMap = new HashMap<>();
+        this.countMap = new HashMap<>();
         formater = new DateTimeFormater();
     }
 
@@ -44,6 +46,12 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
         this.durationMap = durationMap != null ? durationMap : new HashMap<>();
         notifyDataSetChanged();
     }
+    @SuppressLint("NotifyDataSetChanged")
+    public void setCountMap(Map<Integer, Integer> countMap) {
+        this.countMap = countMap != null ? countMap : new HashMap<>();
+        notifyDataSetChanged();
+    }
+
 
     // Optional: update habits list
     @SuppressLint("NotifyDataSetChanged")
@@ -66,7 +74,9 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
         holder.nameText.setText(habit.name);
 
         long durationSec = durationMap.getOrDefault(habit.id, 0L);
-        holder.durationText.setText("Today : " + formater.formatDuration(durationSec));
+        int count = countMap.getOrDefault(habit.id,0);
+        holder.durationText.setText(holder.itemView.getContext().getString(R.string.today_duration_count_text,formater.formatDuration(durationSec), count));
+
 
         holder.cardView.setOnClickListener(v -> {
             if (listener != null) {

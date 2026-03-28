@@ -33,7 +33,7 @@ public class AppManager {
         HabitService habitService = new HabitService(habitRepository, logRepository, this.appTimeProvider);
         CategoryService categoryService = new CategoryService(categoryRepository);
 
-        this.facade = new DatabaseFacade(habitService, categoryService);
+        this.facade = new DatabaseFacade(habitService, categoryService, this.appTimeProvider);
     }
     public static  AppManager getInstance(Context context){
         if(instance==null){

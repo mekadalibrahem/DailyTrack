@@ -8,6 +8,10 @@ import org.aristonis.dailytrack.app.database.entities.HabitLog;
 import org.aristonis.dailytrack.app.database.entities.HabitWithLogs;
 import org.aristonis.dailytrack.app.database.services.CategoryService;
 import org.aristonis.dailytrack.app.database.services.HabitService;
+import org.aristonis.dailytrack.app.utils.date.AppTimeProvider;
+import org.aristonis.dailytrack.app.utils.date.DateTimeUtils;
+
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -15,10 +19,12 @@ public class DatabaseFacade {
     private final HabitService habitService;
     private final CategoryService categoryService;
     private final Handler mainHandler;
+    private final AppTimeProvider appTimeProvider;
 
-    public DatabaseFacade(HabitService habitService, CategoryService categoryService) {
+    public DatabaseFacade(HabitService habitService, CategoryService categoryService, AppTimeProvider appTimeProvider) {
         this.habitService = habitService;
         this.categoryService = categoryService;
+        this.appTimeProvider = appTimeProvider;
         this.mainHandler = new Handler(Looper.getMainLooper());
     }
 
@@ -109,7 +115,23 @@ public class DatabaseFacade {
     private <T> void postResult(ResultCallback<T> callback, T result) {
         if (callback != null) mainHandler.post(() -> callback.onResult(result));
     }
+    public Map<Integer, Integer> getTodayCountForHabits(List<Habit> habits) {
+        if (habits.isEmpty()) return new HashMap<>();
+        long now = appTimeProvider.currentTimeMillis();
+        long startOfDay = DateTimeUtils.getStartOfDayMillis(now);
+        long endOfDay = DateTimeUtils.getEndOfDayMillis(now);
+        return habitService.getCountMapForPeriod(habits, startOfDay, endOfDay);
+    }
+    public int getCountForHabitToday(int habitId) {
+        long now = appTimeProvider.currentTimeMillis();
+        long startOfDay = DateTimeUtils.getStartOfDayMillis(now);
+        long endOfDay = DateTimeUtils.getEndOfDayMillis(now);
+        return habitService.getCountForPeriod(habitId, startOfDay, endOfDay);
+    }
 
+    public int getCountForHabitByPeriod(int habitId, long startTime, long endTime) {
+        return habitService.getCountForPeriod(habitId, startTime, endTime);
+    }
     public interface ResultCallback<T> {
         void onResult(T result);
     }

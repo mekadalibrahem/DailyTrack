@@ -3,11 +3,14 @@ package org.aristonis.dailytrack.app.database.daos;
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
+import androidx.room.MapColumn;
+import androidx.room.MapInfo;
 import androidx.room.Query;
 
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
 
 import java.util.List;
+import java.util.Map;
 
 @Dao
 public interface HabitLogDao {
@@ -38,4 +41,13 @@ public interface HabitLogDao {
     @Query("SELECT * FROM habit_logs WHERE habit_id IN (:habitIds) AND start_timestamp >= :startTime AND start_timestamp <= :endTime ORDER BY start_timestamp DESC")
     List<HabitLog> getLogsForHabitsByTimeRange(List<Integer> habitIds, long startTime, long endTime);
 
+    @Query("SELECT habit_id, COUNT(*) AS log_count FROM habit_logs " +
+            "WHERE habit_id IN (:habitIds) " +
+            "AND start_timestamp >= :startTime " +
+            "AND start_timestamp <= :endTime " +
+            "GROUP BY habit_id")
+    Map<@MapColumn(columnName = "habit_id") Long,
+            @MapColumn(columnName = "log_count") Integer> getCountLogsForHabitsByTimeRange(List<Integer> habitIds, long startTime, long endTime);
+    @Query("SELECT COUNT(*) FROM habit_logs WHERE habit_id = :habitId AND start_timestamp >= :startTime AND start_timestamp <= :endTime")
+    int getCountForHabitByTimeRange(int habitId, long startTime, long endTime);
 }

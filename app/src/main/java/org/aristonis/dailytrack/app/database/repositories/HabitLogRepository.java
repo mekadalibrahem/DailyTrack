@@ -2,11 +2,16 @@ package org.aristonis.dailytrack.app.database.repositories;
 
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
+
 import org.aristonis.dailytrack.app.TaskScheduler;
 import org.aristonis.dailytrack.app.database.AppDatabase;
 import org.aristonis.dailytrack.app.database.daos.HabitLogDao;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
+
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class HabitLogRepository {
     private final HabitLogDao dao;
@@ -53,7 +58,17 @@ public class HabitLogRepository {
     private <T> void postResult(Callback<T> callback, T result) {
         if (callback != null) mainHandler.post(() -> callback.onComplete(result));
     }
-
+    public Map<Integer, Integer> getCountLogsForHabitsByTimeRange(List<Integer> habitIds, long start, long end) {
+        Map<Long, Integer> rawResult = dao.getCountLogsForHabitsByTimeRange(habitIds, start, end);
+        Map<Integer, Integer> result = new HashMap<>();
+        for (Map.Entry<Long, Integer> entry : rawResult.entrySet()) {
+            result.put(entry.getKey().intValue(), entry.getValue());
+        }
+        return result;
+    }
+    public int getCountForHabitByTimeRange(int habitId, long start, long end) {
+        return dao.getCountForHabitByTimeRange(habitId, start, end);
+    }
     public interface Callback<T> {
         void onComplete(T result);
     }
