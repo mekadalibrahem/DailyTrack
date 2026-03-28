@@ -34,7 +34,7 @@ public class CreateHabitDialog extends DialogFragment {
     private List<Integer> categoryIds;
     private Integer selectedCategoryId;
     public interface OnCreateHabitListener {
-        void OnHabitCreated(String name, @Nullable Integer categoryId);
+        void onHabitCreated(String name, @Nullable Integer categoryId);
         void onHabitCancelled();
     }
     private OnCreateHabitListener listener;
@@ -69,7 +69,7 @@ public class CreateHabitDialog extends DialogFragment {
                 habitNameTextInputLayout.setError(null);
 
                 if (listener != null) {
-                    listener.OnHabitCreated(name, selectedCategoryId);
+                    listener.onHabitCreated(name, selectedCategoryId);
                 }
                 dismiss();
             });

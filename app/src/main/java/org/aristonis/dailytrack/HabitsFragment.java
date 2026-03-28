@@ -103,7 +103,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         CreateHabitDialog dialog = new CreateHabitDialog();
         dialog.setListener(new CreateHabitDialog.OnCreateHabitListener() {
             @Override
-            public void OnHabitCreated(String name, Integer categoryId) {
+            public void onHabitCreated(String name, Integer categoryId) {
                 habitRepository.create(name,categoryId, unused -> {
                     requireActivity().runOnUiThread(() ->{
                         loadHabits();
