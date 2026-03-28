@@ -90,14 +90,9 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
     @Override
     public void onInfoClick(HabitCategory category) {
         // Navigate to category detail fragment
-        Bundle bundle = new Bundle();
-        Log.d(this.getClass().getName(), "Go to category id :" +  category.id);
-        bundle.putInt("category_id", category.id);
-        bundle.putString("category_name", category.name);
-        bundle.putString("category_color", category.color);
+        Bundle args = CategoryFragment.createArguments(category.id,category.name,category.color);
         NavController navController = NavHostFragment.findNavController(this);
-
-        navController.navigate(R.id.action_fCategories_to_fCategory, bundle);
+        navController.navigate(R.id.action_fCategories_to_fCategory, args);
     }
     private void updateEmptyState(List<HabitCategory> items) {
         boolean isEmpty = items == null || items.isEmpty();

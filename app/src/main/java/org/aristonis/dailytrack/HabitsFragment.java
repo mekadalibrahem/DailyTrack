@@ -230,10 +230,8 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     }
     @Override
     public void onHabitClick(Habit habit) {
-        Bundle bundle = new Bundle();
-        bundle.putInt("habit_id", habit.id);
-        NavHostFragment.findNavController(this)
-                .navigate(R.id.action_fHabits_to_fHabit, bundle);
+        Bundle args = HabitFragment.createArguments(habit.id);
+        NavHostFragment.findNavController(this).navigate(R.id.action_fHabits_to_fHabit, args);
     }
 
     @Override

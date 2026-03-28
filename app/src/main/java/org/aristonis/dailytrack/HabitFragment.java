@@ -48,6 +48,7 @@ import java.util.Objects;
  */
 public class HabitFragment extends Fragment {
 
+    private static final String ARG_HABIT_ID ="habit_id";
     private Habit habit;
     private HabitLogAdapter logAdapter;
     private RecyclerView logsRecyclerView;
@@ -93,12 +94,17 @@ public class HabitFragment extends Fragment {
         fragment.setArguments(args);
         return fragment;
     }
+    public static Bundle createArguments(int habitId) {
+        Bundle args = new Bundle();
+        args.putInt(ARG_HABIT_ID, habitId);
+        return args;
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
-            int habitId = getArguments().getInt("habit_id", -1);
+            int habitId = getArguments().getInt(ARG_HABIT_ID, -1);
             if (habitId != -1) {
                 appManager = AppManager.getInstance(requireContext());
                 habitRepository = new HabitRepository(appManager.getDb(), appManager.getTaskScheduler());

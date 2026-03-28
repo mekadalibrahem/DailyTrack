@@ -68,6 +68,16 @@ public class CategoryFragment extends Fragment {
     }
 
     /**
+     * Build argument bundle required for navigation process
+     */
+    public static Bundle createArguments(int categoryId, String name, String color) {
+        Bundle args = new Bundle();
+        args.putInt(ARG_CATEGORY_ID, categoryId);
+        args.putString(ARG_CATEGORY_NAME, name);
+        args.putString(ARG_CATEGORY_COLOR, color);
+        return args;
+    }
+    /**
      * Use this factory method to create a new instance of
      * this fragment using the provided parameters.
      *
