@@ -32,4 +32,10 @@ public interface HabitLogDao {
     // Get single log by ID (for delete confirmation)
     @Query("SELECT * FROM habit_logs WHERE id = :logId")
     HabitLog getLogById(long logId);
+    @Query("SELECT * FROM habit_logs WHERE habit_id IN (:habitIds) ORDER BY start_timestamp DESC")
+    List<HabitLog> getLogsForHabits(List<Integer> habitIds);
+
+    @Query("SELECT * FROM habit_logs WHERE habit_id IN (:habitIds) AND start_timestamp >= :startTime AND start_timestamp <= :endTime ORDER BY start_timestamp DESC")
+    List<HabitLog> getLogsForHabitsByTimeRange(List<Integer> habitIds, long startTime, long endTime);
+
 }

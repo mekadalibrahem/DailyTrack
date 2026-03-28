@@ -24,6 +24,7 @@ import org.aristonis.dailytrack.app.adapters.HabitAdapter;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
+import org.aristonis.dailytrack.app.database.entities.HabitWithLogs;
 import org.aristonis.dailytrack.app.dialogs.CreateHabitDialog;
 import org.aristonis.dailytrack.app.repositories.CategoryRepository;
 import org.aristonis.dailytrack.app.repositories.HabitRepository;
@@ -124,7 +125,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         if(activity==null) return;
         AppManager.getInstance(requireContext()).getTaskScheduler().getExecutor().execute(() -> {
             List<Habit> habits = habitRepository.getAll();
-            Map<Integer, Long> durations = calculateTodayDuration(habits);
+            Map<Integer, Long> durations = habitRepository.getTodayDurationMap(habits);
             activity.runOnUiThread(() -> {
                 if(!isAdded()) return;
                 this.allHabits = habits;
@@ -159,23 +160,6 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
                 isCategoriesLoaded = true;
             });
         });
-    }
-    private Map<Integer, Long> calculateTodayDuration(List<Habit> habits) {
-        Map<Integer, Long> map = new HashMap<>();
-        long now = AppManager.getInstance(requireContext()).getAppTimeProvider().currentTimeMillis();
-        long startOfDay = DateTimeUtils.getStartOfDayMillis(now);
-
-        for (Habit habit : habits) {
-            List<HabitLog> logs = habitRepository.getLogsForHabit(habit.id);
-            long totalSec = 0;
-            for (HabitLog log : logs) {
-                if (log.start_timestamp >= startOfDay) {
-                    totalSec += log.duration_seconds;
-                }
-            }
-            map.put(habit.id, totalSec);
-        }
-        return map;
     }
     private void setupFilterDropdown() {
         // Initialize with "All"
