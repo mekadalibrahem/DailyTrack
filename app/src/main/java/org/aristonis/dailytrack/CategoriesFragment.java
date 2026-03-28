@@ -65,7 +65,7 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
         dialog.setListener(new CreateCategoryDialog.OnCategoryCreatedListener() {
             @Override
             public void onCategoryCreated(String name, String color) {
-                categoryRepository.addCategory(name, color, System.currentTimeMillis(), () -> requireActivity().runOnUiThread(() -> {
+                categoryRepository.addCategory(name, color, AppManager.getInstance(requireContext()).getAppTimeProvider().currentTimeMillis(), () -> requireActivity().runOnUiThread(() -> {
                     loadCategories();
                     Snackbar.make(requireView(), getString(R.string.msg_category_created), Snackbar.LENGTH_SHORT).show();
                 }));

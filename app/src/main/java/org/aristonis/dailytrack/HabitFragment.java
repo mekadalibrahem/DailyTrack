@@ -108,7 +108,7 @@ public class HabitFragment extends Fragment {
             int habitId = getArguments().getInt(ARG_HABIT_ID, -1);
             if (habitId != -1) {
                 appManager = AppManager.getInstance(requireContext());
-                habitRepository = new HabitRepository(appManager.getDb(), appManager.getTaskScheduler());
+                habitRepository = new HabitRepository(appManager.getDb(), appManager.getTaskScheduler(),appManager.getAppTimeProvider());
                 // Fetch habit on background thread
 
                 appManager.getTaskScheduler().getExecutor().execute(() -> {
@@ -313,7 +313,7 @@ public class HabitFragment extends Fragment {
             public void onLogAdded(int durationSeconds) {
                 if (durationSeconds <= 0) return;
 
-                long startTimestamp = System.currentTimeMillis();
+                long startTimestamp = appManager.getAppTimeProvider().currentTimeMillis();
                 habitRepository.createLog(habit.id, startTimestamp, durationSeconds, unused -> {
                     if (isAdded()) {
                         requireActivity().runOnUiThread(() -> {
@@ -342,7 +342,7 @@ public class HabitFragment extends Fragment {
         if (habit == null) return;
 
         appManager.getTaskScheduler().getExecutor().execute(() -> {
-            long now = System.currentTimeMillis();
+            long now = appManager.getAppTimeProvider().currentTimeMillis();
             long periodStart, periodEnd;
 
             Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("UTC"));

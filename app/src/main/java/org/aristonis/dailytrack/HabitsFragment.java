@@ -85,7 +85,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
 
     private void initializeDependencies() {
         AppManager appManager = AppManager.getInstance(getContext());
-        habitRepository = new HabitRepository(appManager.getDb(), appManager.getTaskScheduler());
+        habitRepository = new HabitRepository(appManager.getDb(), appManager.getTaskScheduler(),appManager.getAppTimeProvider());
         categoryRepository = new CategoryRepository(appManager.getDb(), appManager.getTaskScheduler());
     }
 
@@ -170,7 +170,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     }
 
     private long getStartOfDayMillis() {
-        long now = System.currentTimeMillis();
+        long now = AppManager.getInstance(requireContext()).getAppTimeProvider().currentTimeMillis();
         return now - (now % 86400000);
     }
     private void setupFilterDropdown() {

@@ -138,7 +138,7 @@ public class CategoryFragment extends Fragment {
 
     private void initializeDependencies() {
         AppManager appManager = AppManager.getInstance(requireContext());
-        habitRepository = new HabitRepository(appManager.getDb(), appManager.getTaskScheduler());
+        habitRepository = new HabitRepository(appManager.getDb(), appManager.getTaskScheduler(),appManager.getAppTimeProvider());
         categoryRepository = new CategoryRepository(appManager.getDb(),appManager.getTaskScheduler());
     }
 
@@ -172,7 +172,7 @@ public class CategoryFragment extends Fragment {
         }
     }
     private void saveCategoryChanges(String newName) {
-        HabitCategory updatedCategory = new HabitCategory(newName, categoryColor, System.currentTimeMillis());
+        HabitCategory updatedCategory = new HabitCategory(newName, categoryColor,AppManager.getInstance(requireContext()).getAppTimeProvider().currentTimeMillis());
         updatedCategory.id = categoryId;
 
         categoryRepository.updateCategory(updatedCategory, () -> {

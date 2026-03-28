@@ -4,14 +4,18 @@ import android.content.Context;
 
 import org.aristonis.dailytrack.app.database.AppDatabase;
 import org.aristonis.dailytrack.app.database.DatabaseProvider;
+import org.aristonis.dailytrack.app.utils.date.AppTimeProvider;
 
 public class AppManager {
     private final Context AppContext ;
     private TaskScheduler taskScheduler;
     private AppDatabase db;
+    private final AppTimeProvider appTimeProvider;
     private static AppManager instance = null;
     private AppManager(Context context){
+
         this.AppContext = context;
+        appTimeProvider = new AppTimeProvider();
     }
     public static  AppManager getInstance(Context context){
         if(instance==null){
@@ -37,5 +41,9 @@ public class AppManager {
 
     public TaskScheduler getTaskScheduler() {
         return taskScheduler;
+    }
+
+    public AppTimeProvider getAppTimeProvider() {
+        return appTimeProvider;
     }
 }

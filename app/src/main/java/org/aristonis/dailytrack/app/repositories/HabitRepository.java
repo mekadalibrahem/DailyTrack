@@ -10,6 +10,7 @@ import org.aristonis.dailytrack.app.database.daos.HabitDao;
 import org.aristonis.dailytrack.app.database.daos.HabitLogDao;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
+import org.aristonis.dailytrack.app.utils.date.AppTimeProvider;
 
 import java.util.List;
 
@@ -18,12 +19,14 @@ public class HabitRepository {
     private final HabitLogDao logDao;
     private final TaskScheduler taskScheduler;
     private final Handler mainHandler;
+    private final AppTimeProvider timeProvider;
 
-    public HabitRepository(AppDatabase database , TaskScheduler taskScheduler) {
+    public HabitRepository(AppDatabase database , TaskScheduler taskScheduler, AppTimeProvider timeProvider) {
         this.habitDao = database.habitDao();
         this.logDao = database.habitLogDao();
         this.taskScheduler = taskScheduler;
         this.mainHandler = new Handler(Looper.getMainLooper());
+        this.timeProvider = timeProvider;
     }
     public void create(String name, Callback<Integer> callback) {
         taskScheduler.getExecutor().execute(() -> {
@@ -81,7 +84,7 @@ public class HabitRepository {
 
 
     public long getTodayDuration(int habitId) {
-        long now = System.currentTimeMillis();
+        long now = timeProvider.currentTimeMillis();
         long startOfDay = now - (now % 86400000);
         long endOfDay = startOfDay + 86400000;
         return logDao.getDurationForPeriod(habitId, startOfDay, endOfDay);
