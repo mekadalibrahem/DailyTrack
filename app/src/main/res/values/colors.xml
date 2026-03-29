@@ -1,20 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Material 3 Palette - Indigo & Rose (Modern & Clean) -->
-    <color name="md_theme_primary">#3F51B5</color>
+    <!-- Material 3 Palette - Blue & Green (Aligned with App Icon) -->
+    <color name="md_theme_primary">#304097</color>
     <color name="md_theme_onPrimary">#FFFFFF</color>
-    <color name="md_theme_primaryContainer">#E0E3FF</color>
-    <color name="md_theme_onPrimaryContainer">#000E5E</color>
+    <color name="md_theme_primaryContainer">#D9E2FF</color>
+    <color name="md_theme_onPrimaryContainer">#001945</color>
 
-    <color name="md_theme_secondary">#5C5D72</color>
+    <!-- Splash Screen Specific Color (Darker/Different degree of primary) -->
+    <color name="splash_background">#1A237E</color>
+
+    <color name="md_theme_secondary">#595D72</color>
     <color name="md_theme_onSecondary">#FFFFFF</color>
-    <color name="md_theme_secondaryContainer">#E1E1F9</color>
-    <color name="md_theme_onSecondaryContainer">#191A2C</color>
+    <color name="md_theme_secondaryContainer">#DEE1F9</color>
+    <color name="md_theme_onSecondaryContainer">#161B2C</color>
 
-    <color name="md_theme_tertiary">#78536B</color>
+    <color name="md_theme_tertiary">#388E3C</color>
     <color name="md_theme_onTertiary">#FFFFFF</color>
-    <color name="md_theme_tertiaryContainer">#FFD8EE</color>
-    <color name="md_theme_onTertiaryContainer">#2E1126</color>
+    <color name="md_theme_tertiaryContainer">#C8E6C9</color>
+    <color name="md_theme_onTertiaryContainer">#002106</color>
 
     <color name="md_theme_error">#BA1A1A</color>
     <color name="md_theme_onError">#FFFFFF</color>
@@ -25,9 +28,9 @@
     <color name="md_theme_onBackground">#1B1B1F</color>
     <color name="md_theme_surface">#FEFBFF</color>
     <color name="md_theme_onSurface">#1B1B1F</color>
-    <color name="md_theme_surfaceVariant">#E4E1EC</color>
-    <color name="md_theme_onSurfaceVariant">#46464F</color>
-    <color name="md_theme_outline">#777680</color>
+    <color name="md_theme_surfaceVariant">#E2E2EC</color>
+    <color name="md_theme_onSurfaceVariant">#45464F</color>
+    <color name="md_theme_outline">#757680</color>
     
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>

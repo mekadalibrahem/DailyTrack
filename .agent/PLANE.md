@@ -1,7 +1,7 @@
 # DailyTrack Release 1.1 - Plan
 
 ## UI Modernization & Theme Realignment
-- [notStarted] **Align Palette with App Icon:** Update `colors.xml` to match the icon's color scheme (Blue Background, Green Checkmark).
+- [done] **Align Palette with App Icon:** Update `colors.xml` to match the icon's color scheme (Blue Background, Green Checkmark).
     - Primary: Blue (e.g., `#304097`)
     - Tertiary/Success: Green
 - [notStarted] Migrate `CreateHabitDialog` to `BottomSheetDialogFragment`.
