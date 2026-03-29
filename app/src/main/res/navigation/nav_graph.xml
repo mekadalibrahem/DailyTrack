@@ -26,6 +26,9 @@
         <argument
             android:name="category_color"
             app:argType="string" />
+        <action
+            android:id="@+id/action_fCategory_to_fHabit"
+            app:destination="@id/f_Habit" />
     </fragment>
     <fragment
         android:id="@+id/f_Habits"

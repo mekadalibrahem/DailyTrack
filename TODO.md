@@ -15,7 +15,7 @@
 - [done] Maintain **Java Only** implementation.
 
 ## Bug Fix Section
-- [notStarted] **Habit Stats in Category Detail:** `CategoryFragment` recycler view shows habits, but `item_habit.xml` does not display duration and session count (like it does in `HabitsFragment`).
+- [done] **Habit Stats in Category Detail:** `CategoryFragment` recycler view shows habits, but `item_habit.xml` does not display duration and session count (like it does in `HabitsFragment`).
 
 ## Global Rules
 - Language: **Java Only** (No Kotlin).

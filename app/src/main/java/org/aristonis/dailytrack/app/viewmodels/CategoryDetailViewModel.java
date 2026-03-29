@@ -13,11 +13,14 @@ import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 
 import java.util.List;
+import java.util.Map;
 
 public class CategoryDetailViewModel extends AndroidViewModel {
     private final AppManager appManager;
     private final MutableLiveData<List<Habit>> habits = new MutableLiveData<>();
-    private final MutableLiveData<String> snackBarMessage = new MutableLiveData<>();
+    private final MutableLiveData<Map<Integer, Long>> durations = new MutableLiveData<>();
+    private final MutableLiveData<Map<Integer, Integer>> counts = new MutableLiveData<>();
+    private final MutableLiveData<String> snackbarMessage = new MutableLiveData<>();
     private final MutableLiveData<String> categoryName = new MutableLiveData<>();
 
     public CategoryDetailViewModel(@NonNull Application application) {
@@ -30,8 +33,13 @@ public class CategoryDetailViewModel extends AndroidViewModel {
             categoryName.setValue(initialName);
         }
         appManager.getTaskScheduler().getExecutor().execute(() -> {
-            List<Habit> list = appManager.getFacade().getHabitsByCategory(categoryId);
-            habits.postValue(list);
+            List<Habit> habitList = appManager.getFacade().getHabitsByCategory(categoryId);
+            Map<Integer, Long> durationsMap = appManager.getFacade().getTodayDurationForHabits(habitList);
+            Map<Integer, Integer> countsMap = appManager.getFacade().getTodayCountForHabits(habitList);
+            
+            habits.postValue(habitList);
+            durations.postValue(durationsMap);
+            counts.postValue(countsMap);
         });
     }
 
@@ -41,14 +49,16 @@ public class CategoryDetailViewModel extends AndroidViewModel {
             updatedCategory.id = categoryId;
             appManager.getFacade().updateCategory(updatedCategory, unused -> {
                 categoryName.postValue(newName);
-                snackBarMessage.postValue(getApplication().getString(R.string.msg_category_updated));
-                // Reload habits if necessary, though category change doesn't affect list membership
+                snackbarMessage.postValue(getApplication().getString(R.string.msg_category_updated));
             });
         });
     }
 
     public LiveData<List<Habit>> getHabits() { return habits; }
-    public LiveData<String> getSnackBarMessage() { return snackBarMessage; }
+    public LiveData<Map<Integer, Long>> getDurations() { return durations; }
+    public LiveData<Map<Integer, Integer>> getCounts() { return counts; }
+    public LiveData<String> getSnackbarMessage() { return snackbarMessage; }
     public LiveData<String> getCategoryName() { return categoryName; }
-    public void clearSnackBarMessage() { snackBarMessage.setValue(null); }
+    
+    public void clearSnackbarMessage() { snackbarMessage.setValue(null); }
 }

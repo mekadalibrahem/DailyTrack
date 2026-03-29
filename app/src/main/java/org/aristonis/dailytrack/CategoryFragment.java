@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import android.view.LayoutInflater;
@@ -23,7 +24,7 @@ import org.aristonis.dailytrack.databinding.FragmentCategoryBinding;
 import java.util.List;
 import java.util.Objects;
 
-public class CategoryFragment extends Fragment {
+public class CategoryFragment extends Fragment implements HabitAdapter.OnHabitClickListener {
     private static final String ARG_CATEGORY_ID = "category_id";
     private static final String ARG_CATEGORY_NAME = "category_name";
     private static final String ARG_CATEGORY_COLOR = "category_color";
@@ -80,7 +81,7 @@ public class CategoryFragment extends Fragment {
         fragmentBinding.fCategoryToolbar.setNavigationOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
 
         fragmentBinding.fCategoryRecyclerCategoryHabits.setLayoutManager(new LinearLayoutManager(getContext()));
-        habitAdapter = new HabitAdapter(null, null);
+        habitAdapter = new HabitAdapter(null, this);
         fragmentBinding.fCategoryRecyclerCategoryHabits.setAdapter(habitAdapter);
 
         fragmentBinding.fCategoryEmptyStateViewEmptyHabits.setState(
@@ -118,10 +119,20 @@ public class CategoryFragment extends Fragment {
             );
         });
 
-        viewModel.getSnackBarMessage().observe(getViewLifecycleOwner(), message -> {
+        viewModel.getDurations().observe(getViewLifecycleOwner(), durations -> {
+            habitAdapter.setDurationMap(durations);
+            habitAdapter.notifyDataSetChanged();
+        });
+
+        viewModel.getCounts().observe(getViewLifecycleOwner(), counts -> {
+            habitAdapter.setCountMap(counts);
+            habitAdapter.notifyDataSetChanged();
+        });
+
+        viewModel.getSnackbarMessage().observe(getViewLifecycleOwner(), message -> {
             if (message != null && fragmentBinding != null) {
                 Snackbar.make(fragmentBinding.getRoot(), message, Snackbar.LENGTH_SHORT).show();
-                viewModel.clearSnackBarMessage();
+                viewModel.clearSnackbarMessage();
             }
         });
     }
@@ -140,6 +151,12 @@ public class CategoryFragment extends Fragment {
         fragmentBinding.fCategoryRecyclerCategoryHabits.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         if (isEmpty) fragmentBinding.fCategoryEmptyStateViewEmptyHabits.show();
         else fragmentBinding.fCategoryEmptyStateViewEmptyHabits.hide();
+    }
+
+    @Override
+    public void onHabitClick(Habit habit) {
+        Bundle args = HabitFragment.createArguments(habit.id);
+        NavHostFragment.findNavController(this).navigate(R.id.action_fCategory_to_fHabit, args);
     }
 
     @Override
