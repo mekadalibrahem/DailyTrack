@@ -1,0 +1,12 @@
+# Testing Context (DailyTrack)
+- **Primary Targets:**
+    - `PeriodCalculator`: Verify date/time math for Today/Week/Month/Year filters.
+    - `Room DAOs`: Verify CRUD operations for Habits, Categories, and Logs.
+    - `AppManager (Facade)`: Ensure the facade correctly delegates tasks to background executors.
+- **Test Locations:**
+    - Unit Tests: `app/src/test/java/...`
+    - Instrumental Tests: `app/src/androidTest/java/...`
+- **v1.1 Strategy:**
+    - Write unit tests for the new `ViewModels` as they are created.
+    - Implement UI tests to ensure `BottomSheetDialogFragments` correctly submit data to the database.
+    - Verify that deleting a Habit correctly cascades to delete its associated Logs.
