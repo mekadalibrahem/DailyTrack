@@ -1,19 +1,18 @@
 package org.aristonis.dailytrack.app.dialogs;
 
-import android.app.Dialog;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.DialogFragment;
 
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 
 import org.aristonis.dailytrack.R;
@@ -23,9 +22,10 @@ import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CreateHabitDialog extends DialogFragment {
+public class CreateHabitDialog extends BottomSheetDialogFragment {
     private TextInputLayout habitNameTextInputLayout, categoryTextInputLayout;
     private EditText    habitNameEditText ;
+    private MaterialButton btnSave,btnCancel;
     private AutoCompleteTextView categoryAutoComplete;
     private ArrayAdapter<String> categoryAdapter;
     private List<String> categoryNames;
@@ -39,28 +39,30 @@ public class CreateHabitDialog extends DialogFragment {
     public void setListener(OnCreateHabitListener listener){
         this.listener = listener;
     }
-    @NonNull
+    @Nullable
     @Override
-    public Dialog onCreateDialog(@Nullable Bundle savedInstanceState){
-        View dialogView = getLayoutInflater()
-                .inflate(R.layout.dialog_create_habit, null);
-        bindView(dialogView);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState){
+        View view =  inflater.inflate(R.layout.dialog_create_habit, container, false);
+        bindView(view);
         loadCategoriesForDropdown();
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.add_habit)
-                .setView(dialogView)
-                .setPositiveButton(R.string.Save,null)
-                .setNegativeButton(R.string.cancel, (dialog , which)-> {
-                   if(listener != null ) listener.onHabitCancelled();
-                   dismiss();
-                });
-        AlertDialog dialog = builder.create();
-        dialog.setOnShowListener(d -> {
-            MaterialButton btnPositive = (MaterialButton) dialog.getButton(Dialog.BUTTON_POSITIVE);
-            btnPositive.setOnClickListener(v -> {
-                String name = habitNameEditText.getText().toString().trim();
+        return  view;
+    }
+    @Override
+    public int getTheme() {
+        return R.style.Theme_DailyTrack;
+    }
+    private void bindView(View v){
+        btnSave = v.findViewById(R.id.d_CreateHabit_MaterialButton_save);
+        btnCancel = v.findViewById(R.id.d_CreateHabit_MaterialButton_cancel);
+        habitNameTextInputLayout = v.findViewById(R.id.d_createHabit_textInputLayout_habitName);
+        habitNameEditText = v.findViewById(R.id.d_createHabit_textInputEditText_habitName);
+        categoryAutoComplete = v.findViewById(R.id.d_createHabit_autoComplete_category);
+        categoryTextInputLayout = v.findViewById(R.id.d_createHabit_textInputLayout_category);
+        categoryAutoComplete.setOnItemClickListener((parent,view ,position,id)-> selectedCategoryId = (position == 0) ? null : categoryIds.get(position));
+        btnSave.setOnClickListener(v1 -> {
+            String name = habitNameEditText.getText().toString().trim();
                 if (name.isEmpty()) {
-                    habitNameTextInputLayout.setError("Category name is required");
+                    habitNameTextInputLayout.setError("Habit name is required");
                     habitNameTextInputLayout.requestFocus();
                     return;
                 }
@@ -70,17 +72,11 @@ public class CreateHabitDialog extends DialogFragment {
                     listener.onHabitCreated(name, selectedCategoryId);
                 }
                 dismiss();
-            });
         });
-        return dialog;
-    }
-
-    private void bindView(View v){
-        habitNameTextInputLayout = v.findViewById(R.id.d_createHabit_textInputLayout_habitName);
-        habitNameEditText = v.findViewById(R.id.d_createHabit_textInputEditText_habitName);
-        categoryAutoComplete = v.findViewById(R.id.d_createHabit_autoComplete_category);
-        categoryTextInputLayout = v.findViewById(R.id.d_createHabit_textInputLayout_category);
-        categoryAutoComplete.setOnItemClickListener((parent,view ,position,id)-> selectedCategoryId = (position == 0) ? null : categoryIds.get(position));
+        btnCancel.setOnClickListener(v12 -> {
+            if(listener != null ) listener.onHabitCancelled();
+            dismiss();
+        });
     }
     private void loadCategoriesForDropdown() {
         AppManager appManager = AppManager.getInstance(getContext());

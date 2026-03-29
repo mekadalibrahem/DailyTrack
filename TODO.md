@@ -2,10 +2,10 @@
 
 ## UI Modernization & Theme Realignment
 - [done] **Align Palette with App Icon:** Update `colors.xml` to match the icon's color scheme (Blue Background, Green Checkmark).
-- [inProgress] Migrate `CreateHabitDialog` to `BottomSheetDialogFragment`.
+- [done] Migrate `CreateHabitDialog` to `BottomSheetDialogFragment`.
     - Update Layout `dialog_create_habit.xml` with BottomSheet style and action buttons.
     - Update `CreateHabitDialog.java` to extend `BottomSheetDialogFragment`.
-- [notStarted] Migrate `CreateCategoryDialog` to `BottomSheetDialogFragment`.
+- [inProgress] Migrate `CreateCategoryDialog` to `BottomSheetDialogFragment`.
 - [notStarted] Implement "Quick Log" BottomSheet from Habits list.
 - [notStarted] Improve Empty State visuals with themed illustrations.
 
