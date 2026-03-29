@@ -54,7 +54,7 @@ public class CategoryFragment extends Fragment {
     private View layoutEditName;
     private View layoutEditActions;
     private TextInputEditText editCategoryName;
-    private ImageButton btnEditToggle;
+    private MaterialButton btnEditToggle;
     private MaterialButton btnSaveChanges;
     private MaterialButton btnCancelChanges;
     private EmptyStateView habitsEmptyStateView;

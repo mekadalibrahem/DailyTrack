@@ -5,33 +5,36 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="24dp">
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/d_createHabit_textInputLayout_habitName"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
         android:hint="@string/habit_title"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/d_createHabit_textInputEditText_habitName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="text"
+            android:inputType="textCapSentences"
             android:maxLines="1"/>
     </com.google.android.material.textfield.TextInputLayout>
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/d_createHabit_textInputLayout_category"
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/Category"
-        >
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium">
 
-    <AutoCompleteTextView
-        android:id="@+id/d_createHabit_autoComplete_category"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="@string/Category"
-        android:inputType="none"/>
+        <AutoCompleteTextView
+            android:id="@+id/d_createHabit_autoComplete_category"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="none"/>
     </com.google.android.material.textfield.TextInputLayout>
 </LinearLayout>

@@ -10,6 +10,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
@@ -72,7 +73,7 @@ public class HabitLogAdapter extends RecyclerView.Adapter<HabitLogAdapter.ViewHo
         private final TextView textViewDate;
         private final TextView textViewTime;
         private final TextView textViewDuration;
-        private final ImageButton btnDelete;
+        private final MaterialButton btnDelete;
         public ViewHolder(View view){
             super(view);
             textViewDate = view.findViewById(R.id.i_HabitLog_textView_date);
@@ -93,7 +94,7 @@ public class HabitLogAdapter extends RecyclerView.Adapter<HabitLogAdapter.ViewHo
             return textViewDuration;
         }
 
-        public ImageButton getBtnDelete() {
+        public MaterialButton getBtnDelete() {
             return btnDelete;
         }
     }

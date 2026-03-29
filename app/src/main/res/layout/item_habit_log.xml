@@ -2,55 +2,65 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
-    app:cardCornerRadius="12dp"
+    app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
     app:strokeWidth="1dp"
-    app:strokeColor="?attr/colorOutline">
+    app:strokeColor="?attr/colorOutlineVariant"
+    android:clickable="false"
+    android:focusable="false">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="16dp"
+        android:padding="12dp"
         android:gravity="center_vertical">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:layout_marginStart="4dp">
 
             <TextView
                 android:id="@+id/i_HabitLog_textView_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textStyle="bold"/>
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="Oct 24, 2023"/>
 
             <TextView
                 android:id="@+id/i_HabitLog_textView_startTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?attr/colorOnSurfaceVariant"/>
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Started at 2:30 PM"/>
         </LinearLayout>
 
         <TextView
             android:id="@+id/i_HabitLog_textView_duration"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
             android:textAppearance="?attr/textAppearanceLabelLarge"
-            android:textColor="?attr/colorPrimary"/>
-        <ImageButton
+            android:textColor="?attr/colorPrimary"
+            android:textStyle="bold"
+            tools:text="45m"/>
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/i_HabitLog_button_delete"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:src="@drawable/ic_delete_24"
-            android:contentDescription="@string/delete"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            app:tint="?attr/colorError"/>
+            style="@style/Widget.Material3.Button.IconButton.Ghost"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            app:icon="@drawable/ic_delete_24"
+            app:iconTint="?attr/colorError"
+            android:contentDescription="@string/delete"/>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -16,13 +16,13 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
-import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -58,7 +58,7 @@ public class HabitFragment extends Fragment {
     private MaterialToolbar toolbar;
     private boolean isEditMode = false;
     private TextView nameDisplay;
-    private ImageButton btnEditToggle;
+    private MaterialButton btnEditToggle;
     private Button btnCansel;
     private LinearLayout editActionLayout , viewModeLayout;
     private TextInputLayout editInoutLayout;
