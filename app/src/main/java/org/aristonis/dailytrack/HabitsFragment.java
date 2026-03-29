@@ -64,6 +64,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     private void bindViews() {
         fragmentBinding.fHabitsFabAdd.setOnClickListener(v -> createNewHabit());
         fragmentBinding.fHabitsViewEmptyState.setState(
+                R.drawable.ic_habit_24,
                 getString(R.string.label_no_habits),
                 getString(R.string.desc_create_habit_prompt)
         );

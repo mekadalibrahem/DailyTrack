@@ -7,6 +7,7 @@ import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.widget.LinearLayout;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -37,7 +38,19 @@ public class EmptyStateView extends LinearLayout {
         binding = LayoutEmptyStateViewBinding.inflate(LayoutInflater.from(context), this);
     }
 
+    /**
+     * Set the state with text only.
+     */
     public void setState(@NonNull String title, @NonNull String subtitle) {
+        binding.vEmptyStateViewTextTitle.setText(title);
+        binding.vEmptyStateViewTextSubtitle.setText(subtitle);
+    }
+
+    /**
+     * Set the state with icon and text.
+     */
+    public void setState(@DrawableRes int iconResId, @NonNull String title, @NonNull String subtitle) {
+        binding.vEmptyStateViewImageIcon.setImageResource(iconResId);
         binding.vEmptyStateViewTextTitle.setText(title);
         binding.vEmptyStateViewTextSubtitle.setText(subtitle);
     }

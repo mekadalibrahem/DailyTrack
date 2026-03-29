@@ -18,6 +18,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 import org.aristonis.dailytrack.app.adapters.HabitAdapter;
 import org.aristonis.dailytrack.app.database.entities.Habit;
+import org.aristonis.dailytrack.app.dialogs.QuickLogBottomSheet;
 import org.aristonis.dailytrack.app.viewmodels.CategoryDetailViewModel;
 import org.aristonis.dailytrack.databinding.FragmentCategoryBinding;
 
@@ -85,6 +86,7 @@ public class CategoryFragment extends Fragment implements HabitAdapter.OnHabitCl
         fragmentBinding.fCategoryRecyclerCategoryHabits.setAdapter(habitAdapter);
 
         fragmentBinding.fCategoryEmptyStateViewEmptyHabits.setState(
+                R.drawable.ic_habit_24,
                 getString(R.string.label_category_empty_habits),
                 getString(R.string.desc_add_category_habit_prompt)
         );
@@ -161,7 +163,9 @@ public class CategoryFragment extends Fragment implements HabitAdapter.OnHabitCl
 
     @Override
     public void onQuickLogClick(Habit habit) {
-        // TODO: Show QuickLogBottomSheet
+        QuickLogBottomSheet bottomSheet = QuickLogBottomSheet.newInstance(habit.id, habit.name);
+        bottomSheet.setListener((habitId, durationMinutes) -> viewModel.quickLogHabit(habitId, durationMinutes, categoryId));
+        bottomSheet.show(getChildFragmentManager(), "QuickLogBottomSheet");
     }
 
     @Override

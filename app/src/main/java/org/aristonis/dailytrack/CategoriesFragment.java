@@ -50,6 +50,7 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
         fragmentBinding.recyclerCategories.setLayoutManager(new LinearLayoutManager(getContext()));
         fragmentBinding.fabAddCategory.setOnClickListener(v -> createNewCategory());
         fragmentBinding.fCategoriesEmptyStateViewEmptyCategories.setState(
+                R.drawable.baseline_category_24,
                 getString(R.string.label_empty_categories),
                 getString(R.string.desc_add_category_prompt)
         );

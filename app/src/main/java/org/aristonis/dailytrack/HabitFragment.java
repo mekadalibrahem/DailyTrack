@@ -94,9 +94,12 @@ public class HabitFragment extends Fragment {
         fragmentBinding.fHabitDetailButtonSave.setOnClickListener(v -> saveAction());
         fragmentBinding.fHabitDetailButtonAddLog.setOnClickListener(v -> showAddLogDialog());
 
-        fragmentBinding.fHabitDetailAutoCompleteCategory.setOnItemClickListener((parent, v, position, id) -> selectedCategoryId = (position < categoryIds.size()) ? categoryIds.get(position) : null);
+        fragmentBinding.fHabitDetailAutoCompleteCategory.setOnItemClickListener((parent, v, position, id) -> {
+            selectedCategoryId = (position < categoryIds.size()) ? categoryIds.get(position) : null;
+        });
 
         fragmentBinding.fHabitEmptyStateViewEmptyLogs.setState(
+                R.drawable.ic_history_24,
                 getString(R.string.label_no_logs),
                 getString(R.string.desc_add_log_prompt)
         );
@@ -122,9 +125,13 @@ public class HabitFragment extends Fragment {
             updateCategoryDropdown(categories);
         });
 
-        viewModel.getPeriodDuration().observe(getViewLifecycleOwner(), duration -> fragmentBinding.fHabitDetailTextViewTotalDuration.setText(dateTimeFormater.formatDuration(duration)));
+        viewModel.getPeriodDuration().observe(getViewLifecycleOwner(), duration -> {
+            fragmentBinding.fHabitDetailTextViewTotalDuration.setText(dateTimeFormater.formatDuration(duration));
+        });
 
-        viewModel.getPeriodCount().observe(getViewLifecycleOwner(), count -> fragmentBinding.fHabitDetailTextViewTotalCount.setText(count + " " + getString(R.string.sessions)));
+        viewModel.getPeriodCount().observe(getViewLifecycleOwner(), count -> {
+            fragmentBinding.fHabitDetailTextViewTotalCount.setText(count + " " + getString(R.string.sessions));
+        });
 
         viewModel.getSnackbarMessage().observe(getViewLifecycleOwner(), message -> {
             if (message != null && fragmentBinding != null) {
