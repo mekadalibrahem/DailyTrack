@@ -1,27 +1,23 @@
 package org.aristonis.dailytrack.app.dialogs;
-import android.app.Dialog;
+
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.TextView;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.DialogFragment;
 
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.app.utils.date.DateTimeFormater;
+import org.aristonis.dailytrack.databinding.DialogCreateHabitLogBinding;
 
 import java.util.Objects;
-public class CreateHabitLogDialog extends DialogFragment{
-    private TextInputLayout hoursInputLayout, minutesInputLayout;
-    private TextInputEditText hoursInput, minutesInput;
-    private TextView previewTextView;
+
+public class CreateHabitLogDialog extends BottomSheetDialogFragment {
+    private DialogCreateHabitLogBinding binding;
     private int totalSeconds = 0;
     private final DateTimeFormater formater = new DateTimeFormater();
 
@@ -35,72 +31,55 @@ public class CreateHabitLogDialog extends DialogFragment{
     public void setListener(OnLogAddedListener listener) {
         this.listener = listener;
     }
-    @NonNull
+
+    @Nullable
     @Override
-    public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_create_habit_log, null);
-        bindViews(dialogView);
-        setupPreviewListener();
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        binding = DialogCreateHabitLogBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
 
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.add_log_entry)
-                .setView(dialogView)
-                .setPositiveButton(R.string.Save, null)
-                .setNegativeButton(R.string.cancel, (dialog, which) -> {
-                    if (listener != null) listener.onLogCancelled();
-                    dismiss();
-                });
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        setupUI();
+    }
 
-        AlertDialog dialog = builder.create();
-        dialog.setOnShowListener(d -> {
-            MaterialButton btnPositive = (MaterialButton) dialog.getButton(Dialog.BUTTON_POSITIVE);
-            btnPositive.setOnClickListener(v -> {
-                if (validateAndCalculate()) {
-                    if (listener != null) listener.onLogAdded(totalSeconds);
-                    dismiss();
-                }
-            });
+    private void setupUI() {
+        binding.dCreateHabitLogButton15min.setOnClickListener(x -> setDuration(0, 15));
+        binding.dCreateHabitLogButton30min.setOnClickListener(x -> setDuration(0, 30));
+        binding.dCreateHabitLogButton60min.setOnClickListener(x -> setDuration(1, 0));
+
+        binding.dCreateHabitLogTextInputHours.setOnFocusChangeListener((v, hasFocus) -> updatePreview());
+        binding.dCreateHabitLogTextInputMinutes.setOnFocusChangeListener((v, hasFocus) -> updatePreview());
+
+        binding.dCreateHabitLogMaterialButtonSave.setOnClickListener(v -> {
+            if (validateAndCalculate()) {
+                if (listener != null) listener.onLogAdded(totalSeconds);
+                dismiss();
+            }
         });
 
-        return dialog;
+        binding.dCreateHabitLogMaterialButtonCancel.setOnClickListener(v -> {
+            if (listener != null) listener.onLogCancelled();
+            dismiss();
+        });
     }
-    private void bindViews(View v) {
-        hoursInputLayout = v.findViewById(R.id.d_createHabitLog_textInputLayout_hours);
-        minutesInputLayout = v.findViewById(R.id.d_createHabitLog_textInputLayout_minutes);
-        hoursInput = v.findViewById(R.id.d_createHabitLog_textInput_hours);
-        minutesInput = v.findViewById(R.id.d_createHabitLog_textInput_minutes);
-        previewTextView = v.findViewById(R.id.d_createHabitLog_textView_preview);
 
-        MaterialButton btn15 = v.findViewById(R.id.d_createHabitLog_button_15min);
-        MaterialButton btn30 = v.findViewById(R.id.d_createHabitLog_button_30min);
-        MaterialButton btn60 = v.findViewById(R.id.d_createHabitLog_button_60min);
-
-        btn15.setOnClickListener(x -> setDuration(0, 15));
-        btn30.setOnClickListener(x -> setDuration(0, 30));
-        btn60.setOnClickListener(x -> setDuration(1, 0));
-        //
-
-    }
     private void setDuration(int hours, int minutes) {
-        hoursInput.setText(String.valueOf(hours));
-        minutesInput.setText(String.valueOf(minutes));
-        hoursInputLayout.setError(null);
-        minutesInputLayout.setError(null);
+        binding.dCreateHabitLogTextInputHours.setText(String.valueOf(hours));
+        binding.dCreateHabitLogTextInputMinutes.setText(String.valueOf(minutes));
+        binding.dCreateHabitLogTextInputLayoutHours.setError(null);
+        binding.dCreateHabitLogTextInputLayoutMinutes.setError(null);
         updatePreview();
     }
 
-    private void setupPreviewListener() {
-        View.OnFocusChangeListener previewUpdater = (view, hasFocus) -> updatePreview();
-        hoursInput.setOnFocusChangeListener(previewUpdater);
-        minutesInput.setOnFocusChangeListener(previewUpdater);
-    }
-
     private boolean validateAndCalculate() {
-        String hStr = Objects.requireNonNull(hoursInput.getText()).toString().trim();
-        String mStr = Objects.requireNonNull(minutesInput.getText()).toString().trim();
+        String hStr = Objects.requireNonNull(binding.dCreateHabitLogTextInputHours.getText()).toString().trim();
+        String mStr = Objects.requireNonNull(binding.dCreateHabitLogTextInputMinutes.getText()).toString().trim();
 
         if (hStr.isEmpty() && mStr.isEmpty()) {
-            hoursInputLayout.setError(getString(R.string.duration_required));
+            binding.dCreateHabitLogTextInputLayoutHours.setError(getString(R.string.duration_required));
             return false;
         }
 
@@ -109,29 +88,37 @@ public class CreateHabitLogDialog extends DialogFragment{
             int minutes = mStr.isEmpty() ? 0 : Integer.parseInt(mStr);
 
             if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
-                if (hours < 0 || hours > 23) hoursInputLayout.setError(getString(R.string.invalid_hours));
-                if (minutes < 0 || minutes > 59) minutesInputLayout.setError(getString(R.string.invalid_minutes));
+                if (hours < 0 || hours > 23) binding.dCreateHabitLogTextInputLayoutHours.setError(getString(R.string.invalid_hours));
+                if (minutes < 0 || minutes > 59) binding.dCreateHabitLogTextInputLayoutMinutes.setError(getString(R.string.invalid_minutes));
                 return false;
             }
 
-            hoursInputLayout.setError(null);
-            minutesInputLayout.setError(null);
+            binding.dCreateHabitLogTextInputLayoutHours.setError(null);
+            binding.dCreateHabitLogTextInputLayoutMinutes.setError(null);
             totalSeconds = (hours * 3600) + (minutes * 60);
             return true;
         } catch (NumberFormatException e) {
-            hoursInputLayout.setError(getString(R.string.invalid_number));
+            binding.dCreateHabitLogTextInputLayoutHours.setError(getString(R.string.invalid_number));
             return false;
         }
     }
 
     private void updatePreview() {
         if (validateAndCalculate()) {
-            previewTextView.setText(formater.formatDuration(totalSeconds));
+            binding.dCreateHabitLogTextViewPreview.setText(formater.formatDuration(totalSeconds));
         } else {
-            previewTextView.setText("");
+            binding.dCreateHabitLogTextViewPreview.setText("");
         }
     }
 
+    @Override
+    public int getTheme() {
+        return R.style.Theme_DailyTrack;
+    }
 
-
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
 }

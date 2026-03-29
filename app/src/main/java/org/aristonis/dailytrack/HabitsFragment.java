@@ -6,61 +6,46 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.AutoCompleteTextView;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
-import com.google.android.material.textfield.TextInputLayout;
-
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.adapters.HabitAdapter;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.dialogs.CreateHabitDialog;
-import org.aristonis.dailytrack.app.views.EmptyStateView;
-
+import org.aristonis.dailytrack.databinding.FragmentHabitsBinding;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClickListener {
-
+    private FragmentHabitsBinding fragmentBinding;
     private AppManager appManager;
-    private RecyclerView recyclerView;
-    private FloatingActionButton fabAdd;
     private HabitAdapter adapter;
-    // State
     private List<Habit> allHabits = new ArrayList<>();
     private Map<Integer, Long> durationMap = new HashMap<>();
     private Map<Integer,Integer> countMap = new HashMap<>();
-    private TextInputLayout filterInputLayout;
-    private AutoCompleteTextView filterAutoComplete;
     private Integer selectedCategoryId = null;
     private boolean isCategoriesLoaded = false;
-
     // Data for Dropdown
     private final List<String> categoryNames = new ArrayList<>();
     private final List<Integer> categoryIds = new ArrayList<>();
-    // empty state
-    private EmptyStateView emptyStateView ;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_habits, container, false);
+        fragmentBinding =  FragmentHabitsBinding.inflate(inflater, container,false);
+        return  fragmentBinding.getRoot();
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        bindViews(view);
+        bindViews();
         initializeDependencies();
         setupRecyclerView();
         setupFilterDropdown();
@@ -71,56 +56,57 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         appManager = AppManager.getInstance(requireContext());
     }
 
-    private void bindViews(View view) {
-        recyclerView = view.findViewById(R.id.f_Habits_recyclerView_habits);
-        fabAdd = view.findViewById(R.id.f_Habits_fab_add);
-        fabAdd.setOnClickListener(v-> createNewHabit());
-        filterInputLayout = view.findViewById(R.id.f_Habits_textInputLayout_filter);
-        filterAutoComplete = view.findViewById(R.id.f_Habits_autoComplete_filter);
-        emptyStateView = view.findViewById(R.id.f_habits_view_emptyState);
-        emptyStateView.setState(
-                getString(R.string.label_no_habits),
-                getString(R.string.desc_create_habit_prompt)
-        );
+    private void bindViews() {
+       fragmentBinding.fHabitsFabAdd.setOnClickListener(v->createNewHabit());
+       fragmentBinding.fHabitsViewEmptyState.setState(
+               getString(R.string.label_no_habits),
+               getString(R.string.desc_create_habit_prompt)
+       );
     }
 
     private void setupRecyclerView() {
         adapter = new HabitAdapter(null, this);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        recyclerView.setAdapter(adapter);
+        fragmentBinding.fHabitsRecyclerViewHabits.setLayoutManager(new LinearLayoutManager(getContext()));
+        fragmentBinding.fHabitsRecyclerViewHabits.setAdapter(adapter);
     }
 
-
-
     private void createNewHabit() {
+        FragmentHabitsBinding binding = fragmentBinding;
+        if (binding == null) return;
+
         CreateHabitDialog dialog = new CreateHabitDialog();
         dialog.setListener(new CreateHabitDialog.OnCreateHabitListener() {
             @Override
             public void onHabitCreated(String name, Integer categoryId) {
-                appManager.getFacade().createHabit(name,categoryId, unused -> {
-                    requireActivity().runOnUiThread(() ->{
+                appManager.getFacade().createHabit(name, categoryId, unused -> {
+                    Activity activity = getActivity();
+                    if (activity == null || fragmentBinding == null || !isAdded()) return;
+
+                    activity.runOnUiThread(() -> {
                         loadHabits();
-                        Snackbar.make(requireView(),getString(R.string.msg_habit_created), Snackbar.LENGTH_SHORT).show();
+                        Snackbar.make(binding.getRoot(), getString(R.string.msg_habit_created), Snackbar.LENGTH_SHORT).show();
                     });
                 });
             }
+
             @Override
             public void onHabitCancelled() {
+                // No-op
             }
         });
-        dialog.show(getParentFragmentManager(),"CreateHabitDialog");
+        dialog.show(getParentFragmentManager(), "CreateHabitDialog");
     }
 
 
     private void loadHabits() {
         Activity activity = getActivity();
         if(activity==null) return;
-        AppManager.getInstance(requireContext()).getTaskScheduler().getExecutor().execute(() -> {
+        appManager.getTaskScheduler().getExecutor().execute(() -> {
             List<Habit> habits = appManager.getFacade().getAllHabits();
-            Map<Integer, Long> durations = AppManager.getInstance(requireContext()).getFacade().getTodayDurationForHabits(habits);
+            Map<Integer, Long> durations = appManager.getFacade().getTodayDurationForHabits(habits);
             Map<Integer, Integer> counts = appManager.getFacade().getTodayCountForHabits(habits);
             activity.runOnUiThread(() -> {
-                if(!isAdded()) return;
+                if(!isAdded() ||fragmentBinding == null) return;
                 this.allHabits = habits;
                 this.durationMap = durations;
                 this.countMap = counts;
@@ -134,10 +120,10 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         if (isCategoriesLoaded) return;
         Activity activity = getActivity();
         if(activity==null) return;
-        AppManager.getInstance(requireContext()).getTaskScheduler().getExecutor().execute(() -> {
+       appManager.getTaskScheduler().getExecutor().execute(() -> {
             List<HabitCategory> categories =appManager.getFacade().getAllCategories();
             activity.runOnUiThread(() -> {
-                if(!isAdded()) return ;
+                if(!isAdded() ||fragmentBinding == null) return ;
                 categoryNames.clear();
                 categoryIds.clear();
                 categoryNames.add(getString(R.string.all));
@@ -148,8 +134,8 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
                 }
                 categoryNames.add(getString(R.string.uncategorized));
                 categoryIds.add(-1);
-                if (filterAutoComplete.getAdapter() != null) {
-                    ((ArrayAdapter<?>) filterAutoComplete.getAdapter()).notifyDataSetChanged();
+                if ( fragmentBinding.fHabitsAutoCompleteFilter.getAdapter() != null) {
+                    ((ArrayAdapter<?>)  fragmentBinding.fHabitsAutoCompleteFilter.getAdapter()).notifyDataSetChanged();
                 }
                 isCategoriesLoaded = true;
             });
@@ -167,16 +153,14 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
                 android.R.layout.simple_dropdown_item_1line,
                 categoryNames
         );
-        filterAutoComplete.setAdapter(adapter);
-        filterAutoComplete.setText(getString(R.string.all), false);
+         fragmentBinding.fHabitsAutoCompleteFilter.setAdapter(adapter);
+         fragmentBinding.fHabitsAutoCompleteFilter.setText(getString(R.string.all), false);
 
-        filterAutoComplete.setOnItemClickListener((parent, view, position, id) -> {
+         fragmentBinding.fHabitsAutoCompleteFilter.setOnItemClickListener((parent, view, position, id) -> {
             selectedCategoryId = categoryIds.get(position);
             filterAndSubmitList();
         });
     }
-
-
     private void filterAndSubmitList() {
         if (allHabits == null) return;
         List<Habit> filteredList = new ArrayList<>();
@@ -196,19 +180,20 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
                 filteredList.add(habit);
             }
         }
-
         adapter.setHabits(filteredList);
         adapter.setDurationMap(durationMap);
         adapter.setCountMap(countMap);
     }
     private void updateEmptyState(List<Habit> habits) {
+        FragmentHabitsBinding binding = fragmentBinding; // Capture the reference
+        if (binding == null) return;
         boolean isEmpty = habits == null || habits.isEmpty();
         if (isEmpty) {
-            recyclerView.setVisibility(View.GONE);
-            emptyStateView.show();
+            binding.fHabitsRecyclerViewHabits.setVisibility(View.GONE);
+            binding.fHabitsViewEmptyState.show();
         } else {
-            recyclerView.setVisibility(View.VISIBLE);
-            emptyStateView.hide();
+            binding.fHabitsRecyclerViewHabits.setVisibility(View.VISIBLE);
+            binding.fHabitsViewEmptyState.hide();
         }
     }
     @Override
@@ -216,5 +201,9 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         Bundle args = HabitFragment.createArguments(habit.id);
         NavHostFragment.findNavController(this).navigate(R.id.action_fHabits_to_fHabit, args);
     }
-
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        fragmentBinding = null;
+    }
 }

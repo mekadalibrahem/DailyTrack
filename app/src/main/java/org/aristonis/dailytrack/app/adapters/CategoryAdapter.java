@@ -3,18 +3,16 @@ package org.aristonis.dailytrack.app.adapters;
 import android.content.Context;
 import android.graphics.Color;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
+import org.aristonis.dailytrack.databinding.ItemCategoryBinding;
 
 import java.util.List;
 
@@ -35,9 +33,8 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_category, parent, false);
-        return new ViewHolder(view);
+        ItemCategoryBinding binding = ItemCategoryBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        return new ViewHolder(binding);
     }
 
     @Override
@@ -45,23 +42,21 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         HabitCategory category = categories.get(position);
         Context context = holder.itemView.getContext();
 
-        holder.nameText.setText(category.name);
-        holder.colorIndicator.setCardBackgroundColor(
+        holder.binding.textCategoryName.setText(category.name);
+        holder.binding.cardColorIndicator.setCardBackgroundColor(
                 Color.parseColor(category.color != null ? category.color : "#000000")
         );
 
-        // Click: Navigate to category information
         holder.itemView.setOnClickListener(v -> {
             if (interactionListener != null) {
                 interactionListener.onInfoClick(category);
             }
         });
 
-        // Long Click: Show confirmation dialog before delete
         holder.itemView.setOnLongClickListener(v -> {
             new MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.delete_category)
-                    .setMessage(context.getString(R.string.msg_confirm_delete_category,category.name))
+                    .setMessage(context.getString(R.string.msg_confirm_delete_category, category.name))
                     .setPositiveButton(R.string.delete, (dialog, which) -> {
                         if (interactionListener != null) {
                             interactionListener.onDelete(category);
@@ -79,13 +74,11 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView nameText;
-        MaterialCardView colorIndicator;
+        final ItemCategoryBinding binding;
 
-        ViewHolder(View itemView) {
-            super(itemView);
-            nameText = itemView.findViewById(R.id.text_category_name);
-            colorIndicator = itemView.findViewById(R.id.card_color_indicator);
+        ViewHolder(ItemCategoryBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
         }
     }
 }

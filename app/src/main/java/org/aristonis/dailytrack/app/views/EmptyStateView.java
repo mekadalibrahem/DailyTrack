@@ -6,16 +6,14 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.aristonis.dailytrack.R;
+import org.aristonis.dailytrack.databinding.LayoutEmptyStateViewBinding;
 
 public class EmptyStateView extends LinearLayout {
-    private TextView v_emptyStateView_textTitle;
-    private TextView v_emptyStateView_textSubtitle;
+    private LayoutEmptyStateViewBinding binding;
 
     public EmptyStateView(@NonNull Context context) {
         super(context);
@@ -36,15 +34,12 @@ public class EmptyStateView extends LinearLayout {
         setOrientation(VERTICAL);
         setGravity(CENTER);
         // UX Rule: Consistency - Inflate dedicated layout for uniform structure
-        LayoutInflater.from(context).inflate(R.layout.layout_empty_state_view, this, true);
-
-        v_emptyStateView_textTitle = findViewById(R.id.v_emptyStateView_textTitle);
-        v_emptyStateView_textSubtitle = findViewById(R.id.v_emptyStateView_textSubtitle);
+        binding = LayoutEmptyStateViewBinding.inflate(LayoutInflater.from(context), this);
     }
 
     public void setState(@NonNull String title, @NonNull String subtitle) {
-        v_emptyStateView_textTitle.setText(title);
-        v_emptyStateView_textSubtitle.setText(subtitle);
+        binding.vEmptyStateViewTextTitle.setText(title);
+        binding.vEmptyStateViewTextSubtitle.setText(subtitle);
     }
 
     public void show() {

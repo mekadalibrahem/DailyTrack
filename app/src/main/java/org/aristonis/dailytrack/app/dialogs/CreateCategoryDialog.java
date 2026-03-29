@@ -4,20 +4,19 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.textfield.TextInputLayout;
 
 import org.aristonis.dailytrack.R;
+import org.aristonis.dailytrack.databinding.DialogCreateCategoryBinding;
 
 public class CreateCategoryDialog extends BottomSheetDialogFragment {
+    private DialogCreateCategoryBinding binding;
+
     public interface OnCategoryCreatedListener {
         void onCategoryCreated(String name, String color);
         void onCategoryCancelled();
@@ -32,23 +31,17 @@ public class CreateCategoryDialog extends BottomSheetDialogFragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.dialog_create_category, container, false);
+        binding = DialogCreateCategoryBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        TextInputLayout nameInputLayout = view.findViewById(R.id.d_createCategory_layout_category_name);
-        EditText nameEditText = view.findViewById(R.id.d_createCategory_edit_category_name);
-        MaterialButton btnColorPicker = view.findViewById(R.id.d_createCategory_button_colorPicker);
-        View colorPreview = view.findViewById(R.id.d_createCategory_view_color_preview);
-        MaterialButton btnSave = view.findViewById(R.id.d_CreateCategory_MaterialButton_save);
-        MaterialButton btnCancel = view.findViewById(R.id.d_CreateCategory_MaterialButton_cancel);
-
         // Default values
         String defaultColor = "#b2f8ee";
-        colorPreview.setBackgroundColor(android.graphics.Color.parseColor(defaultColor));
+        binding.dCreateCategoryViewColorPreview.setBackgroundColor(android.graphics.Color.parseColor(defaultColor));
         String[] selectedColor = {defaultColor};
 
         // Color palette
@@ -62,27 +55,27 @@ public class CreateCategoryDialog extends BottomSheetDialogFragment {
 
         final int[] colorIndex = {0};
 
-        btnColorPicker.setOnClickListener(v -> {
+        binding.dCreateCategoryButtonColorPicker.setOnClickListener(v -> {
             colorIndex[0] = (colorIndex[0] + 1) % colorPalette.length;
             selectedColor[0] = String.format("#%06X", (0xFFFFFF & colorPalette[colorIndex[0]]));
-            colorPreview.setBackgroundColor(colorPalette[colorIndex[0]]);
+            binding.dCreateCategoryViewColorPreview.setBackgroundColor(colorPalette[colorIndex[0]]);
         });
 
-        btnSave.setOnClickListener(v -> {
-            String name = nameEditText.getText().toString().trim();
+        binding.dCreateCategoryMaterialButtonSave.setOnClickListener(v -> {
+            String name = binding.dCreateCategoryEditCategoryName.getText().toString().trim();
             if (name.isEmpty()) {
-                nameInputLayout.setError(getString(R.string.error_name_required));
-                nameEditText.requestFocus();
+                binding.dCreateCategoryLayoutCategoryName.setError(getString(R.string.error_name_required));
+                binding.dCreateCategoryEditCategoryName.requestFocus();
                 return;
             }
-            nameInputLayout.setError(null);
+            binding.dCreateCategoryLayoutCategoryName.setError(null);
             if (listener != null) {
                 listener.onCategoryCreated(name, selectedColor[0]);
             }
             dismiss();
         });
 
-        btnCancel.setOnClickListener(v -> {
+        binding.dCreateCategoryMaterialButtonCancel.setOnClickListener(v -> {
             if (listener != null) listener.onCategoryCancelled();
             dismiss();
         });
@@ -91,5 +84,11 @@ public class CreateCategoryDialog extends BottomSheetDialogFragment {
     @Override
     public int getTheme() {
         return R.style.Theme_DailyTrack;
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }

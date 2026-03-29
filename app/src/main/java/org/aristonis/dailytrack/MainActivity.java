@@ -12,35 +12,37 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import org.aristonis.dailytrack.app.AppManager;
+import org.aristonis.dailytrack.databinding.ActivityMainBinding;
 
 import java.util.Objects;
 
 public class MainActivity extends AppCompatActivity {
+    private ActivityMainBinding activityBinding;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+        activityBinding = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(activityBinding.getRoot());
+        ViewCompat.setOnApplyWindowInsetsListener(activityBinding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
         AppManager appManager = AppManager.getInstance(getApplicationContext());
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
-                .findFragmentById(R.id.fragment_container);
+                .findFragmentById(activityBinding.fragmentContainer.getId());
 
         if (navHostFragment == null) return;
 
         NavController navController = navHostFragment.getNavController();
 
-        BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
-        if (bottomNav != null) {
-            bottomNav.setOnItemSelectedListener(item -> {
+
+            activityBinding.bottomNavigation.setOnItemSelectedListener(item -> {
                 int itemId = item.getItemId();
                 NavOptions navOptions = new NavOptions.Builder()
                         .setPopUpTo(R.id.f_Habits, false)
@@ -54,12 +56,12 @@ public class MainActivity extends AppCompatActivity {
                 }
                 return false;
             });
-        }
+
     }
     @Override
     public boolean onSupportNavigateUp() {
         NavController navController = ((NavHostFragment) Objects.requireNonNull(getSupportFragmentManager()
-                .findFragmentById(R.id.fragment_container))).getNavController();
+                .findFragmentById(activityBinding.fragmentContainer.getId()))).getNavController();
         AppBarConfiguration appBarConfiguration = new AppBarConfiguration.Builder(
                 R.id.f_Categories, R.id.f_Habits).build();
         return NavigationUI.navigateUp(navController, appBarConfiguration) || super.onSupportNavigateUp();

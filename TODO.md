@@ -3,15 +3,13 @@
 ## UI Modernization & Theme Realignment
 - [done] **Align Palette with App Icon:** Update `colors.xml` to match the icon's color scheme (Blue Background, Green Checkmark).
 - [done] Migrate `CreateHabitDialog` to `BottomSheetDialogFragment`.
-    - Update Layout `dialog_create_habit.xml` with BottomSheet style and action buttons.
-    - Update `CreateHabitDialog.java` to extend `BottomSheetDialogFragment`.
-- [inProgress] Migrate `CreateCategoryDialog` to `BottomSheetDialogFragment`.
+- [done] Migrate `CreateCategoryDialog` to `BottomSheetDialogFragment`.
 - [notStarted] Implement "Quick Log" BottomSheet from Habits list.
 - [notStarted] Improve Empty State visuals with themed illustrations.
 
 ## Architectural Refactoring (MVVM)
-- [notStarted] Enable **View Binding** in `build.gradle.kts`.
-- [notStarted] Refactor `MainActivity` and Fragments to use View Binding.
+- [done] Enable **View Binding** in `build.gradle.kts`.
+- [testing] Refactor `MainActivity` and Fragments to use View Binding.
 - [notStarted] Create `HabitViewModel` and migrate data loading from `HabitsFragment`.
 - [notStarted] Create `CategoryViewModel` for `CategoriesFragment`.
 - [notStarted] Maintain **Java Only** implementation.
