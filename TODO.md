@@ -7,6 +7,29 @@
 - [done] Implement "Quick Log" BottomSheet from Habits list.
 - [done] Improve Empty State visuals with themed illustrations.
 
+## Code Quality & Reliability
+### Task 1: Robust Input Validation & Sanitization
+- [notStarted] [Architect] Design validation rules for Habit/Category names (length, whitespace, unique names) and Log durations.
+- [notStarted] [Developer] Implement validation logic in `HabitService` and `CategoryService`.
+- [notStarted] [Developer] Move hardcoded validation messages to `strings.xml`.
+- [notStarted] [Tester] JUnit tests to verify edge cases (empty strings, extremely long names, special characters).
+
+### Task 2: Advanced Error Handling (Repository & VM)
+- [notStarted] [Architect] Refactor `Repository.Callback<T>` to an interface with `onSuccess(T result)` and `onError(Exception e)`.
+- [notStarted] [Developer] Update Repositories to catch `SQLiteConstraintException` (e.g., unique name violations) and propagate via `onError`.
+- [notStarted] [Developer] Update ViewModels to expose `LiveData<String>` for error messages/Snackbars.
+- [notStarted] [Tester] Verify the app doesn't crash and provides user feedback when a duplicate category is created.
+
+### Task 3: Data Integrity & Business Logic Testing
+- [notStarted] [Architect] Define constraints to prevent "Time Travel" (logs in the future) and negative durations.
+- [notStarted] [Developer] Implement logic in `HabitService` to reject invalid log entries.
+- [notStarted] [Tester] Unit tests for `DateTimeUtils` (ensuring correct period boundaries) and `HabitService` duration aggregations.
+
+### Task 4: Security & Privacy Audit
+- [notStarted] [Architect] Identify sensitive data logging (Logcat) and verify `ProGuard/R8` rules for production.
+- [notStarted] [Developer] Implement a custom Logger that disables debug logs in release builds.
+- [notStarted] [Tester] Audit Logcat output to ensure no habit names or timestamps are leaked.
+
 ## Architectural Refactoring (MVVM)
 - [done] Enable **View Binding** in `build.gradle.kts`.
 - [done] Refactor `MainActivity` and Fragments to use View Binding.
