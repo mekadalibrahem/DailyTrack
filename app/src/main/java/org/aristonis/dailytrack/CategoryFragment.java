@@ -160,6 +160,11 @@ public class CategoryFragment extends Fragment implements HabitAdapter.OnHabitCl
     }
 
     @Override
+    public void onQuickLogClick(Habit habit) {
+        // TODO: Show QuickLogBottomSheet
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
         fragmentBinding = null;

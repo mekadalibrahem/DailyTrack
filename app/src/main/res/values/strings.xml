@@ -77,5 +77,7 @@
     <string name="sessions">Sessions</string>
     <string name="none">None</string>
     <string name="msg_habit_deleted">Habit deleted successfully</string>
+    <string name="label_quick_log">Quick Log</string>
+    <string name="hint_duration_minutes">Duration (minutes)</string>
 
 </resources>

@@ -26,7 +26,7 @@ public class HabitsViewModel extends AndroidViewModel {
     private final MutableLiveData<Map<Integer, Long>> durations = new MutableLiveData<>();
     private final MutableLiveData<Map<Integer, Integer>> counts = new MutableLiveData<>();
     private final MutableLiveData<List<HabitCategory>> categories = new MutableLiveData<>();
-    private final MutableLiveData<String> snackBarMessage = new MutableLiveData<>();
+    private final MutableLiveData<String> snackbarMessage = new MutableLiveData<>();
 
     public HabitsViewModel(@NonNull Application application) {
         super(application);
@@ -56,10 +56,26 @@ public class HabitsViewModel extends AndroidViewModel {
      * @param categoryId ID of the category, or null.
      */
     public void createHabit(String name, Integer categoryId) {
-        appManager.getTaskScheduler().getExecutor().execute(() -> appManager.getFacade().createHabit(name, categoryId, unused -> {
-            snackBarMessage.postValue(getApplication().getString(R.string.msg_habit_created));
-            refreshHabits();
-        }));
+        appManager.getTaskScheduler().getExecutor().execute(() -> {
+            appManager.getFacade().createHabit(name, categoryId, unused -> {
+                snackbarMessage.postValue(getApplication().getString(R.string.msg_habit_created));
+                refreshHabits();
+            });
+        });
+    }
+
+    /**
+     * Logs progress for a habit (Quick Log feature).
+     */
+    public void quickLogHabit(int habitId, int durationMinutes) {
+        appManager.getTaskScheduler().getExecutor().execute(() -> {
+            long startTimestamp = appManager.getAppTimeProvider().currentTimeMillis();
+            int durationSeconds = durationMinutes * 60;
+            appManager.getFacade().createHabitLog(habitId, startTimestamp, durationSeconds, unused -> {
+                snackbarMessage.postValue(getApplication().getString(R.string.msg_log_created));
+                refreshHabits();
+            });
+        });
     }
 
     // Getters for LiveData
@@ -67,12 +83,12 @@ public class HabitsViewModel extends AndroidViewModel {
     public LiveData<Map<Integer, Long>> getDurations() { return durations; }
     public LiveData<Map<Integer, Integer>> getCounts() { return counts; }
     public LiveData<List<HabitCategory>> getCategories() { return categories; }
-    public LiveData<String> getSnackBarMessage() { return snackBarMessage; }
+    public LiveData<String> getSnackbarMessage() { return snackbarMessage; }
 
     /**
-     * Clears the snackBar message after it has been shown.
+     * Clears the snackbar message after it has been shown.
      */
-    public void clearSnackBarMessage() {
-        snackBarMessage.setValue(null);
+    public void clearSnackbarMessage() {
+        snackbarMessage.setValue(null);
     }
 }

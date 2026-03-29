@@ -4,7 +4,7 @@
 - [done] **Align Palette with App Icon:** Update `colors.xml` to match the icon's color scheme (Blue Background, Green Checkmark).
 - [done] Migrate `CreateHabitDialog` to `BottomSheetDialogFragment`.
 - [done] Migrate `CreateCategoryDialog` to `BottomSheetDialogFragment`.
-- [notStarted] Implement "Quick Log" BottomSheet from Habits list.
+- [inProgress] Implement "Quick Log" BottomSheet from Habits list.
 - [notStarted] Improve Empty State visuals with themed illustrations.
 
 ## Architectural Refactoring (MVVM)

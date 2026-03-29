@@ -20,6 +20,7 @@ import org.aristonis.dailytrack.app.adapters.HabitAdapter;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.dialogs.CreateHabitDialog;
+import org.aristonis.dailytrack.app.dialogs.QuickLogBottomSheet;
 import org.aristonis.dailytrack.app.viewmodels.HabitsViewModel;
 import org.aristonis.dailytrack.databinding.FragmentHabitsBinding;
 
@@ -115,10 +116,10 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
             updateCategoryDropdown(categories);
         });
 
-        habitsViewModel.getSnackBarMessage().observe(getViewLifecycleOwner(), message -> {
+        habitsViewModel.getSnackbarMessage().observe(getViewLifecycleOwner(), message -> {
             if (message != null && fragmentBinding != null) {
                 Snackbar.make(fragmentBinding.getRoot(), message, Snackbar.LENGTH_SHORT).show();
-                habitsViewModel.clearSnackBarMessage();
+                habitsViewModel.clearSnackbarMessage();
             }
         });
     }
@@ -167,7 +168,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         List<Habit> filteredList = new ArrayList<>();
 
         for (Habit habit : allHabits) {
-            boolean matches;
+            boolean matches = false;
 
             if (selectedCategoryId == null) {
                 matches = true;
@@ -202,6 +203,13 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     public void onHabitClick(Habit habit) {
         Bundle args = HabitFragment.createArguments(habit.id);
         NavHostFragment.findNavController(this).navigate(R.id.action_fHabits_to_fHabit, args);
+    }
+
+    @Override
+    public void onQuickLogClick(Habit habit) {
+        QuickLogBottomSheet bottomSheet = QuickLogBottomSheet.newInstance(habit.id, habit.name);
+        bottomSheet.setListener((habitId, durationMinutes) -> habitsViewModel.quickLogHabit(habitId, durationMinutes));
+        bottomSheet.show(getParentFragmentManager(), "QuickLogBottomSheet");
     }
 
     @Override

@@ -21,6 +21,7 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
 
     public interface OnHabitClickListener {
         void onHabitClick(Habit habit);
+        void onQuickLogClick(Habit habit);
     }
 
     private List<Habit> habits;
@@ -74,6 +75,12 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onHabitClick(habit);
+            }
+        });
+
+        holder.binding.iHabitImageButtonQuickLog.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onQuickLogClick(habit);
             }
         });
     }

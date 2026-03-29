@@ -54,6 +54,17 @@ public class CategoryDetailViewModel extends AndroidViewModel {
         });
     }
 
+    public void quickLogHabit(int habitId, int durationMinutes, int categoryId) {
+        appManager.getTaskScheduler().getExecutor().execute(() -> {
+            long startTimestamp = appManager.getAppTimeProvider().currentTimeMillis();
+            int durationSeconds = durationMinutes * 60;
+            appManager.getFacade().createHabitLog(habitId, startTimestamp, durationSeconds, unused -> {
+                snackbarMessage.postValue(getApplication().getString(R.string.msg_log_created));
+                loadCategoryData(categoryId, categoryName.getValue());
+            });
+        });
+    }
+
     public LiveData<List<Habit>> getHabits() { return habits; }
     public LiveData<Map<Integer, Long>> getDurations() { return durations; }
     public LiveData<Map<Integer, Integer>> getCounts() { return counts; }
