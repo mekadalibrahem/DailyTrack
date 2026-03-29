@@ -14,6 +14,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Service class for managing Habit-related business logic.
+ * Orchestrates operations between {@link HabitRepository} and {@link HabitLogRepository}.
+ */
 public class HabitService {
     private final HabitRepository habitRepository;
     private final HabitLogRepository logRepository;
@@ -25,54 +29,93 @@ public class HabitService {
         this.timeProvider = appTimeProvider;
     }
 
+    /**
+     * Creates a new habit without a category.
+     */
     public void create(String name, HabitRepository.Callback<Integer> callback) {
         habitRepository.create(name, null, callback);
     }
 
+    /**
+     * Creates a new habit with a specific category.
+     */
     public void create(String name, Integer categoryId, HabitRepository.Callback<Integer> callback) {
         habitRepository.create(name, categoryId, callback);
     }
 
+    /**
+     * Updates an existing habit.
+     */
     public void update(Habit habit, HabitRepository.Callback<Void> callback) {
         habitRepository.update(habit, callback);
     }
 
+    /**
+     * Deletes a habit and its logs.
+     */
     public void delete(Habit habit, HabitRepository.Callback<Void> callback) {
         habitRepository.delete(habit, callback);
     }
 
+    /**
+     * Retrieves all habits.
+     */
     public List<Habit> getAll() {
         return habitRepository.getAll();
     }
 
+    /**
+     * Retrieves a habit by its ID.
+     */
     public Habit getById(int id) {
         return habitRepository.getById(id);
     }
 
+    /**
+     * Retrieves habits in a category.
+     */
     public List<Habit> getByCategory(int categoryId) {
         return habitRepository.getByCategory(categoryId);
     }
 
+    /**
+     * Retrieves uncategorized habits.
+     */
     public List<Habit> getUncategorized() {
         return habitRepository.getUncategorized();
     }
 
+    /**
+     * Retrieves logs for a specific habit.
+     */
     public List<HabitLog> getLogsForHabit(int habitId) {
         return logRepository.getLogsForHabit(habitId);
     }
 
+    /**
+     * Logs an activity for a habit.
+     */
     public void createLog(int habitId, long startTimestamp, int durationSeconds, HabitLogRepository.Callback<Void> callback) {
         logRepository.create(habitId, startTimestamp, durationSeconds, callback);
     }
 
+    /**
+     * Deletes a habit log entry.
+     */
     public void deleteLog(HabitLog log, HabitLogRepository.Callback<Void> callback) {
         logRepository.delete(log, callback);
     }
 
+    /**
+     * Gets the total duration logged for a habit in a period.
+     */
     public long getDurationForPeriod(int habitId, long periodStart, long periodEnd) {
         return logRepository.getDurationForPeriod(habitId, periodStart, periodEnd);
     }
 
+    /**
+     * Wraps a list of habits with their logs.
+     */
     public List<HabitWithLogs> getAllHabitsWithLogs(List<Habit> habits) {
         if (habits.isEmpty()) return new ArrayList<>();
         List<Integer> habitIds = extractIds(habits);
@@ -80,11 +123,17 @@ public class HabitService {
         return buildHabitsWithLogs(habits, allLogs);
     }
 
+    /**
+     * Retrieves all habits wrapped with their logs.
+     */
     public List<HabitWithLogs> getAllHabitsWithLogs() {
         List<Habit> habits = habitRepository.getAll();
         return habits.isEmpty() ? new ArrayList<>() : getAllHabitsWithLogs(habits);
     }
 
+    /**
+     * Returns a map of today's total duration for a list of habits.
+     */
     public Map<Integer, Long> getTodayDurationMap(List<Habit> habits) {
         if (habits.isEmpty()) return new HashMap<>();
         long now = timeProvider.currentTimeMillis();
@@ -93,12 +142,18 @@ public class HabitService {
         return getDurationMapForPeriod(habits, startOfDay, endOfDay);
     }
 
+    /**
+     * Retrieves habits with logs filtered by a time range.
+     */
     public List<HabitWithLogs> getAllHabitsWithLogsByTimeRange(List<Habit> habits, long startTime, long endTime) {
         List<Integer> habitIds = extractIds(habits);
         List<HabitLog> filteredLogs = logRepository.getLogsForHabitsByTimeRange(habitIds, startTime, endTime);
         return buildHabitsWithLogs(habits, filteredLogs);
     }
 
+    /**
+     * Retrieves all habits with logs filtered by a time range.
+     */
     public List<HabitWithLogs> getAllHabitsWithLogsByTimeRange(long startTime, long endTime) {
         List<Habit> habits = habitRepository.getAll();
         return habits.isEmpty() ? new ArrayList<>() : getAllHabitsWithLogsByTimeRange(habits, startTime, endTime);
@@ -140,6 +195,10 @@ public class HabitService {
         }
         return durationMap;
     }
+
+    /**
+     * Returns a map of log counts for habits in a period.
+     */
     public Map<Integer, Integer> getCountMapForPeriod(List<Habit> habits, long start, long end) {
         if (habits.isEmpty()) return new HashMap<>();
         List<Integer> habitIds = extractIds(habits);
@@ -149,6 +208,10 @@ public class HabitService {
         }
         return countMap;
     }
+
+    /**
+     * Returns log count for a specific habit in a period.
+     */
     public int getCountForPeriod(int habitId, long start, long end) {
         return logRepository.getCountForHabitByTimeRange(habitId, start, end);
     }

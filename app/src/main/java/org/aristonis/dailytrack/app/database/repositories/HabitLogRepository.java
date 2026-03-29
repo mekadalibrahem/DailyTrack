@@ -13,6 +13,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Repository for managing {@link HabitLog} entities.
+ * Handles persistence and retrieval of habit tracking logs.
+ */
 public class HabitLogRepository {
     private final HabitLogDao dao;
     private final TaskScheduler taskScheduler;
@@ -24,6 +28,13 @@ public class HabitLogRepository {
         this.mainHandler = new Handler(Looper.getMainLooper());
     }
 
+    /**
+     * Creates a new habit log asynchronously.
+     * @param habitId ID of the habit being logged.
+     * @param startTimestamp Start time of the habit activity.
+     * @param durationSeconds Duration of the activity in seconds.
+     * @param callback Completion callback.
+     */
     public void create(int habitId, long startTimestamp, int durationSeconds, Callback<Void> callback) {
         taskScheduler.getExecutor().execute(() -> {
             HabitLog log = new HabitLog(habitId, startTimestamp, durationSeconds);
@@ -32,6 +43,11 @@ public class HabitLogRepository {
         });
     }
 
+    /**
+     * Deletes a habit log entry asynchronously.
+     * @param log The log entry to delete.
+     * @param callback Completion callback.
+     */
     public void delete(HabitLog log, Callback<Void> callback) {
         taskScheduler.getExecutor().execute(() -> {
             dao.delete(log);
@@ -39,18 +55,30 @@ public class HabitLogRepository {
         });
     }
 
+    /**
+     * Retrieves all logs for a specific habit.
+     */
     public List<HabitLog> getLogsForHabit(int habitId) {
         return dao.getLogsForHabit(habitId);
     }
 
+    /**
+     * Retrieves logs for multiple habits.
+     */
     public List<HabitLog> getLogsForHabits(List<Integer> habitIds) {
         return dao.getLogsForHabits(habitIds);
     }
 
+    /**
+     * Retrieves logs for multiple habits within a specific time range.
+     */
     public List<HabitLog> getLogsForHabitsByTimeRange(List<Integer> habitIds, long start, long end) {
         return dao.getLogsForHabitsByTimeRange(habitIds, start, end);
     }
 
+    /**
+     * Calculates the total duration logged for a habit within a time period.
+     */
     public long getDurationForPeriod(int habitId, long periodStart, long periodEnd) {
         return dao.getDurationForPeriod(habitId, periodStart, periodEnd);
     }
@@ -58,6 +86,10 @@ public class HabitLogRepository {
     private <T> void postResult(Callback<T> callback, T result) {
         if (callback != null) mainHandler.post(() -> callback.onComplete(result));
     }
+
+    /**
+     * Returns a map of habit IDs to the count of logs within a time range.
+     */
     public Map<Integer, Integer> getCountLogsForHabitsByTimeRange(List<Integer> habitIds, long start, long end) {
         Map<Long, Integer> rawResult = dao.getCountLogsForHabitsByTimeRange(habitIds, start, end);
         Map<Integer, Integer> result = new HashMap<>();
@@ -66,9 +98,17 @@ public class HabitLogRepository {
         }
         return result;
     }
+
+    /**
+     * Returns the count of logs for a specific habit within a time range.
+     */
     public int getCountForHabitByTimeRange(int habitId, long start, long end) {
         return dao.getCountForHabitByTimeRange(habitId, start, end);
     }
+
+    /**
+     * Generic callback for habit log operations.
+     */
     public interface Callback<T> {
         void onComplete(T result);
     }

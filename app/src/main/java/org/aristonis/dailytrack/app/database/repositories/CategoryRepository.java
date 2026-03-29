@@ -8,6 +8,10 @@ import org.aristonis.dailytrack.app.database.daos.HabitCategoryDao;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import java.util.List;
 
+/**
+ * Repository for managing {@link HabitCategory} entities.
+ * Operations are executed asynchronously via {@link TaskScheduler}.
+ */
 public class CategoryRepository {
     private final HabitCategoryDao dao;
     private final TaskScheduler taskScheduler;
@@ -19,6 +23,13 @@ public class CategoryRepository {
         this.mainHandler = new Handler(Looper.getMainLooper());
     }
 
+    /**
+     * Adds a new category asynchronously.
+     * @param name Name of the category.
+     * @param color Hex color string.
+     * @param timestamp Creation timestamp.
+     * @param callback Completion callback.
+     */
     public void addCategory(String name, String color, long timestamp, Callback callback) {
         taskScheduler.getExecutor().execute(() -> {
             HabitCategory category = new HabitCategory(name, color, timestamp);
@@ -27,6 +38,11 @@ public class CategoryRepository {
         });
     }
 
+    /**
+     * Deletes a category asynchronously.
+     * @param category The category to delete.
+     * @param callback Completion callback.
+     */
     public void deleteCategory(HabitCategory category, Callback callback) {
         taskScheduler.getExecutor().execute(() -> {
             dao.delete(category);
@@ -34,6 +50,11 @@ public class CategoryRepository {
         });
     }
 
+    /**
+     * Updates an existing category asynchronously.
+     * @param category The category to update.
+     * @param callback Completion callback.
+     */
     public void updateCategory(HabitCategory category, Callback callback) {
         taskScheduler.getExecutor().execute(() -> {
             dao.update(category);
@@ -41,10 +62,16 @@ public class CategoryRepository {
         });
     }
 
+    /**
+     * Retrieves all categories synchronously.
+     */
     public List<HabitCategory> getAllCategories() {
         return dao.getAllCategories();
     }
 
+    /**
+     * Completion callback interface for category operations.
+     */
     public interface Callback {
         void onComplete();
     }
