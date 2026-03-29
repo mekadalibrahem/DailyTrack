@@ -2,9 +2,9 @@
 
 ## UI Modernization & Theme Realignment
 - [done] **Align Palette with App Icon:** Update `colors.xml` to match the icon's color scheme (Blue Background, Green Checkmark).
-    - Primary: Blue (e.g., `#304097`)
-    - Tertiary/Success: Green
-- [notStarted] Migrate `CreateHabitDialog` to `BottomSheetDialogFragment`.
+- [inProgress] Migrate `CreateHabitDialog` to `BottomSheetDialogFragment`.
+    - Update Layout `dialog_create_habit.xml` with BottomSheet style and action buttons.
+    - Update `CreateHabitDialog.java` to extend `BottomSheetDialogFragment`.
 - [notStarted] Migrate `CreateCategoryDialog` to `BottomSheetDialogFragment`.
 - [notStarted] Implement "Quick Log" BottomSheet from Habits list.
 - [notStarted] Improve Empty State visuals with themed illustrations.
@@ -16,13 +16,10 @@
 - [notStarted] Create `CategoryViewModel` for `CategoriesFragment`.
 - [notStarted] Maintain **Java Only** implementation.
 
-## Quality & Testing
-- [notStarted] Unit tests for `HabitService` and business logic using JUnit.
-- [notStarted] Unit tests for `PeriodCalculator`.
-- [notStarted] Database integration tests for Category-Habit relationship (Android Instrumented Tests).
-- [notStarted] Basic Espresso UI Tests for critical flows (Create Habit, Complete Habit).
-
-## Global Rules Reminder
+## Global Rules
 - Language: **Java Only** (No Kotlin).
 - No `findViewById` (Use **View Binding**).
 - Status Prefixes: `[notStarted]`, `[inProgress]`, `[testing]`, `[done]`.
+- **ID Naming Pattern (New Layouts/Items):** `<type-prefix>_<fileName>_<ItemType>_<whatDo>`
+    - `i` -> item, `f` -> fragment, `d` -> dialog/bottomsheet, `v` -> view.
+    - Example: `d_CreateHabit_MaterialButton_save`
