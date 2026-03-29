@@ -1,11 +1,12 @@
 package org.aristonis.dailytrack;
 
-import android.app.Activity;
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -17,15 +18,13 @@ import android.widget.ArrayAdapter;
 import com.google.android.material.snackbar.Snackbar;
 
 import org.aristonis.dailytrack.app.adapters.HabitLogAdapter;
-import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
 import org.aristonis.dailytrack.app.dialogs.CreateHabitLogDialog;
 import org.aristonis.dailytrack.app.utils.date.DateTimeFormater;
-import org.aristonis.dailytrack.app.utils.date.PeriodCalculator;
 import org.aristonis.dailytrack.app.utils.date.PeriodType;
-import org.aristonis.dailytrack.app.utils.date.TimeRange;
+import org.aristonis.dailytrack.app.viewmodels.HabitDetailViewModel;
 import org.aristonis.dailytrack.databinding.FragmentHabitBinding;
 
 import java.util.ArrayList;
@@ -36,26 +35,18 @@ public class HabitFragment extends Fragment {
 
     private static final String ARG_HABIT_ID = "habit_id";
     private FragmentHabitBinding fragmentBinding;
-    private Habit habit;
+    private HabitDetailViewModel viewModel;
     private HabitLogAdapter logAdapter;
     private final DateTimeFormater dateTimeFormater = new DateTimeFormater();
-    private AppManager appManager;
-    private PeriodCalculator periodCalculator;
     private PeriodType currentPeriodType = PeriodType.TODAY;
+    private int habitId;
 
-    private List<String> categoryNames;
-    private List<Integer> categoryIds;
+    private List<String> categoryNames = new ArrayList<>();
+    private List<Integer> categoryIds = new ArrayList<>();
     private Integer selectedCategoryId;
 
     public HabitFragment() {
         // Required empty public constructor
-    }
-
-    public static HabitFragment newInstance() {
-        HabitFragment fragment = new HabitFragment();
-        Bundle args = new Bundle();
-        fragment.setArguments(args);
-        return fragment;
     }
 
     public static Bundle createArguments(int habitId) {
@@ -65,30 +56,15 @@ public class HabitFragment extends Fragment {
     }
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
+    public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
-            int habitId = getArguments().getInt(ARG_HABIT_ID, -1);
-            if (habitId != -1) {
-                appManager = AppManager.getInstance(requireContext());
-                appManager.getTaskScheduler().getExecutor().execute(() -> {
-                    habit = appManager.getFacade().getHabitById(habitId);
-                    if (habit != null && isAdded()) {
-                        Activity activity = getActivity();
-                        if (activity != null) {
-                            activity.runOnUiThread(this::bindHabitData);
-                        }
-                    }
-                });
-            }
+            habitId = getArguments().getInt(ARG_HABIT_ID, -1);
         }
     }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        if (getArguments() == null || !getArguments().containsKey(ARG_HABIT_ID)) {
-            throw new IllegalStateException("Missing required argument");
-        }
         fragmentBinding = FragmentHabitBinding.inflate(inflater, container, false);
         return fragmentBinding.getRoot();
     }
@@ -96,11 +72,12 @@ public class HabitFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        appManager = AppManager.getInstance(requireContext());
-        periodCalculator = new PeriodCalculator(appManager.getAppTimeProvider());
+        viewModel = new ViewModelProvider(this).get(HabitDetailViewModel.class);
 
         setupUI();
-        loadCategoriesForDropdown();
+        setupObservers();
+
+        viewModel.loadHabitData(habitId, currentPeriodType);
     }
 
     private void setupUI() {
@@ -110,11 +87,14 @@ public class HabitFragment extends Fragment {
 
         fragmentBinding.fHabitDetailButtonEditToggle.setOnClickListener(v -> setEditMode(true));
         fragmentBinding.fHabitDetailButtonCansel.setOnClickListener(v -> setEditMode(false));
-        fragmentBinding.fHabitDetailButtonDelete.setOnClickListener(v -> deleteAction());
+        fragmentBinding.fHabitDetailButtonDelete.setOnClickListener(v -> {
+            Habit h = viewModel.getHabit().getValue();
+            if (h != null) viewModel.deleteHabit(h);
+        });
         fragmentBinding.fHabitDetailButtonSave.setOnClickListener(v -> saveAction());
         fragmentBinding.fHabitDetailButtonAddLog.setOnClickListener(v -> showAddLogDialog());
 
-        fragmentBinding.fHabitDetailAutoCompleteCategory.setOnItemClickListener((parent, v, position, id) -> selectedCategoryId = (position == 0) ? null : categoryIds.get(position));
+        fragmentBinding.fHabitDetailAutoCompleteCategory.setOnItemClickListener((parent, v, position, id) -> selectedCategoryId = (position < categoryIds.size()) ? categoryIds.get(position) : null);
 
         fragmentBinding.fHabitEmptyStateViewEmptyLogs.setState(
                 getString(R.string.label_no_logs),
@@ -124,165 +104,111 @@ public class HabitFragment extends Fragment {
         setupPeriodSelector();
     }
 
-    public void setEditMode(boolean editMode) {
-        FragmentHabitBinding binding = fragmentBinding;
-        if (binding == null) return;
+    @SuppressLint("NotifyDataSetChanged")
+    private void setupObservers() {
+        viewModel.getHabit().observe(getViewLifecycleOwner(), h -> {
+            if (h == null) return;
+            bindHabitData(h);
+        });
 
-        binding.fHabitDetailLayoutEditAction.setVisibility(editMode ? View.VISIBLE : View.GONE);
-        binding.fHabitDetailTextInputLayoutName.setVisibility(editMode ? View.VISIBLE : View.GONE);
-        binding.fHabitDetailTextInputLayoutCategory.setVisibility(editMode ? View.VISIBLE : View.GONE);
-        binding.fHabitDetailLayoutViewMode.setVisibility(editMode ? View.GONE : View.VISIBLE);
-    }
+        viewModel.getLogs().observe(getViewLifecycleOwner(), logs -> {
+            updateEmptyState(logs);
+            logAdapter = new HabitLogAdapter(logs, log -> viewModel.deleteLog(habitId, log, currentPeriodType));
+            fragmentBinding.fHabitDetailRecyclerViewLogs.setAdapter(logAdapter);
+        });
 
-    private void bindHabitData() {
-        FragmentHabitBinding binding = fragmentBinding;
-        if (habit == null || binding == null) return;
+        viewModel.getCategories().observe(getViewLifecycleOwner(), categories -> {
+            if (categories == null) return;
+            updateCategoryDropdown(categories);
+        });
 
-        binding.fHabitDetailTextInputName.setText(habit.name);
-        binding.fHabitDetailTextViewNameDisplay.setText(habit.name);
-        binding.fHabitDetailToolbar.setTitle(habit.name);
+        viewModel.getPeriodDuration().observe(getViewLifecycleOwner(), duration -> fragmentBinding.fHabitDetailTextViewTotalDuration.setText(dateTimeFormater.formatDuration(duration)));
 
-        if (categoryIds != null && !categoryIds.isEmpty()) {
-            int index = categoryIds.indexOf(habit.category_id);
-            if (index >= 0) {
-                binding.fHabitDetailAutoCompleteCategory.setText(categoryNames.get(index), false);
-                selectedCategoryId = habit.category_id;
+        viewModel.getPeriodCount().observe(getViewLifecycleOwner(), count -> fragmentBinding.fHabitDetailTextViewTotalCount.setText(count + " " + getString(R.string.sessions)));
+
+        viewModel.getSnackbarMessage().observe(getViewLifecycleOwner(), message -> {
+            if (message != null && fragmentBinding != null) {
+                Snackbar.make(fragmentBinding.getRoot(), message, Snackbar.LENGTH_SHORT).show();
+                viewModel.clearSnackbarMessage();
             }
-        }
-        loadHabitLogs();
-        updatePeriodTotalDuration();
-    }
+        });
 
-    private void loadHabitLogs() {
-        if (habit == null) return;
-        Activity activity = getActivity();
-        if (activity == null) return;
-
-        appManager.getTaskScheduler().getExecutor().execute(() -> {
-            List<HabitLog> logs = appManager.getFacade().getLogsForHabit(habit.id);
-            if (isAdded()) {
-                activity.runOnUiThread(() -> {
-                    FragmentHabitBinding binding = fragmentBinding;
-                    if (binding == null) return;
-
-                    updateEmptyState(logs);
-                    logAdapter = new HabitLogAdapter(logs, log -> {
-                        appManager.getFacade().deleteHabitLog(log, unused -> {
-                            if (isAdded()) {
-                                activity.runOnUiThread(() -> {
-                                    loadHabitLogs();
-                                    updatePeriodTotalDuration();
-                                    if (fragmentBinding != null) {
-                                        Snackbar.make(fragmentBinding.getRoot(), getString(R.string.log_deleted), Snackbar.LENGTH_SHORT).show();
-                                    }
-                                });
-                            }
-                        });
-                    });
-                    binding.fHabitDetailRecyclerViewLogs.setAdapter(logAdapter);
-                });
-            }
+        viewModel.getNavigateBack().observe(getViewLifecycleOwner(), shouldNavigate -> {
+            if (shouldNavigate) NavHostFragment.findNavController(this).navigateUp();
         });
     }
 
-    private void deleteAction() {
-        if (habit == null) return;
-        Activity activity = getActivity();
-        if (activity == null) return;
+    public void setEditMode(boolean editMode) {
+        if (fragmentBinding == null) return;
+        fragmentBinding.fHabitDetailLayoutEditAction.setVisibility(editMode ? View.VISIBLE : View.GONE);
+        fragmentBinding.fHabitDetailTextInputLayoutName.setVisibility(editMode ? View.VISIBLE : View.GONE);
+        fragmentBinding.fHabitDetailTextInputLayoutCategory.setVisibility(editMode ? View.VISIBLE : View.GONE);
+        fragmentBinding.fHabitDetailLayoutViewMode.setVisibility(editMode ? View.GONE : View.VISIBLE);
+    }
 
-        appManager.getTaskScheduler().getExecutor().execute(() -> appManager.getFacade().deleteHabit(habit, unused -> {
-            if (isAdded()) {
-                activity.runOnUiThread(() -> {
-                    if (!isAdded()) return;
-                    NavHostFragment.findNavController(this).navigateUp();
-                });
+    private void bindHabitData(Habit h) {
+        if (fragmentBinding == null) return;
+        fragmentBinding.fHabitDetailTextInputName.setText(h.name);
+        fragmentBinding.fHabitDetailTextViewNameDisplay.setText(h.name);
+        fragmentBinding.fHabitDetailToolbar.setTitle(h.name);
+
+        if (categoryIds != null && !categoryIds.isEmpty()) {
+            int index = categoryIds.indexOf(h.category_id);
+            if (index >= 0) {
+                fragmentBinding.fHabitDetailAutoCompleteCategory.setText(categoryNames.get(index), false);
+                selectedCategoryId = h.category_id;
             }
-        }));
+        }
+    }
+
+    private void updateCategoryDropdown(List<HabitCategory> categories) {
+        categoryNames.clear();
+        categoryIds.clear();
+        categoryNames.add(getString(R.string.none));
+        categoryIds.add(null);
+
+        for (HabitCategory cat : categories) {
+            categoryNames.add(cat.name);
+            categoryIds.add(cat.id);
+        }
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, categoryNames);
+        fragmentBinding.fHabitDetailAutoCompleteCategory.setAdapter(adapter);
+
+        Habit currentHabit = viewModel.getHabit().getValue();
+        if (currentHabit != null) {
+            int index = categoryIds.indexOf(currentHabit.category_id);
+            if (index >= 0) {
+                fragmentBinding.fHabitDetailAutoCompleteCategory.setText(categoryNames.get(index), false);
+                selectedCategoryId = currentHabit.category_id;
+            }
+        }
     }
 
     private void saveAction() {
-        if (habit == null || fragmentBinding == null) return;
-        Activity activity = getActivity();
-        if (activity == null) return;
-
+        if (fragmentBinding == null) return;
         String newName = Objects.requireNonNull(fragmentBinding.fHabitDetailTextInputName.getText()).toString().trim();
         if (newName.isEmpty()) return;
 
-        habit.name = newName;
-        habit.category_id = selectedCategoryId;
-
-        appManager.getTaskScheduler().getExecutor().execute(() -> appManager.getFacade().updateHabit(habit, unused -> {
-            if (isAdded()) {
-                activity.runOnUiThread(() -> {
-                    if (fragmentBinding == null) return;
-                    setEditMode(false);
-                    fragmentBinding.fHabitDetailToolbar.setTitle(habit.name);
-                    fragmentBinding.fHabitDetailTextViewNameDisplay.setText(habit.name);
-                    Snackbar.make(fragmentBinding.getRoot(), getString(R.string.msg_habit_updated), Snackbar.LENGTH_SHORT).show();
-                });
-            }
-        }));
-    }
-
-    private void loadCategoriesForDropdown() {
-        Activity activity = getActivity();
-        if (activity == null) return;
-
-        appManager.getTaskScheduler().getExecutor().execute(() -> {
-            List<HabitCategory> categories = appManager.getFacade().getAllCategories();
-            categoryNames = new ArrayList<>();
-            categoryIds = new ArrayList<>();
-            categoryNames.add("None");
-            categoryIds.add(null);
-
-            for (HabitCategory cat : categories) {
-                categoryNames.add(cat.name);
-                categoryIds.add(cat.id);
-            }
-
-            activity.runOnUiThread(() -> {
-                if (!isAdded() || fragmentBinding == null) return;
-                ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, categoryNames);
-                fragmentBinding.fHabitDetailAutoCompleteCategory.setAdapter(adapter);
-
-                if (habit != null) {
-                    int index = categoryIds.indexOf(habit.category_id);
-                    if (index >= 0) {
-                        fragmentBinding.fHabitDetailAutoCompleteCategory.setText(categoryNames.get(index), false);
-                        selectedCategoryId = habit.category_id;
-                    }
-                }
-            });
-        });
+        Habit h = viewModel.getHabit().getValue();
+        if (h != null) {
+            h.name = newName;
+            h.category_id = selectedCategoryId;
+            viewModel.updateHabit(h);
+            setEditMode(false);
+        }
     }
 
     private void showAddLogDialog() {
-        if (habit == null) return;
-        Activity activity = getActivity();
-        if (activity == null) return;
-
         CreateHabitLogDialog dialog = new CreateHabitLogDialog();
         dialog.setListener(new CreateHabitLogDialog.OnLogAddedListener() {
             @Override
             public void onLogAdded(int durationSeconds) {
-                if (durationSeconds <= 0) return;
-                long startTimestamp = appManager.getAppTimeProvider().currentTimeMillis();
-                appManager.getFacade().createHabitLog(habit.id, startTimestamp, durationSeconds, unused -> {
-                    if (isAdded()) {
-                        activity.runOnUiThread(() -> {
-                            loadHabitLogs();
-                            updatePeriodTotalDuration();
-                            if (fragmentBinding != null) {
-                                Snackbar.make(fragmentBinding.getRoot(), getString(R.string.msg_log_created), Snackbar.LENGTH_SHORT).show();
-                            }
-                        });
-                    }
-                });
+                if (durationSeconds > 0) viewModel.addLog(habitId, durationSeconds, currentPeriodType);
             }
 
             @Override
-            public void onLogCancelled() {
-            }
+            public void onLogCancelled() { }
         });
         dialog.show(getChildFragmentManager(), "CreateHabitLogDialog");
     }
@@ -291,52 +217,21 @@ public class HabitFragment extends Fragment {
         fragmentBinding.fHabitDetailChipGroupPeriod.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) return;
             int checkedId = checkedIds.get(0);
-            if (checkedId == R.id.f_HabitDetail_chip_today) {
-                currentPeriodType = PeriodType.TODAY;
-            } else if (checkedId == R.id.f_HabitDetail_chip_week) {
-                currentPeriodType = PeriodType.WEEK;
-            } else if (checkedId == R.id.f_HabitDetail_chip_month) {
-                currentPeriodType = PeriodType.MONTH;
-            } else {
-                currentPeriodType = PeriodType.YEAR;
-            }
-            updatePeriodTotalDuration();
-        });
-    }
+            if (checkedId == R.id.f_HabitDetail_chip_today) currentPeriodType = PeriodType.TODAY;
+            else if (checkedId == R.id.f_HabitDetail_chip_week) currentPeriodType = PeriodType.WEEK;
+            else if (checkedId == R.id.f_HabitDetail_chip_month) currentPeriodType = PeriodType.MONTH;
+            else currentPeriodType = PeriodType.YEAR;
 
-    private void updatePeriodTotalDuration() {
-        if (habit == null) return;
-        Activity activity = getActivity();
-        if (activity == null) return;
-
-        appManager.getTaskScheduler().getExecutor().execute(() -> {
-            TimeRange range = periodCalculator.calculateRange(currentPeriodType);
-            long totalSeconds = appManager.getFacade().getDurationForPeriod(habit.id, range.getStartMillis(), range.getEndMillis());
-            int totalCount = appManager.getFacade().getCountForHabitByPeriod(habit.id, range.getStartMillis(), range.getEndMillis());
-            String durationDisplay = dateTimeFormater.formatDuration(totalSeconds);
-            String countDisplay = totalCount + " sessions";
-
-            if (isAdded()) {
-                activity.runOnUiThread(() -> {
-                    if (fragmentBinding == null) return;
-                    fragmentBinding.fHabitDetailTextViewTotalDuration.setText(durationDisplay);
-                    fragmentBinding.fHabitDetailTextViewTotalCount.setText(countDisplay);
-                });
-            }
+            viewModel.refreshStats(habitId, currentPeriodType);
         });
     }
 
     private void updateEmptyState(List<HabitLog> items) {
-        FragmentHabitBinding binding = fragmentBinding;
-        if (binding == null) return;
+        if (fragmentBinding == null) return;
         boolean isEmpty = items == null || items.isEmpty();
-        if (isEmpty) {
-            binding.fHabitDetailRecyclerViewLogs.setVisibility(View.GONE);
-            binding.fHabitEmptyStateViewEmptyLogs.show();
-        } else {
-            binding.fHabitDetailRecyclerViewLogs.setVisibility(View.VISIBLE);
-            binding.fHabitEmptyStateViewEmptyLogs.hide();
-        }
+        fragmentBinding.fHabitDetailRecyclerViewLogs.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        if (isEmpty) fragmentBinding.fHabitEmptyStateViewEmptyLogs.show();
+        else fragmentBinding.fHabitEmptyStateViewEmptyLogs.hide();
     }
 
     @Override

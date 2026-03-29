@@ -74,4 +74,8 @@
     <string name="label_category_empty_habits">This category is empty</string>
     <string name="desc_add_category_habit_prompt">Assign habits to this category to see them here</string>
     <string name="today_duration_count_text">Today: %1$s • %2$d sessions</string>
+    <string name="sessions">Sessions</string>
+    <string name="none">None</string>
+    <string name="msg_habit_deleted">Habit deleted successfully</string>
+
 </resources>

@@ -1,5 +1,6 @@
 package org.aristonis.dailytrack.app.adapters;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Color;
 import android.view.LayoutInflater;
@@ -14,10 +15,11 @@ import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.databinding.ItemCategoryBinding;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHolder> {
-    private final List<HabitCategory> categories;
+    private List<HabitCategory> categories;
     private final OnCategoryInteractionListener interactionListener;
 
     public interface OnCategoryInteractionListener {
@@ -26,8 +28,14 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
     }
 
     public CategoryAdapter(List<HabitCategory> categories, OnCategoryInteractionListener listener) {
-        this.categories = categories;
+        this.categories = categories != null ? categories : new ArrayList<>();
         this.interactionListener = listener;
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    public void setCategories(List<HabitCategory> categories) {
+        this.categories = categories != null ? categories : new ArrayList<>();
+        notifyDataSetChanged();
     }
 
     @NonNull
@@ -39,13 +47,19 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        if (categories == null || position >= categories.size()) return;
+        
         HabitCategory category = categories.get(position);
         Context context = holder.itemView.getContext();
 
         holder.binding.textCategoryName.setText(category.name);
-        holder.binding.cardColorIndicator.setCardBackgroundColor(
-                Color.parseColor(category.color != null ? category.color : "#000000")
-        );
+        try {
+            holder.binding.cardColorIndicator.setCardBackgroundColor(
+                    Color.parseColor(category.color != null ? category.color : "#000000")
+            );
+        } catch (IllegalArgumentException e) {
+            holder.binding.cardColorIndicator.setCardBackgroundColor(Color.BLACK);
+        }
 
         holder.itemView.setOnClickListener(v -> {
             if (interactionListener != null) {
@@ -70,7 +84,7 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
 
     @Override
     public int getItemCount() {
-        return categories.size();
+        return categories != null ? categories.size() : 0;
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {

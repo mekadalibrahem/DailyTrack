@@ -9,10 +9,13 @@
 
 ## Architectural Refactoring (MVVM)
 - [done] Enable **View Binding** in `build.gradle.kts`.
-- [testing] Refactor `MainActivity` and Fragments to use View Binding.
-- [notStarted] Create `HabitViewModel` and migrate data loading from `HabitsFragment`.
-- [notStarted] Create `CategoryViewModel` for `CategoriesFragment`.
-- [notStarted] Maintain **Java Only** implementation.
+- [done] Refactor `MainActivity` and Fragments to use View Binding.
+- [done] Create `HabitViewModel` and migrate data loading from `HabitsFragment`.
+- [done] Create `CategoryViewModel` for `CategoriesFragment`.
+- [done] Maintain **Java Only** implementation.
+
+## Bug Fix Section
+- [notStarted] **Habit Stats in Category Detail:** `CategoryFragment` recycler view shows habits, but `item_habit.xml` does not display duration and session count (like it does in `HabitsFragment`).
 
 ## Global Rules
 - Language: **Java Only** (No Kotlin).
