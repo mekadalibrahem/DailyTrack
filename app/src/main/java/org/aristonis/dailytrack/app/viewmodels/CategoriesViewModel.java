@@ -1,7 +1,6 @@
 package org.aristonis.dailytrack.app.viewmodels;
 
 import android.app.Application;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -11,6 +10,7 @@ import androidx.lifecycle.MutableLiveData;
 import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
+import org.aristonis.dailytrack.app.utils.DailyLog;
 import org.aristonis.dailytrack.app.utils.errors.ErrorFactory;
 import org.aristonis.dailytrack.app.utils.errors.ErrorMapper;
 import org.aristonis.dailytrack.app.utils.validations.Validator;
@@ -84,7 +84,7 @@ public class CategoriesViewModel extends AndroidViewModel {
                     refreshCategories();
                 }else{
                     Exception e = result.getError();
-                    Log.e(TAG, "Error creating category", e);
+                    DailyLog.e(TAG, "Error creating category", e);
                     
                     String errorMsg = ErrorMapper.getMessage(getApplication(), e, 
                             R.string.error_msg_database_general, 
@@ -106,7 +106,7 @@ public class CategoriesViewModel extends AndroidViewModel {
                 snackbarMessage.postValue(getApplication().getString(R.string.msg_category_deleted));
                 refreshCategories();
             }else{
-                Log.e(TAG, "Error deleting category", result.getError());
+                DailyLog.e(TAG, "Error deleting category", result.getError());
                 snackbarMessage.postValue(ErrorMapper.getMessage(getApplication(), result.getError(), R.string.error_msg_database_general));
             }
         }));

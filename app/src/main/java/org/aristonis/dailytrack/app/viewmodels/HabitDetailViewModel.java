@@ -1,7 +1,6 @@
 package org.aristonis.dailytrack.app.viewmodels;
 
 import android.app.Application;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -13,6 +12,7 @@ import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
+import org.aristonis.dailytrack.app.utils.DailyLog;
 import org.aristonis.dailytrack.app.utils.date.PeriodCalculator;
 import org.aristonis.dailytrack.app.utils.date.PeriodType;
 import org.aristonis.dailytrack.app.utils.date.TimeRange;
@@ -87,7 +87,7 @@ public class HabitDetailViewModel extends AndroidViewModel {
                     snackbarMessage.postValue(getApplication().getString(R.string.msg_log_created));
                     loadHabitData(habitId, currentPeriod);
                 }else{
-                    Log.e(TAG, "Error adding habit log", result.getError());
+                    DailyLog.e(TAG, "Error adding habit log", result.getError());
                     String errorMsg = ErrorMapper.getMessage(getApplication(), result.getError(), 
                             R.string.error_msg_database_general,
                             ErrorFactory.contains("FUTURE_TIMESTAMP", R.string.error_msg_invalid_timestamp),
@@ -106,7 +106,7 @@ public class HabitDetailViewModel extends AndroidViewModel {
                 snackbarMessage.postValue(getApplication().getString(R.string.log_deleted));
                 loadHabitData(habitId, currentPeriod);
             }else{
-                Log.e(TAG, "Error deleting habit log", result.getError());
+                DailyLog.e(TAG, "Error deleting habit log", result.getError());
                 snackbarMessage.postValue(ErrorMapper.getMessage(getApplication(), result.getError(), R.string.error_msg_database_general));
             }
         }));
@@ -139,7 +139,7 @@ public class HabitDetailViewModel extends AndroidViewModel {
                 editModeFinished.postValue(true);
             }else{
                 Exception e = result.getError();
-                Log.e(TAG, "Error updating habit", e);
+                DailyLog.e(TAG, "Error updating habit", e);
 
                 String errorMsg = ErrorMapper.getMessage(getApplication(), e, 
                         R.string.error_msg_database_general, 
@@ -160,7 +160,7 @@ public class HabitDetailViewModel extends AndroidViewModel {
                snackbarMessage.postValue(getApplication().getString(R.string.msg_habit_deleted));
                navigateBack.postValue(true);
            }else{
-               Log.e(TAG, "Error deleting habit", result.getError());
+               DailyLog.e(TAG, "Error deleting habit", result.getError());
                snackbarMessage.postValue(ErrorMapper.getMessage(getApplication(), result.getError(), R.string.error_msg_database_general));
            }
         }));

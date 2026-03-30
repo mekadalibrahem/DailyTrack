@@ -1,7 +1,6 @@
 package org.aristonis.dailytrack.app.viewmodels;
 
 import android.app.Application;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -12,6 +11,7 @@ import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
+import org.aristonis.dailytrack.app.utils.DailyLog;
 import org.aristonis.dailytrack.app.utils.errors.ErrorFactory;
 import org.aristonis.dailytrack.app.utils.errors.ErrorMapper;
 import org.aristonis.dailytrack.app.utils.validations.Validator;
@@ -85,7 +85,7 @@ public class CategoryDetailViewModel extends AndroidViewModel {
                     editModeFinished.postValue(true);
                 }else{
                     Exception e = result.getError();
-                    Log.e(TAG, "Error updating category", e);
+                    DailyLog.e(TAG, "Error updating category", e);
                     
                     String errorMsg = ErrorMapper.getMessage(getApplication(), e, 
                             R.string.error_msg_database_general, 
@@ -115,7 +115,7 @@ public class CategoryDetailViewModel extends AndroidViewModel {
                     snackbarMessage.postValue(getApplication().getString(R.string.msg_log_created));
                     loadCategoryData(categoryId, categoryName.getValue());
                 }else{
-                    Log.e(TAG, "Error quick logging habit in category", result.getError());
+                    DailyLog.e(TAG, "Error quick logging habit in category", result.getError());
                     String errorMsg = ErrorMapper.getMessage(getApplication(), result.getError(), 
                             R.string.error_msg_database_general,
                             ErrorFactory.contains("FUTURE_TIMESTAMP", R.string.error_msg_invalid_timestamp),

@@ -35,9 +35,9 @@
 - [done] [Tester] Unit tests for `DateTimeUtils` (ensuring correct period boundaries) and `HabitService` duration aggregations.
 
 ### Task 4: Security & Privacy Audit
-- [notStarted] [Architect] Identify sensitive data logging (Logcat) and verify `ProGuard/R8` rules for production.
-- [notStarted] [Developer] Implement a custom Logger that disables debug logs in release builds.
-- [notStarted] [Tester] Audit Logcat output to ensure no habit names or timestamps are leaked.
+- [done] [Architect] Identify sensitive data logging (Logcat) and verify `ProGuard/R8` rules for production.
+- [done] [Developer] Implement a custom Logger that disables debug logs in release builds.
+- [done] [Tester] Audit Logcat output to ensure no habit names or timestamps are leaked.
 
 ## Architectural Refactoring (MVVM)
 - [done] Enable **View Binding** in `build.gradle.kts`.
