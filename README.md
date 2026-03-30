@@ -20,6 +20,8 @@ DailyTrack is a modern Android application designed to help users track their da
 - **UI Components**: [Material Design 3](https://m3.material.io/), [RecyclerView](https://developer.android.com/guide/topics/ui/layout/recyclerview), [ConstraintLayout](https://developer.android.com/training/constraint-layout)
 - **Navigation**: [Jetpack Navigation Component](https://developer.android.com/guide/navigation)
 - **Other**: [Android Splashscreen API](https://developer.android.com/develop/ui/views/launch/splash-screen), [Vector Drawables](https://developer.android.com/develop/ui/views/graphics/vector-drawable-resources)
+- **Reactive:** LiveData for lifecycle-aware data streaming
+- **Logging:** Custom `DailyLog` wrapper for security
 
 ## 🏗️ Architecture
 
@@ -35,6 +37,15 @@ The project follows a structured approach for data management and separation of 
 - `app/src/main/java/.../database/repositories`: Data access layer.
 - `app/src/main/java/.../database/services`: Data Business logic layer.
 - `app/src/main/java/.../adapters`: UI adapters for lists.
+
+### ID Naming Convention
+
+Format: `<type-prefix>_<fileName>_<ItemType>_<whatDo>`
+- `a_`: Activity
+- `f_`: Fragment
+- `d_`: Dialog / BottomSheet
+- `i_`: List Item
+- `v_`: Custom View
 
 ## 📄 License
 
