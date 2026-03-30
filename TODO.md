@@ -22,9 +22,12 @@
 - [done] [Developer] Update Repositories to catch `SQLiteConstraintException` (e.g., unique name violations) and propagate via `onError`.
 - [done] [Developer] Update ViewModels to expose `LiveData<String>` for error messages/Snackbars.
 - [done] [Tester] Verify the app doesn't crash and provides user feedback when a duplicate category is created.
-- [notStarted] [Architect] Design `BaseRepository` to centralize threading and error handling logic.
-- [notStarted] [Developer] Refactor `HabitRepository`, `CategoryRepository`, and `HabitLogRepository` to inherit from `BaseRepository`.
-- [notStarted] [Tester] Verify existing tests still pass after repository refactoring.
+- [done] [Architect] Design `BaseRepository` to centralize threading and error handling logic.
+- [done] [Developer] Refactor `HabitRepository`, `CategoryRepository`, and `HabitLogRepository` to inherit from `BaseRepository`.
+- [done] [Tester] Verify existing tests still pass after repository refactoring.
+- [notStarted] [Architect] Design `ErrorMapper` and `ErrorContext` for centralized technical-to-human error translation.
+- [notStarted] [Developer] Implement `ErrorMapper` and refactor all ViewModels to use it for consistent error reporting.
+- [notStarted] [Tester] Unit test `ErrorMapper` with various Exception types.
 
 ### Task 3: Data Integrity & Business Logic Testing
 - [notStarted] [Architect] Define constraints to prevent "Time Travel" (logs in the future) and negative durations.

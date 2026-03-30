@@ -11,6 +11,8 @@ import androidx.lifecycle.MutableLiveData;
 import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
+import org.aristonis.dailytrack.app.utils.errors.ErrorFactory;
+import org.aristonis.dailytrack.app.utils.errors.ErrorMapper;
 import org.aristonis.dailytrack.app.utils.validations.Validator;
 
 import java.util.List;
@@ -83,10 +85,15 @@ public class CategoriesViewModel extends AndroidViewModel {
                 }else{
                     Exception e = result.getError();
                     Log.e(TAG, "Error creating category", e);
-                    if(e.getMessage() != null && e.getMessage().contains("UNIQUE")) {
-                        nameError.postValue(getApplication().getString(R.string.error_msg_category_name_taken));
-                    }else{
-                        snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+                    
+                    String errorMsg = ErrorMapper.getMessage(getApplication(), e, 
+                            R.string.error_msg_database_general, 
+                            ErrorFactory.unique(R.string.error_msg_category_name_taken));
+
+                    if (e.getMessage() != null && e.getMessage().toUpperCase().contains("UNIQUE")) {
+                        nameError.postValue(errorMsg);
+                    } else {
+                        snackbarMessage.postValue(errorMsg);
                     }
                 }
             });
@@ -100,7 +107,7 @@ public class CategoriesViewModel extends AndroidViewModel {
                 refreshCategories();
             }else{
                 Log.e(TAG, "Error deleting category", result.getError());
-                snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+                snackbarMessage.postValue(ErrorMapper.getMessage(getApplication(), result.getError(), R.string.error_msg_database_general));
             }
         }));
     }

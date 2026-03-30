@@ -16,6 +16,8 @@ import org.aristonis.dailytrack.app.database.entities.HabitLog;
 import org.aristonis.dailytrack.app.utils.date.PeriodCalculator;
 import org.aristonis.dailytrack.app.utils.date.PeriodType;
 import org.aristonis.dailytrack.app.utils.date.TimeRange;
+import org.aristonis.dailytrack.app.utils.errors.ErrorFactory;
+import org.aristonis.dailytrack.app.utils.errors.ErrorMapper;
 import org.aristonis.dailytrack.app.utils.validations.Validator;
 
 import java.util.List;
@@ -86,7 +88,7 @@ public class HabitDetailViewModel extends AndroidViewModel {
                     loadHabitData(habitId, currentPeriod);
                 }else{
                     Log.e(TAG, "Error adding habit log", result.getError());
-                    snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+                    snackbarMessage.postValue(ErrorMapper.getMessage(getApplication(), result.getError(), R.string.error_msg_database_general));
                 }
             });
         });
@@ -99,7 +101,7 @@ public class HabitDetailViewModel extends AndroidViewModel {
                 loadHabitData(habitId, currentPeriod);
             }else{
                 Log.e(TAG, "Error deleting habit log", result.getError());
-                snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+                snackbarMessage.postValue(ErrorMapper.getMessage(getApplication(), result.getError(), R.string.error_msg_database_general));
             }
         }));
     }
@@ -132,10 +134,15 @@ public class HabitDetailViewModel extends AndroidViewModel {
             }else{
                 Exception e = result.getError();
                 Log.e(TAG, "Error updating habit", e);
-                if(e.getMessage() != null && e.getMessage().contains("UNIQUE")) {
-                    nameError.postValue(getApplication().getString(R.string.error_msg_habit_name_taken));
-                }else{
-                    snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+
+                String errorMsg = ErrorMapper.getMessage(getApplication(), e, 
+                        R.string.error_msg_database_general, 
+                        ErrorFactory.unique(R.string.error_msg_habit_name_taken));
+
+                if (e.getMessage() != null && e.getMessage().toUpperCase().contains("UNIQUE")) {
+                    nameError.postValue(errorMsg);
+                } else {
+                    snackbarMessage.postValue(errorMsg);
                 }
             }
         }));
@@ -148,7 +155,7 @@ public class HabitDetailViewModel extends AndroidViewModel {
                navigateBack.postValue(true);
            }else{
                Log.e(TAG, "Error deleting habit", result.getError());
-               snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+               snackbarMessage.postValue(ErrorMapper.getMessage(getApplication(), result.getError(), R.string.error_msg_database_general));
            }
         }));
     }
