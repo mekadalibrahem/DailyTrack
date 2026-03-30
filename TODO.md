@@ -1,1 +1,17 @@
-# DailyTrack Release 1.1 - Plan
+# DailyTrack Release 1.1 - Refinement & Stability
+
+## System Design & Architecture
+- [done] **MVVM Standardization**: Ensure all Fragments strictly follow the MVVM pattern with clean separation of concerns.
+- [ ] **Naming Convention Alignment**: Refactor XML IDs and View Binding references to follow the `f_`, `a_`, `d_`, `i_`, `v_` schema.
+- [ ] **Shared ViewModel Optimization**: Refine communication between Fragments and Dialogs using shared Activity-scoped ViewModels.
+
+## Code Quality & Improvements
+- [ ] **Resource Consolidation**: Move remaining hardcoded strings and dimensions to `res/values/`.
+- [ ] **Date/Time Logic Audit**: Ensure all temporal operations strictly implement/reside in `app.utils.date`.
+- [ ] **View Binding Lifecycle**: Standardize the `null`ing of binding references in `onDestroyView`.
+- [ ] **JavaDoc Documentation**: Add missing Javadoc for classes and public methods as per project rules.
+
+## Bug Fixes & Stability
+- [ ] **Input Validation**: Strengthen validation logic in `HabitDetailViewModel` and `HabitsViewModel`.
+- [ ] **Lifecycle Safety**: Audit LiveData observers to prevent memory leaks or redundant updates.
+- [ ] **Error Handling**: Implement a unified approach for displaying error states and snackbars via LiveData.

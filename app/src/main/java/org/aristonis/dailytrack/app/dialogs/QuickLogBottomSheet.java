@@ -7,32 +7,27 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import org.aristonis.dailytrack.R;
+import org.aristonis.dailytrack.app.viewmodels.HabitsViewModel;
 import org.aristonis.dailytrack.databinding.DialogQuickLogBinding;
 
 import java.util.Objects;
 
 /**
  * BottomSheet for quick-logging a habit with a duration in minutes.
- * Used in HabitsFragment and CategoryFragment.
+ * Uses shared HabitsViewModel for operation and state.
  */
 public class QuickLogBottomSheet extends BottomSheetDialogFragment {
-
-    /**
-     * Interface for communicating the log results back to the caller.
-     */
-    public interface OnLogSavedListener {
-        void onLogSaved(int habitId, int durationMinutes);
-    }
 
     private static final String ARG_HABIT_ID = "habit_id";
     private static final String ARG_HABIT_NAME = "habit_name";
 
     private DialogQuickLogBinding binding;
-    private OnLogSavedListener listener;
+    private HabitsViewModel viewModel;
     private int habitId;
     private String habitName;
 
@@ -43,10 +38,6 @@ public class QuickLogBottomSheet extends BottomSheetDialogFragment {
         args.putString(ARG_HABIT_NAME, habitName);
         fragment.setArguments(args);
         return fragment;
-    }
-
-    public void setListener(OnLogSavedListener listener) {
-        this.listener = listener;
     }
 
     @Override
@@ -62,58 +53,42 @@ public class QuickLogBottomSheet extends BottomSheetDialogFragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = DialogQuickLogBinding.inflate(inflater, container, false);
+        viewModel = new ViewModelProvider(requireActivity()).get(HabitsViewModel.class);
         return binding.getRoot();
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        viewModel.resetDialogState();
+        setupUI();
+        setupObservers();
+    }
 
+    private void setupUI() {
         binding.dQuickLogTextViewHabitName.setText(habitName);
-        binding.dQuickLogMaterialButtonCancel.setOnClickListener(v -> dismiss());
+        binding.dQuickLogButtonCancel.setOnClickListener(v -> dismiss());
 
-        binding.dQuickLogMaterialButtonSave.setOnClickListener(v -> {
-            if (validateAndSubmit()) {
-                dismiss();
+        binding.dQuickLogButtonSave.setOnClickListener(v -> {
+            String durationStr = Objects.requireNonNull(binding.dQuickLogTextInputEditTextDuration.getText()).toString().trim();
+            try {
+                int durationMinutes = durationStr.isEmpty() ? 0 : Integer.parseInt(durationStr);
+                viewModel.quickLogHabit(habitId, durationMinutes);
+            } catch (NumberFormatException e) {
+                binding.dQuickLogTextInputLayoutDuration.setError(getString(R.string.invalid_number));
             }
         });
     }
 
-    /**
-     * Validates input and triggers the listener if successful.
-     */
-    private boolean validateAndSubmit() {
-        String durationStr = Objects.requireNonNull(binding.dQuickLogTextInputEditTextDuration.getText()).toString().trim();
-        
-        if (durationStr.isEmpty()) {
-            binding.dQuickLogTextInputLayoutDuration.setError(getString(R.string.duration_required));
-            return false;
-        }
+    private void setupObservers() {
+        viewModel.getShouldDismissDialog().observe(getViewLifecycleOwner(), shouldDismiss -> {
+            if (Boolean.TRUE.equals(shouldDismiss)) {
+                dismiss();
+            }
+        });
 
-        try {
-            int durationMinutes = Integer.parseInt(durationStr);
-            
-            if (durationMinutes <= 0) {
-                binding.dQuickLogTextInputLayoutDuration.setError(getString(R.string.validate_msg_invalid_duration));
-                return false;
-            }
-            
-            // Limit to 24 hours (1440 minutes)
-            if (durationMinutes > 1440) {
-                binding.dQuickLogTextInputLayoutDuration.setError(getString(R.string.invalid_minutes));
-                return false;
-            }
-
-            binding.dQuickLogTextInputLayoutDuration.setError(null);
-            if (listener != null) {
-                listener.onLogSaved(habitId, durationMinutes);
-            }
-            return true;
-            
-        } catch (NumberFormatException e) {
-            binding.dQuickLogTextInputLayoutDuration.setError(getString(R.string.invalid_number));
-            return false;
-        }
+        // Note: Errors are currently handled via Snackbar in HabitsViewModel for Quick Log, 
+        // but we can add specific field error observation if needed.
     }
 
     @Override

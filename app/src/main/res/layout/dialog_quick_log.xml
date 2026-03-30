@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/d_QuickLog_Layout_Root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -15,7 +16,7 @@
         android:background="?attr/colorOutlineVariant" />
 
     <TextView
-        android:id="@+id/d_QuickLog_TextView_title"
+        android:id="@+id/d_QuickLog_TextView_Title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
@@ -23,7 +24,7 @@
         android:textAppearance="?attr/textAppearanceHeadlineSmall" />
 
     <TextView
-        android:id="@+id/d_QuickLog_TextView_habitName"
+        android:id="@+id/d_QuickLog_TextView_HabitName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="24dp"
@@ -31,7 +32,7 @@
         android:textColor="?attr/colorOnSurfaceVariant" />
 
     <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/d_QuickLog_TextInputLayout_duration"
+        android:id="@+id/d_QuickLog_TextInputLayout_Duration"
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -41,7 +42,7 @@
         app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium">
 
         <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/d_QuickLog_TextInputEditText_duration"
+            android:id="@+id/d_QuickLog_TextInputEditText_Duration"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="number"
@@ -57,14 +58,14 @@
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/d_QuickLog_MaterialButton_cancel"
+            android:id="@+id/d_QuickLog_Button_Cancel"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/cancel" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/d_QuickLog_MaterialButton_save"
+            android:id="@+id/d_QuickLog_Button_Save"
             style="@style/Widget.Material3.Button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

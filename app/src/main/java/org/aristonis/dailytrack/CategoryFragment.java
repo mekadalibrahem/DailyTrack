@@ -20,11 +20,15 @@ import org.aristonis.dailytrack.app.adapters.HabitAdapter;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.dialogs.QuickLogBottomSheet;
 import org.aristonis.dailytrack.app.viewmodels.CategoryDetailViewModel;
+import org.aristonis.dailytrack.app.viewmodels.HabitsViewModel;
 import org.aristonis.dailytrack.databinding.FragmentCategoryBinding;
 
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Fragment for displaying and editing Category details and its habits.
+ */
 public class CategoryFragment extends Fragment implements HabitAdapter.OnHabitClickListener {
     private static final String ARG_CATEGORY_ID = "category_id";
     private static final String ARG_CATEGORY_NAME = "category_name";
@@ -32,6 +36,7 @@ public class CategoryFragment extends Fragment implements HabitAdapter.OnHabitCl
 
     private FragmentCategoryBinding fragmentBinding;
     private CategoryDetailViewModel viewModel;
+    private HabitsViewModel sharedHabitsViewModel;
     private HabitAdapter habitAdapter;
 
     private int categoryId;
@@ -70,6 +75,8 @@ public class CategoryFragment extends Fragment implements HabitAdapter.OnHabitCl
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(CategoryDetailViewModel.class);
+        // Shared to listen for Quick Log completions
+        sharedHabitsViewModel = new ViewModelProvider(requireActivity()).get(HabitsViewModel.class);
 
         setupUI();
         setupObservers();
@@ -92,13 +99,13 @@ public class CategoryFragment extends Fragment implements HabitAdapter.OnHabitCl
         );
 
         fragmentBinding.fCategoryImageButtonEditToggle.setOnClickListener(v -> setEditMode(true));
-        fragmentBinding.fCategoryButtonCancelChanges.setOnClickListener(v -> setEditMode(false));
+        fragmentBinding.fCategoryButtonCancelChanges.setOnClickListener(v -> {
+            viewModel.resetEditState();
+            setEditMode(false);
+        });
         fragmentBinding.fCategoryButtonSaveChanges.setOnClickListener(v -> {
             String newName = Objects.requireNonNull(fragmentBinding.fCategoryEditTextCategoryName.getText()).toString().trim();
-            if (!newName.isEmpty()) {
-                viewModel.updateCategory(categoryId, newName, categoryColor);
-                setEditMode(false);
-            }
+            viewModel.updateCategory(categoryId, newName, categoryColor);
         });
     }
 
@@ -137,6 +144,20 @@ public class CategoryFragment extends Fragment implements HabitAdapter.OnHabitCl
                 viewModel.clearSnackbarMessage();
             }
         });
+
+        viewModel.getEditModeFinished().observe(getViewLifecycleOwner(), finished -> {
+            if (Boolean.TRUE.equals(finished)) {
+                setEditMode(false);
+                viewModel.resetEditState();
+            }
+        });
+
+        // Observe the shared ViewModel to refresh category data when a quick log is added via the bottom sheet
+        sharedHabitsViewModel.getShouldDismissDialog().observe(getViewLifecycleOwner(), dismiss -> {
+            if (Boolean.TRUE.equals(dismiss)) {
+                viewModel.loadCategoryData(categoryId, categoryName);
+            }
+        });
     }
 
     private void setEditMode(boolean editMode) {
@@ -163,9 +184,8 @@ public class CategoryFragment extends Fragment implements HabitAdapter.OnHabitCl
 
     @Override
     public void onQuickLogClick(Habit habit) {
-        QuickLogBottomSheet bottomSheet = QuickLogBottomSheet.newInstance(habit.id, habit.name);
-        bottomSheet.setListener((habitId, durationMinutes) -> viewModel.quickLogHabit(habitId, durationMinutes, categoryId));
-        bottomSheet.show(getChildFragmentManager(), "QuickLogBottomSheet");
+        QuickLogBottomSheet.newInstance(habit.id, habit.name)
+                .show(getChildFragmentManager(), "QuickLogBottomSheet");
     }
 
     @Override

@@ -24,33 +24,34 @@ import java.util.Objects;
 
 /**
  * BottomSheet for creating a manual habit log entry.
- * Uses shared ViewModel from parent HabitFragment.
+ * Uses shared HabitDetailViewModel from parent Fragment.
  */
 public class CreateHabitLogDialog extends BottomSheetDialogFragment {
     private DialogCreateHabitLogBinding binding;
     private HabitDetailViewModel viewModel;
-    private int totalSeconds = 0;
     private final DateTimeFormater formater = new DateTimeFormater();
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = DialogCreateHabitLogBinding.inflate(inflater, container, false);
+        // Shared with HabitFragment
+        viewModel = new ViewModelProvider(requireParentFragment()).get(HabitDetailViewModel.class);
         return binding.getRoot();
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        // Shared with HabitFragment
-        viewModel = new ViewModelProvider(requireParentFragment()).get(HabitDetailViewModel.class);
+        viewModel.resetLogState();
         setupUI();
+        setupObservers();
     }
 
     private void setupUI() {
-        binding.dCreateHabitLogButton15min.setOnClickListener(x -> setDuration(0, 15));
-        binding.dCreateHabitLogButton30min.setOnClickListener(x -> setDuration(0, 30));
-        binding.dCreateHabitLogButton60min.setOnClickListener(x -> setDuration(1, 0));
+        binding.dCreateHabitLogButtonPreset15.setOnClickListener(x -> setDuration(0, 15));
+        binding.dCreateHabitLogButtonPreset30.setOnClickListener(x -> setDuration(0, 30));
+        binding.dCreateHabitLogButtonPreset60.setOnClickListener(x -> setDuration(1, 0));
 
         TextWatcher previewWatcher = new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -61,66 +62,38 @@ public class CreateHabitLogDialog extends BottomSheetDialogFragment {
         binding.dCreateHabitLogTextInputHours.addTextChangedListener(previewWatcher);
         binding.dCreateHabitLogTextInputMinutes.addTextChangedListener(previewWatcher);
 
-        binding.dCreateHabitLogMaterialButtonSave.setOnClickListener(v -> {
-            if (validateAndCalculate()) {
-                Habit h = viewModel.getHabit().getValue();
-                if (h != null) {
-                    viewModel.addLog(h.id, totalSeconds, PeriodType.TODAY);
-                    dismiss();
-                }
+        binding.dCreateHabitLogButtonSave.setOnClickListener(v -> {
+            Habit h = viewModel.getHabit().getValue();
+            if (h != null) {
+                String hours = Objects.requireNonNull(binding.dCreateHabitLogTextInputHours.getText()).toString();
+                String minutes = Objects.requireNonNull(binding.dCreateHabitLogTextInputMinutes.getText()).toString();
+                viewModel.validateAndAddLog(h.id, hours, minutes, PeriodType.TODAY);
             }
         });
 
-        binding.dCreateHabitLogMaterialButtonCancel.setOnClickListener(v -> dismiss());
+        binding.dCreateHabitLogButtonCancel.setOnClickListener(v -> dismiss());
+    }
+
+    private void setupObservers() {
+        viewModel.getHourError().observe(getViewLifecycleOwner(), error -> {
+            binding.dCreateHabitLogTextInputLayoutHours.setError(error);
+        });
+
+        viewModel.getMinuteError().observe(getViewLifecycleOwner(), error -> {
+            binding.dCreateHabitLogTextInputLayoutMinutes.setError(error);
+        });
+
+        viewModel.getLogCreationFinished().observe(getViewLifecycleOwner(), finished -> {
+            if (Boolean.TRUE.equals(finished)) {
+                dismiss();
+            }
+        });
     }
 
     private void setDuration(int hours, int minutes) {
         binding.dCreateHabitLogTextInputHours.setText(String.valueOf(hours));
         binding.dCreateHabitLogTextInputMinutes.setText(String.valueOf(minutes));
-        binding.dCreateHabitLogTextInputLayoutHours.setError(null);
-        binding.dCreateHabitLogTextInputLayoutMinutes.setError(null);
         updatePreview();
-    }
-
-    private boolean validateAndCalculate() {
-        String hStr = Objects.requireNonNull(binding.dCreateHabitLogTextInputHours.getText()).toString().trim();
-        String mStr = Objects.requireNonNull(binding.dCreateHabitLogTextInputMinutes.getText()).toString().trim();
-
-        int hours = 0;
-        int minutes = 0;
-
-        try {
-            if (!hStr.isEmpty()) hours = Integer.parseInt(hStr);
-            if (!mStr.isEmpty()) minutes = Integer.parseInt(mStr);
-        } catch (NumberFormatException e) {
-            binding.dCreateHabitLogTextInputLayoutHours.setError(getString(R.string.invalid_number));
-            return false;
-        }
-
-        boolean hasError = false;
-        if (hours < 0 || hours > 23) {
-            binding.dCreateHabitLogTextInputLayoutHours.setError(getString(R.string.invalid_hours));
-            hasError = true;
-        } else {
-            binding.dCreateHabitLogTextInputLayoutHours.setError(null);
-        }
-
-        if (minutes < 0 || minutes > 59) {
-            binding.dCreateHabitLogTextInputLayoutMinutes.setError(getString(R.string.invalid_minutes));
-            hasError = true;
-        } else {
-            binding.dCreateHabitLogTextInputLayoutMinutes.setError(null);
-        }
-
-        if (hasError) return false;
-
-        totalSeconds = (hours * 3600) + (minutes * 60);
-        if (totalSeconds <= 0) {
-            binding.dCreateHabitLogTextInputLayoutMinutes.setError(getString(R.string.duration_required));
-            return false;
-        }
-
-        return true;
     }
 
     private void updatePreview() {

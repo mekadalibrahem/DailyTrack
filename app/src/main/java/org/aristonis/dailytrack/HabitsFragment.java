@@ -29,6 +29,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Fragment for displaying the list of all habits.
+ * Implements MVVM pattern with HabitsViewModel.
+ */
 public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClickListener {
     private FragmentHabitsBinding fragmentBinding;
     private HabitAdapter adapter;
@@ -37,7 +41,6 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     private Map<Integer, Integer> countMap = new HashMap<>();
     private Integer selectedCategoryId = null;
 
-    // Data for Dropdown
     private final List<String> categoryNames = new ArrayList<>();
     private final List<Integer> categoryIds = new ArrayList<>();
     private HabitsViewModel habitsViewModel;
@@ -192,9 +195,8 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
 
     @Override
     public void onQuickLogClick(Habit habit) {
-        QuickLogBottomSheet bottomSheet = QuickLogBottomSheet.newInstance(habit.id, habit.name);
-        bottomSheet.setListener((habitId, durationMinutes) -> habitsViewModel.quickLogHabit(habitId, durationMinutes));
-        bottomSheet.show(getParentFragmentManager(), "QuickLogBottomSheet");
+        QuickLogBottomSheet.newInstance(habit.id, habit.name)
+                .show(getParentFragmentManager(), "QuickLogBottomSheet");
     }
 
     @Override

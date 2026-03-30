@@ -39,9 +39,12 @@ public class HabitDetailViewModel extends AndroidViewModel {
     private final MutableLiveData<String> snackbarMessage = new MutableLiveData<>();
     private final MutableLiveData<Boolean> navigateBack = new MutableLiveData<>(false);
     
-    // Validation
+    // Validation & State
     private final MutableLiveData<String> nameError = new MutableLiveData<>();
+    private final MutableLiveData<String> hourError = new MutableLiveData<>();
+    private final MutableLiveData<String> minuteError = new MutableLiveData<>();
     private final MutableLiveData<Boolean> editModeFinished = new MutableLiveData<>(false);
+    private final MutableLiveData<Boolean> logCreationFinished = new MutableLiveData<>(false);
 
     public HabitDetailViewModel(@NonNull Application application) {
         super(application);
@@ -74,9 +77,50 @@ public class HabitDetailViewModel extends AndroidViewModel {
         });
     }
 
+    /**
+     * Validates and adds a manual habit log.
+     */
+    public void validateAndAddLog(int habitId, String hStr, String mStr, PeriodType currentPeriod) {
+        int hours = 0;
+        int minutes = 0;
+        boolean hasError = false;
+
+        try {
+            if (hStr != null && !hStr.trim().isEmpty()) hours = Integer.parseInt(hStr.trim());
+            if (mStr != null && !mStr.trim().isEmpty()) minutes = Integer.parseInt(mStr.trim());
+        } catch (NumberFormatException e) {
+            hourError.setValue(getApplication().getString(R.string.invalid_number));
+            return;
+        }
+
+        if (hours < 0 || hours > 23) {
+            hourError.setValue(getApplication().getString(R.string.invalid_hours));
+            hasError = true;
+        } else {
+            hourError.setValue(null);
+        }
+
+        if (minutes < 0 || minutes > 59) {
+            minuteError.setValue(getApplication().getString(R.string.invalid_minutes));
+            hasError = true;
+        } else {
+            minuteError.setValue(null);
+        }
+
+        if (hasError) return;
+
+        int totalSeconds = (hours * 3600) + (minutes * 60);
+        if (totalSeconds <= 0) {
+            minuteError.setValue(getApplication().getString(R.string.duration_required));
+            return;
+        }
+
+        addLog(habitId, totalSeconds, currentPeriod);
+    }
+
     public void addLog(int habitId, int durationSeconds, PeriodType currentPeriod) {
         if (durationSeconds <= 0) {
-            snackbarMessage.setValue(getApplication().getString(R.string.validate_msg_invalid_duration));
+            snackbarMessage.postValue(getApplication().getString(R.string.validate_msg_invalid_duration));
             return;
         }
 
@@ -85,6 +129,7 @@ public class HabitDetailViewModel extends AndroidViewModel {
             appManager.getFacade().createHabitLog(habitId, startTimestamp, durationSeconds, result -> {
                 if(result.isSuccess()){
                     snackbarMessage.postValue(getApplication().getString(R.string.msg_log_created));
+                    logCreationFinished.postValue(true);
                     loadHabitData(habitId, currentPeriod);
                 }else{
                     DailyLog.e(TAG, "Error adding habit log", result.getError());
@@ -174,11 +219,19 @@ public class HabitDetailViewModel extends AndroidViewModel {
     public LiveData<String> getSnackbarMessage() { return snackbarMessage; }
     public LiveData<Boolean> getNavigateBack() { return navigateBack; }
     public LiveData<String> getNameError() { return nameError; }
+    public LiveData<String> getHourError() { return hourError; }
+    public LiveData<String> getMinuteError() { return minuteError; }
     public LiveData<Boolean> getEditModeFinished() { return editModeFinished; }
+    public LiveData<Boolean> getLogCreationFinished() { return logCreationFinished; }
     
     public void clearSnackbarMessage() { snackbarMessage.setValue(null); }
     public void resetEditState() {
         nameError.setValue(null);
         editModeFinished.setValue(false);
+    }
+    public void resetLogState() {
+        hourError.setValue(null);
+        minuteError.setValue(null);
+        logCreationFinished.setValue(false);
     }
 }
