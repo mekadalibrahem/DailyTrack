@@ -13,7 +13,7 @@ import java.util.List;
 @Dao
 public interface HabitCategoryDao {
     @Insert
-    void insert(HabitCategory category);
+    long insert(HabitCategory category);
 
     @Delete
     void delete(HabitCategory category);

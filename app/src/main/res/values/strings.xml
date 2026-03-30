@@ -87,4 +87,9 @@
     <string name="validate_msg_invalid_color">Please select a valid color</string>
     <string name="validate_msg_invalid_duration">Duration must be greater than zero</string>
     <string name="err_invalid_name">Please enter a valid name</string>
+
+    <!-- Error Messages -->
+    <string name="error_msg_habit_name_taken">This habit name is already taken!</string>
+    <string name="error_msg_category_name_taken">This category name is already taken!</string>
+    <string name="error_msg_database_general">A database error occurred.</string>
 </resources>

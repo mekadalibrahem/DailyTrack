@@ -1,6 +1,7 @@
 package org.aristonis.dailytrack.app.viewmodels;
 
 import android.app.Application;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -19,6 +20,7 @@ import java.util.List;
  * Manages the state of the categories list and creation validation.
  */
 public class CategoriesViewModel extends AndroidViewModel {
+    private static final String TAG = "CategoriesViewModel";
     private final AppManager appManager;
     private final MutableLiveData<List<HabitCategory>> categories = new MutableLiveData<>();
     private final MutableLiveData<String> snackbarMessage = new MutableLiveData<>();
@@ -73,21 +75,34 @@ public class CategoriesViewModel extends AndroidViewModel {
 
         appManager.getTaskScheduler().getExecutor().execute(() -> {
             long timestamp = appManager.getAppTimeProvider().currentTimeMillis();
-            appManager.getFacade().createCategory(sanitizedName, color, timestamp, unused -> {
-                snackbarMessage.postValue(getApplication().getString(R.string.msg_category_created));
-                shouldDismissDialog.postValue(true);
-                refreshCategories();
+            appManager.getFacade().createCategory(sanitizedName, color, timestamp, result -> {
+                if(result.isSuccess()){
+                    snackbarMessage.postValue(getApplication().getString(R.string.msg_category_created));
+                    shouldDismissDialog.postValue(true);
+                    refreshCategories();
+                }else{
+                    Exception e = result.getError();
+                    Log.e(TAG, "Error creating category", e);
+                    if(e.getMessage() != null && e.getMessage().contains("UNIQUE")) {
+                        nameError.postValue(getApplication().getString(R.string.error_msg_category_name_taken));
+                    }else{
+                        snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+                    }
+                }
             });
         });
     }
 
     public void deleteCategory(HabitCategory category) {
-        appManager.getTaskScheduler().getExecutor().execute(() -> {
-            appManager.getFacade().deleteCategory(category, unused -> {
+        appManager.getTaskScheduler().getExecutor().execute(() -> appManager.getFacade().deleteCategory(category, result -> {
+            if(result.isSuccess()){
                 snackbarMessage.postValue(getApplication().getString(R.string.msg_category_deleted));
                 refreshCategories();
-            });
-        });
+            }else{
+                Log.e(TAG, "Error deleting category", result.getError());
+                snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+            }
+        }));
     }
 
     public LiveData<List<HabitCategory>> getCategories() { return categories; }

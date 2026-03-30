@@ -1,6 +1,7 @@
 package org.aristonis.dailytrack.app.viewmodels;
 
 import android.app.Application;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -24,6 +25,7 @@ import java.util.List;
  * Handles single habit operations, statistics, and edit validation.
  */
 public class HabitDetailViewModel extends AndroidViewModel {
+    private static final String TAG = "HabitDetailViewModel";
     private final AppManager appManager;
     private final PeriodCalculator periodCalculator;
 
@@ -78,20 +80,28 @@ public class HabitDetailViewModel extends AndroidViewModel {
 
         appManager.getTaskScheduler().getExecutor().execute(() -> {
             long startTimestamp = appManager.getAppTimeProvider().currentTimeMillis();
-            appManager.getFacade().createHabitLog(habitId, startTimestamp, durationSeconds, unused -> {
-                snackbarMessage.postValue(getApplication().getString(R.string.msg_log_created));
-                loadHabitData(habitId, currentPeriod);
+            appManager.getFacade().createHabitLog(habitId, startTimestamp, durationSeconds, result -> {
+                if(result.isSuccess()){
+                    snackbarMessage.postValue(getApplication().getString(R.string.msg_log_created));
+                    loadHabitData(habitId, currentPeriod);
+                }else{
+                    Log.e(TAG, "Error adding habit log", result.getError());
+                    snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+                }
             });
         });
     }
 
     public void deleteLog(int habitId, HabitLog log, PeriodType currentPeriod) {
-        appManager.getTaskScheduler().getExecutor().execute(() -> {
-            appManager.getFacade().deleteHabitLog(log, unused -> {
+        appManager.getTaskScheduler().getExecutor().execute(() -> appManager.getFacade().deleteHabitLog(log, result -> {
+            if(result.isSuccess()){
                 snackbarMessage.postValue(getApplication().getString(R.string.log_deleted));
                 loadHabitData(habitId, currentPeriod);
-            });
-        });
+            }else{
+                Log.e(TAG, "Error deleting habit log", result.getError());
+                snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+            }
+        }));
     }
 
     /**
@@ -114,22 +124,33 @@ public class HabitDetailViewModel extends AndroidViewModel {
         if (hasError) return;
 
         habitToUpdate.name = sanitizedName;
-        appManager.getTaskScheduler().getExecutor().execute(() -> {
-            appManager.getFacade().updateHabit(habitToUpdate, unused -> {
+        appManager.getTaskScheduler().getExecutor().execute(() -> appManager.getFacade().updateHabit(habitToUpdate, result -> {
+            if(result.isSuccess()){
                 snackbarMessage.postValue(getApplication().getString(R.string.msg_habit_updated));
                 habit.postValue(habitToUpdate);
                 editModeFinished.postValue(true);
-            });
-        });
+            }else{
+                Exception e = result.getError();
+                Log.e(TAG, "Error updating habit", e);
+                if(e.getMessage() != null && e.getMessage().contains("UNIQUE")) {
+                    nameError.postValue(getApplication().getString(R.string.error_msg_habit_name_taken));
+                }else{
+                    snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+                }
+            }
+        }));
     }
 
     public void deleteHabit(Habit habitToDelete) {
-        appManager.getTaskScheduler().getExecutor().execute(() -> {
-            appManager.getFacade().deleteHabit(habitToDelete, unused -> {
-                snackbarMessage.postValue(getApplication().getString(R.string.msg_habit_deleted));
-                navigateBack.postValue(true);
-            });
-        });
+        appManager.getTaskScheduler().getExecutor().execute(() -> appManager.getFacade().deleteHabit(habitToDelete, result -> {
+           if(result.isSuccess()){
+               snackbarMessage.postValue(getApplication().getString(R.string.msg_habit_deleted));
+               navigateBack.postValue(true);
+           }else{
+               Log.e(TAG, "Error deleting habit", result.getError());
+               snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+           }
+        }));
     }
 
     public LiveData<Habit> getHabit() { return habit; }

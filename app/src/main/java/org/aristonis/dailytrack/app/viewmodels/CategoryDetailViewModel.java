@@ -1,6 +1,7 @@
 package org.aristonis.dailytrack.app.viewmodels;
 
 import android.app.Application;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -21,6 +22,7 @@ import java.util.Map;
  * Manages habits within a category and category update validation.
  */
 public class CategoryDetailViewModel extends AndroidViewModel {
+    private static final String TAG = "CategoryDetailVM";
     private final AppManager appManager;
     private final MutableLiveData<List<Habit>> habits = new MutableLiveData<>();
     private final MutableLiveData<Map<Integer, Long>> durations = new MutableLiveData<>();
@@ -74,10 +76,20 @@ public class CategoryDetailViewModel extends AndroidViewModel {
         appManager.getTaskScheduler().getExecutor().execute(() -> {
             HabitCategory updatedCategory = new HabitCategory(sanitizedName, color, appManager.getAppTimeProvider().currentTimeMillis());
             updatedCategory.id = categoryId;
-            appManager.getFacade().updateCategory(updatedCategory, unused -> {
-                categoryName.postValue(sanitizedName);
-                snackbarMessage.postValue(getApplication().getString(R.string.msg_category_updated));
-                editModeFinished.postValue(true);
+            appManager.getFacade().updateCategory(updatedCategory, result -> {
+                if(result.isSuccess()){
+                    categoryName.postValue(sanitizedName);
+                    snackbarMessage.postValue(getApplication().getString(R.string.msg_category_updated));
+                    editModeFinished.postValue(true);
+                }else{
+                    Exception e = result.getError();
+                    Log.e(TAG, "Error updating category", e);
+                    if(e.getMessage() != null && e.getMessage().contains("UNIQUE")) {
+                        nameError.postValue(getApplication().getString(R.string.error_msg_category_name_taken));
+                    }else{
+                        snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+                    }
+                }
             });
         });
     }
@@ -91,9 +103,14 @@ public class CategoryDetailViewModel extends AndroidViewModel {
         appManager.getTaskScheduler().getExecutor().execute(() -> {
             long startTimestamp = appManager.getAppTimeProvider().currentTimeMillis();
             int durationSeconds = durationMinutes * 60;
-            appManager.getFacade().createHabitLog(habitId, startTimestamp, durationSeconds, unused -> {
-                snackbarMessage.postValue(getApplication().getString(R.string.msg_log_created));
-                loadCategoryData(categoryId, categoryName.getValue());
+            appManager.getFacade().createHabitLog(habitId, startTimestamp, durationSeconds, result -> {
+                if(result.isSuccess()){
+                    snackbarMessage.postValue(getApplication().getString(R.string.msg_log_created));
+                    loadCategoryData(categoryId, categoryName.getValue());
+                }else{
+                    Log.e(TAG, "Error quick logging habit in category", result.getError());
+                    snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+                }
             });
         });
     }

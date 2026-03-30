@@ -4,6 +4,8 @@ import android.os.Handler;
 import android.os.Looper;
 import org.aristonis.dailytrack.app.TaskScheduler;
 import org.aristonis.dailytrack.app.database.AppDatabase;
+import org.aristonis.dailytrack.app.database.common.OperationResult;
+import org.aristonis.dailytrack.app.database.common.ResultCallback;
 import org.aristonis.dailytrack.app.database.daos.HabitCategoryDao;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import java.util.List;
@@ -30,11 +32,15 @@ public class CategoryRepository {
      * @param timestamp Creation timestamp.
      * @param callback Completion callback.
      */
-    public void addCategory(String name, String color, long timestamp, Callback callback) {
+    public void addCategory(String name, String color, long timestamp, ResultCallback<Integer> callback) {
         taskScheduler.getExecutor().execute(() -> {
-            HabitCategory category = new HabitCategory(name, color, timestamp);
-            dao.insert(category);
-            if (callback != null) mainHandler.post(callback::onComplete);
+          try{
+              HabitCategory category = new HabitCategory(name, color, timestamp);
+              long id =dao.insert(category);
+              mainHandler.post(()-> callback.onResult(new OperationResult<>((int) id)));
+          } catch (Exception e) {
+              mainHandler.post(()->callback.onResult(new OperationResult<>(e)));
+          }
         });
     }
 
@@ -43,10 +49,14 @@ public class CategoryRepository {
      * @param category The category to delete.
      * @param callback Completion callback.
      */
-    public void deleteCategory(HabitCategory category, Callback callback) {
+    public void deleteCategory(HabitCategory category, ResultCallback<Void> callback) {
         taskScheduler.getExecutor().execute(() -> {
-            dao.delete(category);
-            if (callback != null) mainHandler.post(callback::onComplete);
+            try{
+                dao.delete(category);
+                mainHandler.post(()->callback.onResult(new OperationResult<>(null)));
+            } catch (Exception e) {
+                mainHandler.post(()->callback.onResult(new OperationResult<>(e)));
+            }
         });
     }
 
@@ -55,10 +65,14 @@ public class CategoryRepository {
      * @param category The category to update.
      * @param callback Completion callback.
      */
-    public void updateCategory(HabitCategory category, Callback callback) {
+    public void updateCategory(HabitCategory category, ResultCallback<Void> callback) {
         taskScheduler.getExecutor().execute(() -> {
-            dao.update(category);
-            if (callback != null) mainHandler.post(callback::onComplete);
+            try{
+                dao.update(category);
+                mainHandler.post(()->callback.onResult(new OperationResult<>(null)));
+            } catch (Exception e) {
+                mainHandler.post(()->callback.onResult(new OperationResult<>(e)));
+            }
         });
     }
 
@@ -69,10 +83,4 @@ public class CategoryRepository {
         return dao.getAllCategories();
     }
 
-    /**
-     * Completion callback interface for category operations.
-     */
-    public interface Callback {
-        void onComplete();
-    }
 }

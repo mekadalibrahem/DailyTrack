@@ -1,7 +1,7 @@
 package org.aristonis.dailytrack.app.database;
 
-import android.os.Handler;
-import android.os.Looper;
+
+import org.aristonis.dailytrack.app.database.common.ResultCallback;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
@@ -23,42 +23,40 @@ import java.util.Map;
 public class DatabaseFacade {
     private final HabitService habitService;
     private final CategoryService categoryService;
-    private final Handler mainHandler;
     private final AppTimeProvider appTimeProvider;
 
     public DatabaseFacade(HabitService habitService, CategoryService categoryService, AppTimeProvider appTimeProvider) {
         this.habitService = habitService;
         this.categoryService = categoryService;
         this.appTimeProvider = appTimeProvider;
-        this.mainHandler = new Handler(Looper.getMainLooper());
     }
 
     /**
      * Creates a new habit with the given name.
      */
     public void createHabit(String name, ResultCallback<Integer> callback) {
-        habitService.create(name, result -> postResult(callback, result));
+        habitService.create(name, callback);
     }
 
     /**
      * Creates a new habit with the given name and category.
      */
     public void createHabit(String name, Integer categoryId, ResultCallback<Integer> callback) {
-        habitService.create(name, categoryId, result -> postResult(callback, result));
+        habitService.create(name, categoryId, callback);
     }
 
     /**
      * Updates an existing habit.
      */
     public void updateHabit(Habit habit, ResultCallback<Void> callback) {
-        habitService.update(habit, result -> postResult(callback, result));
+        habitService.update(habit, callback);
     }
 
     /**
      * Deletes a habit and its associated logs.
      */
     public void deleteHabit(Habit habit, ResultCallback<Void> callback) {
-        habitService.delete(habit, result -> postResult(callback, result));
+        habitService.delete(habit, callback);
     }
 
     /**
@@ -100,14 +98,14 @@ public class DatabaseFacade {
      * Creates a new log entry for a habit.
      */
     public void createHabitLog(int habitId, long startTimestamp, int durationSeconds, ResultCallback<Void> callback) {
-        habitService.createLog(habitId, startTimestamp, durationSeconds, result -> postResult(callback, result));
+        habitService.createLog(habitId, startTimestamp, durationSeconds, callback);
     }
 
     /**
      * Deletes a specific habit log entry.
      */
     public void deleteHabitLog(HabitLog log, ResultCallback<Void> callback) {
-        habitService.deleteLog(log, result -> postResult(callback, result));
+        habitService.deleteLog(log, callback);
     }
 
     /**
@@ -155,22 +153,22 @@ public class DatabaseFacade {
     /**
      * Creates a new category.
      */
-    public void createCategory(String name, String color, long timestamp, ResultCallback<Void> callback) {
-        categoryService.addCategory(name, color, timestamp, () -> postResult(callback, null));
+    public void createCategory(String name, String color, long timestamp, ResultCallback<Integer> callback) {
+        categoryService.addCategory(name, color, timestamp, callback);
     }
 
     /**
      * Deletes a category.
      */
     public void deleteCategory(HabitCategory category, ResultCallback<Void> callback) {
-        categoryService.deleteCategory(category, () -> postResult(callback, null));
+        categoryService.deleteCategory(category,callback);
     }
 
     /**
      * Updates an existing category.
      */
     public void updateCategory(HabitCategory category, ResultCallback<Void> callback) {
-        categoryService.updateCategory(category, () -> postResult(callback, null));
+        categoryService.updateCategory(category, callback);
     }
 
     /**
@@ -178,13 +176,6 @@ public class DatabaseFacade {
      */
     public List<HabitCategory> getAllCategories() {
         return categoryService.getAllCategories();
-    }
-
-    /**
-     * Helper to post results back to the main UI thread.
-     */
-    private <T> void postResult(ResultCallback<T> callback, T result) {
-        if (callback != null) mainHandler.post(() -> callback.onResult(result));
     }
 
     /**
@@ -215,10 +206,4 @@ public class DatabaseFacade {
         return habitService.getCountForPeriod(habitId, startTime, endTime);
     }
 
-    /**
-     * Generic callback interface for database operations.
-     */
-    public interface ResultCallback<T> {
-        void onResult(T result);
-    }
 }

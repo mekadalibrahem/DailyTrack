@@ -1,6 +1,7 @@
 package org.aristonis.dailytrack.app.viewmodels;
 
 import android.app.Application;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -21,6 +22,7 @@ import java.util.Map;
  * Manages the state of the habits list, today's stats, and category filtering data.
  */
 public class HabitsViewModel extends AndroidViewModel {
+    private static final String TAG = "HabitsViewModel";
     private final AppManager appManager;
 
     private final MutableLiveData<List<Habit>> habits = new MutableLiveData<>();
@@ -70,17 +72,24 @@ public class HabitsViewModel extends AndroidViewModel {
         }
         if(hasError) {
             shouldDismissDialog.postValue(false);
-            return;
         }else{
             nameError.postValue(null);
-            appManager.getTaskScheduler().getExecutor().execute(() -> {
-                appManager.getFacade().createHabit(name, categoryId, unused -> {
-                    snackbarMessage.postValue(getApplication().getString(R.string.msg_habit_created));
-                    shouldDismissDialog.postValue(true);
-                    refreshHabits();
+            appManager.getTaskScheduler().getExecutor().execute(() -> appManager.getFacade().createHabit(name, categoryId, result -> {
+               if(result.isSuccess()){
+                   snackbarMessage.postValue(getApplication().getString(R.string.msg_habit_created));
+                   shouldDismissDialog.postValue(true);
+                   refreshHabits();
+               }else{
+                   Exception e = result.getError();
+                   Log.e(TAG, "Error creating habit", e);
+                   if (e.getMessage() != null && e.getMessage().contains("UNIQUE")) {
+                       nameError.postValue(getApplication().getString(R.string.error_msg_habit_name_taken));
+                   } else {
+                       snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+                   }
+               }
 
-                });
-            });
+            }));
 
         }
 
@@ -93,9 +102,15 @@ public class HabitsViewModel extends AndroidViewModel {
         appManager.getTaskScheduler().getExecutor().execute(() -> {
             long startTimestamp = appManager.getAppTimeProvider().currentTimeMillis();
             int durationSeconds = durationMinutes * 60;
-            appManager.getFacade().createHabitLog(habitId, startTimestamp, durationSeconds, unused -> {
-                snackbarMessage.postValue(getApplication().getString(R.string.msg_log_created));
-                refreshHabits();
+            appManager.getFacade().createHabitLog(habitId, startTimestamp, durationSeconds, result -> {
+                if(result.isSuccess()){
+                    snackbarMessage.postValue(getApplication().getString(R.string.msg_log_created));
+                    refreshHabits();
+                }else{
+                    Log.e(TAG, "Error quick logging habit", result.getError());
+                    snackbarMessage.postValue(getApplication().getString(R.string.error_msg_database_general));
+                }
+                
             });
         });
     }

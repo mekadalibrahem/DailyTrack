@@ -2,10 +2,11 @@ package org.aristonis.dailytrack.app.database.repositories;
 
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 
 import org.aristonis.dailytrack.app.TaskScheduler;
 import org.aristonis.dailytrack.app.database.AppDatabase;
+import org.aristonis.dailytrack.app.database.common.OperationResult;
+import org.aristonis.dailytrack.app.database.common.ResultCallback;
 import org.aristonis.dailytrack.app.database.daos.HabitLogDao;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
 
@@ -35,11 +36,15 @@ public class HabitLogRepository {
      * @param durationSeconds Duration of the activity in seconds.
      * @param callback Completion callback.
      */
-    public void create(int habitId, long startTimestamp, int durationSeconds, Callback<Void> callback) {
+    public void create(int habitId, long startTimestamp, int durationSeconds, ResultCallback<Void> callback) {
         taskScheduler.getExecutor().execute(() -> {
-            HabitLog log = new HabitLog(habitId, startTimestamp, durationSeconds);
-            dao.insert(log);
-            postResult(callback, null);
+           try {
+               HabitLog log = new HabitLog(habitId, startTimestamp, durationSeconds);
+               dao.insert(log);
+               mainHandler.post(()-> callback.onResult(new OperationResult<>(null)));
+           }catch (Exception e){
+               mainHandler.post(()-> callback.onResult(new OperationResult<>(e)));
+           }
         });
     }
 
@@ -48,10 +53,14 @@ public class HabitLogRepository {
      * @param log The log entry to delete.
      * @param callback Completion callback.
      */
-    public void delete(HabitLog log, Callback<Void> callback) {
+    public void delete(HabitLog log, ResultCallback<Void> callback) {
         taskScheduler.getExecutor().execute(() -> {
-            dao.delete(log);
-            postResult(callback, null);
+            try{
+                dao.delete(log);
+                mainHandler.post(()-> callback.onResult(new OperationResult<>(null)));
+            }catch (Exception e){
+                mainHandler.post(()-> callback.onResult(new OperationResult<>(e)));
+            }
         });
     }
 
@@ -83,9 +92,6 @@ public class HabitLogRepository {
         return dao.getDurationForPeriod(habitId, periodStart, periodEnd);
     }
 
-    private <T> void postResult(Callback<T> callback, T result) {
-        if (callback != null) mainHandler.post(() -> callback.onComplete(result));
-    }
 
     /**
      * Returns a map of habit IDs to the count of logs within a time range.
@@ -106,10 +112,4 @@ public class HabitLogRepository {
         return dao.getCountForHabitByTimeRange(habitId, start, end);
     }
 
-    /**
-     * Generic callback for habit log operations.
-     */
-    public interface Callback<T> {
-        void onComplete(T result);
-    }
 }

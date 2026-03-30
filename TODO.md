@@ -18,10 +18,10 @@
 - [done] [Tester] JUnit tests to verify `Validator.java` edge cases and Service-layer rejection.
 
 ### Task 2: Advanced Error Handling (Repository & VM)
-- [notStarted] [Architect] Refactor `Repository.Callback<T>` to an interface with `onSuccess(T result)` and `onError(Exception e)`.
-- [notStarted] [Developer] Update Repositories to catch `SQLiteConstraintException` (e.g., unique name violations) and propagate via `onError`.
-- [notStarted] [Developer] Update ViewModels to expose `LiveData<String>` for error messages/Snackbars.
-- [notStarted] [Tester] Verify the app doesn't crash and provides user feedback when a duplicate category is created.
+- [done] [Architect] Refactor `Repository.Callback<T>` to an interface with `onSuccess(T result)` and `onError(Exception e)`.
+- [done] [Developer] Update Repositories to catch `SQLiteConstraintException` (e.g., unique name violations) and propagate via `onError`.
+- [done] [Developer] Update ViewModels to expose `LiveData<String>` for error messages/Snackbars.
+- [done] [Tester] Verify the app doesn't crash and provides user feedback when a duplicate category is created.
 
 ### Task 3: Data Integrity & Business Logic Testing
 - [notStarted] [Architect] Define constraints to prevent "Time Travel" (logs in the future) and negative durations.

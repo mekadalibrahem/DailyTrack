@@ -1,7 +1,6 @@
 package org.aristonis.dailytrack.app.database.services;
 
-import android.util.Log;
-
+import org.aristonis.dailytrack.app.database.common.ResultCallback;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
 import org.aristonis.dailytrack.app.database.entities.HabitWithLogs;
@@ -32,28 +31,28 @@ public class HabitService {
     /**
      * Creates a new habit without a category.
      */
-    public void create(String name, HabitRepository.Callback<Integer> callback) {
+    public void create(String name, ResultCallback<Integer> callback) {
         habitRepository.create(name, null, callback);
     }
 
     /**
      * Creates a new habit with a specific category.
      */
-    public void create(String name, Integer categoryId, HabitRepository.Callback<Integer> callback) {
+    public void create(String name, Integer categoryId, ResultCallback<Integer> callback) {
         habitRepository.create(name, categoryId, callback);
     }
 
     /**
      * Updates an existing habit.
      */
-    public void update(Habit habit, HabitRepository.Callback<Void> callback) {
+    public void update(Habit habit, ResultCallback<Void> callback) {
         habitRepository.update(habit, callback);
     }
 
     /**
      * Deletes a habit and its logs.
      */
-    public void delete(Habit habit, HabitRepository.Callback<Void> callback) {
+    public void delete(Habit habit, ResultCallback<Void> callback) {
         habitRepository.delete(habit, callback);
     }
 
@@ -95,14 +94,14 @@ public class HabitService {
     /**
      * Logs an activity for a habit.
      */
-    public void createLog(int habitId, long startTimestamp, int durationSeconds, HabitLogRepository.Callback<Void> callback) {
+    public void createLog(int habitId, long startTimestamp, int durationSeconds, ResultCallback<Void> callback) {
         logRepository.create(habitId, startTimestamp, durationSeconds, callback);
     }
 
     /**
      * Deletes a habit log entry.
      */
-    public void deleteLog(HabitLog log, HabitLogRepository.Callback<Void> callback) {
+    public void deleteLog(HabitLog log, ResultCallback<Void> callback) {
         logRepository.delete(log, callback);
     }
 
