@@ -1,10 +1,7 @@
 package org.aristonis.dailytrack.app.database.repositories;
 
-import android.os.Handler;
-import android.os.Looper;
 import org.aristonis.dailytrack.app.TaskScheduler;
 import org.aristonis.dailytrack.app.database.AppDatabase;
-import org.aristonis.dailytrack.app.database.common.OperationResult;
 import org.aristonis.dailytrack.app.database.common.ResultCallback;
 import org.aristonis.dailytrack.app.database.daos.HabitDao;
 import org.aristonis.dailytrack.app.database.entities.Habit;
@@ -14,15 +11,12 @@ import java.util.List;
  * Repository for managing {@link Habit} entities.
  * Handles database operations on a background thread using a {@link TaskScheduler}.
  */
-public class HabitRepository {
+public class HabitRepository extends BaseRepository {
     private final HabitDao dao;
-    private final TaskScheduler taskScheduler;
-    private final Handler mainHandler;
 
     public HabitRepository(AppDatabase database, TaskScheduler taskScheduler) {
+        super(taskScheduler);
         this.dao = database.habitDao();
-        this.taskScheduler = taskScheduler;
-        this.mainHandler = new Handler(Looper.getMainLooper());
     }
 
     /**
@@ -32,15 +26,10 @@ public class HabitRepository {
      * @param callback ResultCallback to receive the ID of the newly created habit.
      */
     public void create(String name, Integer categoryId, ResultCallback<Integer> callback) {
-        taskScheduler.getExecutor().execute(() -> {
-            try {
-                Habit habit = new Habit(name, categoryId);
-                long id = dao.insert(habit);
-                mainHandler.post(()->callback.onResult(new OperationResult<>((int)id)));
-            }catch (Exception e){
-                mainHandler.post(()->callback.onResult(new OperationResult<>(e)));
-            }
-        });
+        executeAsync(() -> {
+            Habit habit = new Habit(name, categoryId);
+            return (int) dao.insert(habit);
+        }, callback);
     }
 
     /**
@@ -49,14 +38,7 @@ public class HabitRepository {
      * @param callback ResultCallback to signal completion.
      */
     public void update(Habit habit, ResultCallback<Void> callback) {
-        taskScheduler.getExecutor().execute(() -> {
-            try {
-                dao.update(habit);
-                mainHandler.post(()->callback.onResult(new OperationResult<>(null)));
-            }catch (Exception e){
-                mainHandler.post(()->callback.onResult(new OperationResult<>(e)));
-            }
-        });
+        executeAsyncVoid(() -> dao.update(habit), callback);
     }
 
     /**
@@ -65,15 +47,7 @@ public class HabitRepository {
      * @param callback ResultCallback to signal completion.
      */
     public void delete(Habit habit, ResultCallback<Void> callback) {
-
-        taskScheduler.getExecutor().execute(() -> {
-            try{
-                dao.delete(habit);
-                mainHandler.post(()->callback.onResult(new OperationResult<>(null)));
-            }catch (Exception e){
-                mainHandler.post(()->callback.onResult(new OperationResult<>(e)));
-            }
-        });
+        executeAsyncVoid(() -> dao.delete(habit), callback);
     }
 
     /**
@@ -103,5 +77,4 @@ public class HabitRepository {
     public List<Habit> getUncategorized() {
         return dao.getUncategorized();
     }
-
 }

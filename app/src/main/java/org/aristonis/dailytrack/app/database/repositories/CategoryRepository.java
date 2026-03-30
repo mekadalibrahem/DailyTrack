@@ -1,10 +1,7 @@
 package org.aristonis.dailytrack.app.database.repositories;
 
-import android.os.Handler;
-import android.os.Looper;
 import org.aristonis.dailytrack.app.TaskScheduler;
 import org.aristonis.dailytrack.app.database.AppDatabase;
-import org.aristonis.dailytrack.app.database.common.OperationResult;
 import org.aristonis.dailytrack.app.database.common.ResultCallback;
 import org.aristonis.dailytrack.app.database.daos.HabitCategoryDao;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
@@ -12,17 +9,14 @@ import java.util.List;
 
 /**
  * Repository for managing {@link HabitCategory} entities.
- * Operations are executed asynchronously via {@link TaskScheduler}.
+ * Inherits thread management and error handling from {@link BaseRepository}.
  */
-public class CategoryRepository {
+public class CategoryRepository extends BaseRepository {
     private final HabitCategoryDao dao;
-    private final TaskScheduler taskScheduler;
-    private final Handler mainHandler;
 
     public CategoryRepository(AppDatabase database, TaskScheduler taskScheduler) {
+        super(taskScheduler);
         this.dao = database.habitCategoryDao();
-        this.taskScheduler = taskScheduler;
-        this.mainHandler = new Handler(Looper.getMainLooper());
     }
 
     /**
@@ -33,15 +27,10 @@ public class CategoryRepository {
      * @param callback Completion callback.
      */
     public void addCategory(String name, String color, long timestamp, ResultCallback<Integer> callback) {
-        taskScheduler.getExecutor().execute(() -> {
-          try{
-              HabitCategory category = new HabitCategory(name, color, timestamp);
-              long id =dao.insert(category);
-              mainHandler.post(()-> callback.onResult(new OperationResult<>((int) id)));
-          } catch (Exception e) {
-              mainHandler.post(()->callback.onResult(new OperationResult<>(e)));
-          }
-        });
+        executeAsync(() -> {
+            HabitCategory category = new HabitCategory(name, color, timestamp);
+            return (int) dao.insert(category);
+        }, callback);
     }
 
     /**
@@ -50,14 +39,7 @@ public class CategoryRepository {
      * @param callback Completion callback.
      */
     public void deleteCategory(HabitCategory category, ResultCallback<Void> callback) {
-        taskScheduler.getExecutor().execute(() -> {
-            try{
-                dao.delete(category);
-                mainHandler.post(()->callback.onResult(new OperationResult<>(null)));
-            } catch (Exception e) {
-                mainHandler.post(()->callback.onResult(new OperationResult<>(e)));
-            }
-        });
+        executeAsyncVoid(() -> dao.delete(category), callback);
     }
 
     /**
@@ -66,14 +48,7 @@ public class CategoryRepository {
      * @param callback Completion callback.
      */
     public void updateCategory(HabitCategory category, ResultCallback<Void> callback) {
-        taskScheduler.getExecutor().execute(() -> {
-            try{
-                dao.update(category);
-                mainHandler.post(()->callback.onResult(new OperationResult<>(null)));
-            } catch (Exception e) {
-                mainHandler.post(()->callback.onResult(new OperationResult<>(e)));
-            }
-        });
+        executeAsyncVoid(() -> dao.update(category), callback);
     }
 
     /**

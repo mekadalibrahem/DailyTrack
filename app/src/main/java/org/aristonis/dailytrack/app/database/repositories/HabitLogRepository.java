@@ -1,11 +1,7 @@
 package org.aristonis.dailytrack.app.database.repositories;
 
-import android.os.Handler;
-import android.os.Looper;
-
 import org.aristonis.dailytrack.app.TaskScheduler;
 import org.aristonis.dailytrack.app.database.AppDatabase;
-import org.aristonis.dailytrack.app.database.common.OperationResult;
 import org.aristonis.dailytrack.app.database.common.ResultCallback;
 import org.aristonis.dailytrack.app.database.daos.HabitLogDao;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
@@ -18,15 +14,12 @@ import java.util.Map;
  * Repository for managing {@link HabitLog} entities.
  * Handles persistence and retrieval of habit tracking logs.
  */
-public class HabitLogRepository {
+public class HabitLogRepository extends BaseRepository {
     private final HabitLogDao dao;
-    private final TaskScheduler taskScheduler;
-    private final Handler mainHandler;
 
     public HabitLogRepository(AppDatabase database, TaskScheduler taskScheduler) {
+        super(taskScheduler);
         this.dao = database.habitLogDao();
-        this.taskScheduler = taskScheduler;
-        this.mainHandler = new Handler(Looper.getMainLooper());
     }
 
     /**
@@ -37,15 +30,10 @@ public class HabitLogRepository {
      * @param callback Completion callback.
      */
     public void create(int habitId, long startTimestamp, int durationSeconds, ResultCallback<Void> callback) {
-        taskScheduler.getExecutor().execute(() -> {
-           try {
-               HabitLog log = new HabitLog(habitId, startTimestamp, durationSeconds);
-               dao.insert(log);
-               mainHandler.post(()-> callback.onResult(new OperationResult<>(null)));
-           }catch (Exception e){
-               mainHandler.post(()-> callback.onResult(new OperationResult<>(e)));
-           }
-        });
+        executeAsyncVoid(() -> {
+            HabitLog log = new HabitLog(habitId, startTimestamp, durationSeconds);
+            dao.insert(log);
+        }, callback);
     }
 
     /**
@@ -54,14 +42,7 @@ public class HabitLogRepository {
      * @param callback Completion callback.
      */
     public void delete(HabitLog log, ResultCallback<Void> callback) {
-        taskScheduler.getExecutor().execute(() -> {
-            try{
-                dao.delete(log);
-                mainHandler.post(()-> callback.onResult(new OperationResult<>(null)));
-            }catch (Exception e){
-                mainHandler.post(()-> callback.onResult(new OperationResult<>(e)));
-            }
-        });
+        executeAsyncVoid(() -> dao.delete(log), callback);
     }
 
     /**
