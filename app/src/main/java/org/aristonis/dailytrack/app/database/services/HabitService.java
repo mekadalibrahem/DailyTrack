@@ -1,5 +1,6 @@
 package org.aristonis.dailytrack.app.database.services;
 
+import org.aristonis.dailytrack.app.database.common.OperationResult;
 import org.aristonis.dailytrack.app.database.common.ResultCallback;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitLog;
@@ -21,6 +22,8 @@ public class HabitService {
     private final HabitRepository habitRepository;
     private final HabitLogRepository logRepository;
     private final AppTimeProvider timeProvider;
+
+    public static final int MAX_DURATION_SECONDS = 86400; // 24 hours
 
     public HabitService(HabitRepository habitRepository, HabitLogRepository logRepository, AppTimeProvider appTimeProvider) {
         this.habitRepository = habitRepository;
@@ -92,9 +95,28 @@ public class HabitService {
     }
 
     /**
-     * Logs an activity for a habit.
+     * Logs an activity for a habit with strict business rule validation.
      */
     public void createLog(int habitId, long startTimestamp, int durationSeconds, ResultCallback<Void> callback) {
+        // Business Rule 1: No negative or zero duration
+        if (durationSeconds <= 0) {
+            callback.onResult(new OperationResult<>(new IllegalArgumentException("INVALID_DURATION")));
+            return;
+        }
+
+        // Business Rule 2: No logs exceeding 24 hours
+        if (durationSeconds > MAX_DURATION_SECONDS) {
+            callback.onResult(new OperationResult<>(new IllegalArgumentException("DURATION_TOO_LONG")));
+            return;
+        }
+
+        // Business Rule 3: No future logging (Time Travel)
+        long now = timeProvider.currentTimeMillis();
+        if (startTimestamp > now + 1000) { // Allowed 1s buffer for clock drift
+            callback.onResult(new OperationResult<>(new IllegalArgumentException("FUTURE_TIMESTAMP")));
+            return;
+        }
+
         logRepository.create(habitId, startTimestamp, durationSeconds, callback);
     }
 

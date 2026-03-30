@@ -14,5 +14,10 @@ public class ErrorFactory {
         return new UniqueErrorItem(messageResId);
     }
 
-    // Future: add more methods like diskFull(), foreignKey(), etc.
+    /**
+     * Creates a MessageContainsErrorItem to match technical codes from the Service layer.
+     */
+    public static ErrorItem contains(String keyword, @StringRes int messageResId) {
+        return new MessageContainsErrorItem(keyword, messageResId);
+    }
 }

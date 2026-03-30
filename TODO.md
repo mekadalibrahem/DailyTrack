@@ -25,14 +25,14 @@
 - [done] [Architect] Design `BaseRepository` to centralize threading and error handling logic.
 - [done] [Developer] Refactor `HabitRepository`, `CategoryRepository`, and `HabitLogRepository` to inherit from `BaseRepository`.
 - [done] [Tester] Verify existing tests still pass after repository refactoring.
-- [notStarted] [Architect] Design `ErrorMapper` and `ErrorContext` for centralized technical-to-human error translation.
-- [notStarted] [Developer] Implement `ErrorMapper` and refactor all ViewModels to use it for consistent error reporting.
-- [notStarted] [Tester] Unit test `ErrorMapper` with various Exception types.
+- [done] [Architect] Design `ErrorMapper` and `ErrorContext` for centralized technical-to-human error translation.
+- [done] [Developer] Implement `ErrorMapper` and refactor all ViewModels to use it for consistent error reporting.
+- [done] [Tester] Unit test `ErrorMapper` with various Exception types.
 
 ### Task 3: Data Integrity & Business Logic Testing
-- [notStarted] [Architect] Define constraints to prevent "Time Travel" (logs in the future) and negative durations.
-- [notStarted] [Developer] Implement logic in `HabitService` to reject invalid log entries.
-- [notStarted] [Tester] Unit tests for `DateTimeUtils` (ensuring correct period boundaries) and `HabitService` duration aggregations.
+- [done] [Architect] Define constraints to prevent "Time Travel" (logs in the future) and negative durations.
+- [done] [Developer] Implement logic in `HabitService` to reject invalid log entries.
+- [done] [Tester] Unit tests for `DateTimeUtils` (ensuring correct period boundaries) and `HabitService` duration aggregations.
 
 ### Task 4: Security & Privacy Audit
 - [notStarted] [Architect] Identify sensitive data logging (Logcat) and verify `ProGuard/R8` rules for production.

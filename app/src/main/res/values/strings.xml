@@ -92,4 +92,6 @@
     <string name="error_msg_habit_name_taken">This habit name is already taken!</string>
     <string name="error_msg_category_name_taken">This category name is already taken!</string>
     <string name="error_msg_database_general">A database error occurred.</string>
+    <string name="error_msg_invalid_timestamp">Logging into the future is not allowed.</string>
+    <string name="error_msg_duration_too_long">Duration exceeds the 24-hour limit.</string>
 </resources>

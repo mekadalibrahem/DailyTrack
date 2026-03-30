@@ -116,7 +116,13 @@ public class CategoryDetailViewModel extends AndroidViewModel {
                     loadCategoryData(categoryId, categoryName.getValue());
                 }else{
                     Log.e(TAG, "Error quick logging habit in category", result.getError());
-                    snackbarMessage.postValue(ErrorMapper.getMessage(getApplication(), result.getError(), R.string.error_msg_database_general));
+                    String errorMsg = ErrorMapper.getMessage(getApplication(), result.getError(), 
+                            R.string.error_msg_database_general,
+                            ErrorFactory.contains("FUTURE_TIMESTAMP", R.string.error_msg_invalid_timestamp),
+                            ErrorFactory.contains("DURATION_TOO_LONG", R.string.error_msg_duration_too_long),
+                            ErrorFactory.contains("INVALID_DURATION", R.string.validate_msg_invalid_duration));
+                    
+                    snackbarMessage.postValue(errorMsg);
                 }
             });
         });
