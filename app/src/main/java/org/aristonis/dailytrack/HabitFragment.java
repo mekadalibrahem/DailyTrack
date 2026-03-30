@@ -31,6 +31,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Fragment for displaying and editing Habit details.
+ */
 public class HabitFragment extends Fragment {
 
     private static final String ARG_HABIT_ID = "habit_id";
@@ -41,8 +44,8 @@ public class HabitFragment extends Fragment {
     private PeriodType currentPeriodType = PeriodType.TODAY;
     private int habitId;
 
-    private List<String> categoryNames = new ArrayList<>();
-    private List<Integer> categoryIds = new ArrayList<>();
+    private final List<String> categoryNames = new ArrayList<>();
+    private final List<Integer> categoryIds = new ArrayList<>();
     private Integer selectedCategoryId;
 
     public HabitFragment() {
@@ -72,6 +75,8 @@ public class HabitFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        // Scoped to activity if we want to share with a dialog, 
+        // but here we use the fragment scope and childFragmentManager for the dialog.
         viewModel = new ViewModelProvider(this).get(HabitDetailViewModel.class);
 
         setupUI();
@@ -86,7 +91,10 @@ public class HabitFragment extends Fragment {
         fragmentBinding.fHabitDetailToolbar.setNavigationOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
 
         fragmentBinding.fHabitDetailButtonEditToggle.setOnClickListener(v -> setEditMode(true));
-        fragmentBinding.fHabitDetailButtonCansel.setOnClickListener(v -> setEditMode(false));
+        fragmentBinding.fHabitDetailButtonCansel.setOnClickListener(v -> {
+            viewModel.resetEditState();
+            setEditMode(false);
+        });
         fragmentBinding.fHabitDetailButtonDelete.setOnClickListener(v -> {
             Habit h = viewModel.getHabit().getValue();
             if (h != null) viewModel.deleteHabit(h);
@@ -143,6 +151,18 @@ public class HabitFragment extends Fragment {
         viewModel.getNavigateBack().observe(getViewLifecycleOwner(), shouldNavigate -> {
             if (shouldNavigate) NavHostFragment.findNavController(this).navigateUp();
         });
+
+        // Validation Observers
+        viewModel.getNameError().observe(getViewLifecycleOwner(), error -> {
+            fragmentBinding.fHabitDetailTextInputLayoutName.setError(error);
+        });
+
+        viewModel.getEditModeFinished().observe(getViewLifecycleOwner(), finished -> {
+            if (Boolean.TRUE.equals(finished)) {
+                setEditMode(false);
+                viewModel.resetEditState();
+            }
+        });
     }
 
     public void setEditMode(boolean editMode) {
@@ -159,7 +179,7 @@ public class HabitFragment extends Fragment {
         fragmentBinding.fHabitDetailTextViewNameDisplay.setText(h.name);
         fragmentBinding.fHabitDetailToolbar.setTitle(h.name);
 
-        if (categoryIds != null && !categoryIds.isEmpty()) {
+        if (!categoryIds.isEmpty()) {
             int index = categoryIds.indexOf(h.category_id);
             if (index >= 0) {
                 fragmentBinding.fHabitDetailAutoCompleteCategory.setText(categoryNames.get(index), false);
@@ -194,29 +214,20 @@ public class HabitFragment extends Fragment {
 
     private void saveAction() {
         if (fragmentBinding == null) return;
-        String newName = Objects.requireNonNull(fragmentBinding.fHabitDetailTextInputName.getText()).toString().trim();
-        if (newName.isEmpty()) return;
+        String newName = Objects.requireNonNull(fragmentBinding.fHabitDetailTextInputName.getText()).toString();
 
         Habit h = viewModel.getHabit().getValue();
         if (h != null) {
+            // We create a copy or update fields, the VM will validate
             h.name = newName;
             h.category_id = selectedCategoryId;
             viewModel.updateHabit(h);
-            setEditMode(false);
         }
     }
 
     private void showAddLogDialog() {
         CreateHabitLogDialog dialog = new CreateHabitLogDialog();
-        dialog.setListener(new CreateHabitLogDialog.OnLogAddedListener() {
-            @Override
-            public void onLogAdded(int durationSeconds) {
-                if (durationSeconds > 0) viewModel.addLog(habitId, durationSeconds, currentPeriodType);
-            }
-
-            @Override
-            public void onLogCancelled() { }
-        });
+        // Passing the habit ID. We will update the dialog to use the Shared ViewModel
         dialog.show(getChildFragmentManager(), "CreateHabitLogDialog");
     }
 

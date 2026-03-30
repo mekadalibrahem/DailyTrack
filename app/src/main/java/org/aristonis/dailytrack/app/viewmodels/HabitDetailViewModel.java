@@ -15,9 +15,14 @@ import org.aristonis.dailytrack.app.database.entities.HabitLog;
 import org.aristonis.dailytrack.app.utils.date.PeriodCalculator;
 import org.aristonis.dailytrack.app.utils.date.PeriodType;
 import org.aristonis.dailytrack.app.utils.date.TimeRange;
+import org.aristonis.dailytrack.app.utils.validations.Validator;
 
 import java.util.List;
 
+/**
+ * ViewModel for Habit Detail screen.
+ * Handles single habit operations, statistics, and edit validation.
+ */
 public class HabitDetailViewModel extends AndroidViewModel {
     private final AppManager appManager;
     private final PeriodCalculator periodCalculator;
@@ -29,6 +34,10 @@ public class HabitDetailViewModel extends AndroidViewModel {
     private final MutableLiveData<Integer> periodCount = new MutableLiveData<>();
     private final MutableLiveData<String> snackbarMessage = new MutableLiveData<>();
     private final MutableLiveData<Boolean> navigateBack = new MutableLiveData<>(false);
+    
+    // Validation
+    private final MutableLiveData<String> nameError = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> editModeFinished = new MutableLiveData<>(false);
 
     public HabitDetailViewModel(@NonNull Application application) {
         super(application);
@@ -62,6 +71,11 @@ public class HabitDetailViewModel extends AndroidViewModel {
     }
 
     public void addLog(int habitId, int durationSeconds, PeriodType currentPeriod) {
+        if (durationSeconds <= 0) {
+            snackbarMessage.setValue(getApplication().getString(R.string.validate_msg_invalid_duration));
+            return;
+        }
+
         appManager.getTaskScheduler().getExecutor().execute(() -> {
             long startTimestamp = appManager.getAppTimeProvider().currentTimeMillis();
             appManager.getFacade().createHabitLog(habitId, startTimestamp, durationSeconds, unused -> {
@@ -80,11 +94,31 @@ public class HabitDetailViewModel extends AndroidViewModel {
         });
     }
 
+    /**
+     * Updates habit with validation.
+     */
     public void updateHabit(Habit habitToUpdate) {
+        String sanitizedName = Validator.sanitize(habitToUpdate.name);
+        boolean hasError = false;
+
+        if (!Validator.required(sanitizedName)) {
+            nameError.setValue(getApplication().getString(R.string.validate_msg_field_required));
+            hasError = true;
+        } else if (!Validator.minLength(sanitizedName, 3)) {
+            nameError.setValue(getApplication().getString(R.string.validate_msg_field_min, 3));
+            hasError = true;
+        } else {
+            nameError.setValue(null);
+        }
+
+        if (hasError) return;
+
+        habitToUpdate.name = sanitizedName;
         appManager.getTaskScheduler().getExecutor().execute(() -> {
             appManager.getFacade().updateHabit(habitToUpdate, unused -> {
                 snackbarMessage.postValue(getApplication().getString(R.string.msg_habit_updated));
                 habit.postValue(habitToUpdate);
+                editModeFinished.postValue(true);
             });
         });
     }
@@ -105,6 +139,12 @@ public class HabitDetailViewModel extends AndroidViewModel {
     public LiveData<Integer> getPeriodCount() { return periodCount; }
     public LiveData<String> getSnackbarMessage() { return snackbarMessage; }
     public LiveData<Boolean> getNavigateBack() { return navigateBack; }
+    public LiveData<String> getNameError() { return nameError; }
+    public LiveData<Boolean> getEditModeFinished() { return editModeFinished; }
     
     public void clearSnackbarMessage() { snackbarMessage.setValue(null); }
+    public void resetEditState() {
+        nameError.setValue(null);
+        editModeFinished.setValue(false);
+    }
 }

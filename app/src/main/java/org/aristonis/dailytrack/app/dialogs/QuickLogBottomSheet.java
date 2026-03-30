@@ -10,12 +10,20 @@ import androidx.annotation.Nullable;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
+import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.databinding.DialogQuickLogBinding;
 
 import java.util.Objects;
 
+/**
+ * BottomSheet for quick-logging a habit with a duration in minutes.
+ * Used in HabitsFragment and CategoryFragment.
+ */
 public class QuickLogBottomSheet extends BottomSheetDialogFragment {
 
+    /**
+     * Interface for communicating the log results back to the caller.
+     */
     public interface OnLogSavedListener {
         void onLogSaved(int habitId, int durationMinutes);
     }
@@ -62,31 +70,55 @@ public class QuickLogBottomSheet extends BottomSheetDialogFragment {
         super.onViewCreated(view, savedInstanceState);
 
         binding.dQuickLogTextViewHabitName.setText(habitName);
-
         binding.dQuickLogMaterialButtonCancel.setOnClickListener(v -> dismiss());
 
         binding.dQuickLogMaterialButtonSave.setOnClickListener(v -> {
-            String durationStr = Objects.requireNonNull(binding.dQuickLogTextInputEditTextDuration.getText()).toString().trim();
-            if (durationStr.isEmpty()) {
-                binding.dQuickLogTextInputLayoutDuration.setError("Enter duration");
-                return;
-            }
-
-            try {
-                int durationMinutes = Integer.parseInt(durationStr);
-                if (durationMinutes <= 0) {
-                    binding.dQuickLogTextInputLayoutDuration.setError("Must be > 0");
-                    return;
-                }
-
-                if (listener != null) {
-                    listener.onLogSaved(habitId, durationMinutes);
-                }
+            if (validateAndSubmit()) {
                 dismiss();
-            } catch (NumberFormatException e) {
-                binding.dQuickLogTextInputLayoutDuration.setError("Invalid number");
             }
         });
+    }
+
+    /**
+     * Validates input and triggers the listener if successful.
+     */
+    private boolean validateAndSubmit() {
+        String durationStr = Objects.requireNonNull(binding.dQuickLogTextInputEditTextDuration.getText()).toString().trim();
+        
+        if (durationStr.isEmpty()) {
+            binding.dQuickLogTextInputLayoutDuration.setError(getString(R.string.duration_required));
+            return false;
+        }
+
+        try {
+            int durationMinutes = Integer.parseInt(durationStr);
+            
+            if (durationMinutes <= 0) {
+                binding.dQuickLogTextInputLayoutDuration.setError(getString(R.string.validate_msg_invalid_duration));
+                return false;
+            }
+            
+            // Limit to 24 hours (1440 minutes)
+            if (durationMinutes > 1440) {
+                binding.dQuickLogTextInputLayoutDuration.setError(getString(R.string.invalid_minutes));
+                return false;
+            }
+
+            binding.dQuickLogTextInputLayoutDuration.setError(null);
+            if (listener != null) {
+                listener.onLogSaved(habitId, durationMinutes);
+            }
+            return true;
+            
+        } catch (NumberFormatException e) {
+            binding.dQuickLogTextInputLayoutDuration.setError(getString(R.string.invalid_number));
+            return false;
+        }
+    }
+
+    @Override
+    public int getTheme() {
+        return R.style.Theme_DailyTrack;
     }
 
     @Override

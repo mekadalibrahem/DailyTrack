@@ -8,25 +8,19 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.android.material.snackbar.Snackbar;
 
 import org.aristonis.dailytrack.R;
+import org.aristonis.dailytrack.app.viewmodels.CategoriesViewModel;
 import org.aristonis.dailytrack.databinding.DialogCreateCategoryBinding;
 
 public class CreateCategoryDialog extends BottomSheetDialogFragment {
     private DialogCreateCategoryBinding binding;
-
-    public interface OnCategoryCreatedListener {
-        void onCategoryCreated(String name, String color);
-        void onCategoryCancelled();
-    }
-
-    private OnCategoryCreatedListener listener;
-
-    public void setListener(OnCategoryCreatedListener listener) {
-        this.listener = listener;
-    }
+    private CategoriesViewModel viewModel;
+    private String selectedColor = "#b2f8ee";
 
     @Nullable
     @Override
@@ -38,11 +32,21 @@ public class CreateCategoryDialog extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        viewModel = new ViewModelProvider(requireActivity()).get(CategoriesViewModel.class);
+        
+        setupUI();
+        setupObservers();
+    }
 
+    @Override
+    public void onStart() {
+        super.onStart();
+        viewModel.resetDialogState();
+    }
+
+    private void setupUI() {
         // Default values
-        String defaultColor = "#b2f8ee";
-        binding.dCreateCategoryViewColorPreview.setBackgroundColor(android.graphics.Color.parseColor(defaultColor));
-        String[] selectedColor = {defaultColor};
+        binding.dCreateCategoryViewColorPreview.setBackgroundColor(android.graphics.Color.parseColor(selectedColor));
 
         // Color palette
         int[] colorPalette = {
@@ -57,27 +61,33 @@ public class CreateCategoryDialog extends BottomSheetDialogFragment {
 
         binding.dCreateCategoryButtonColorPicker.setOnClickListener(v -> {
             colorIndex[0] = (colorIndex[0] + 1) % colorPalette.length;
-            selectedColor[0] = String.format("#%06X", (0xFFFFFF & colorPalette[colorIndex[0]]));
+            selectedColor = String.format("#%06X", (0xFFFFFF & colorPalette[colorIndex[0]]));
             binding.dCreateCategoryViewColorPreview.setBackgroundColor(colorPalette[colorIndex[0]]);
         });
 
         binding.dCreateCategoryMaterialButtonSave.setOnClickListener(v -> {
             String name = binding.dCreateCategoryEditCategoryName.getText().toString().trim();
-            if (name.isEmpty()) {
-                binding.dCreateCategoryLayoutCategoryName.setError(getString(R.string.error_name_required));
-                binding.dCreateCategoryEditCategoryName.requestFocus();
-                return;
-            }
-            binding.dCreateCategoryLayoutCategoryName.setError(null);
-            if (listener != null) {
-                listener.onCategoryCreated(name, selectedColor[0]);
-            }
-            dismiss();
+            viewModel.createCategory(name, selectedColor);
         });
 
-        binding.dCreateCategoryMaterialButtonCancel.setOnClickListener(v -> {
-            if (listener != null) listener.onCategoryCancelled();
-            dismiss();
+        binding.dCreateCategoryMaterialButtonCancel.setOnClickListener(v -> dismiss());
+    }
+
+    private void setupObservers() {
+        viewModel.getNameError().observe(getViewLifecycleOwner(), error -> {
+            binding.dCreateCategoryLayoutCategoryName.setError(error);
+        });
+
+        viewModel.getColorError().observe(getViewLifecycleOwner(), error -> {
+            if (error != null) {
+                Snackbar.make(binding.getRoot(), error, Snackbar.LENGTH_SHORT).show();
+            }
+        });
+
+        viewModel.getShouldDismissDialog().observe(getViewLifecycleOwner(), shouldDismiss -> {
+            if (Boolean.TRUE.equals(shouldDismiss)) {
+                dismiss();
+            }
         });
     }
 

@@ -51,7 +51,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        habitsViewModel = new ViewModelProvider(this).get(HabitsViewModel.class);
+        habitsViewModel = new ViewModelProvider(requireActivity()).get(HabitsViewModel.class);
 
         setupObservers();
         bindViews();
@@ -62,7 +62,7 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     }
 
     private void bindViews() {
-        fragmentBinding.fHabitsFabAdd.setOnClickListener(v -> createNewHabit());
+        fragmentBinding.fHabitsFabAdd.setOnClickListener(v -> new CreateHabitDialog().show(getParentFragmentManager(), "CreateHabitDialog"));
         fragmentBinding.fHabitsViewEmptyState.setState(
                 R.drawable.ic_habit_24,
                 getString(R.string.label_no_habits),
@@ -74,22 +74,6 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         adapter = new HabitAdapter(null, this);
         fragmentBinding.fHabitsRecyclerViewHabits.setLayoutManager(new LinearLayoutManager(getContext()));
         fragmentBinding.fHabitsRecyclerViewHabits.setAdapter(adapter);
-    }
-
-    private void createNewHabit() {
-        CreateHabitDialog dialog = new CreateHabitDialog();
-        dialog.setListener(new CreateHabitDialog.OnCreateHabitListener() {
-            @Override
-            public void onHabitCreated(String name, Integer categoryId) {
-                habitsViewModel.createHabit(name, categoryId);
-            }
-
-            @Override
-            public void onHabitCancelled() {
-                // No-op
-            }
-        });
-        dialog.show(getParentFragmentManager(), "CreateHabitDialog");
     }
 
     @SuppressLint("NotifyDataSetChanged")

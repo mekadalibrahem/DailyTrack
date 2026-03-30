@@ -38,7 +38,7 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        categoriesViewModel = new ViewModelProvider(this).get(CategoriesViewModel.class);
+        categoriesViewModel = new ViewModelProvider(requireActivity()).get(CategoriesViewModel.class);
 
         setupUI();
         setupObservers();
@@ -48,7 +48,7 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
 
     private void setupUI() {
         fragmentBinding.recyclerCategories.setLayoutManager(new LinearLayoutManager(getContext()));
-        fragmentBinding.fabAddCategory.setOnClickListener(v -> createNewCategory());
+        fragmentBinding.fabAddCategory.setOnClickListener(v ->  new CreateCategoryDialog().show(getParentFragmentManager(), "CreateCategoryDialog"));
         fragmentBinding.fCategoriesEmptyStateViewEmptyCategories.setState(
                 R.drawable.baseline_category_24,
                 getString(R.string.label_empty_categories),
@@ -75,21 +75,6 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
         });
     }
 
-    private void createNewCategory() {
-        CreateCategoryDialog dialog = new CreateCategoryDialog();
-        dialog.setListener(new CreateCategoryDialog.OnCategoryCreatedListener() {
-            @Override
-            public void onCategoryCreated(String name, String color) {
-                categoriesViewModel.createCategory(name, color);
-            }
-
-            @Override
-            public void onCategoryCancelled() {
-                // No action needed
-            }
-        });
-        dialog.show(getParentFragmentManager(), "CreateCategoryDialog");
-    }
 
     @Override
     public void onDelete(HabitCategory category) {

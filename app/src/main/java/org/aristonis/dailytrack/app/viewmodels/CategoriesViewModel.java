@@ -10,13 +10,23 @@ import androidx.lifecycle.MutableLiveData;
 import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
+import org.aristonis.dailytrack.app.utils.validations.Validator;
 
 import java.util.List;
 
+/**
+ * ViewModel for CategoriesFragment.
+ * Manages the state of the categories list and creation validation.
+ */
 public class CategoriesViewModel extends AndroidViewModel {
     private final AppManager appManager;
     private final MutableLiveData<List<HabitCategory>> categories = new MutableLiveData<>();
     private final MutableLiveData<String> snackbarMessage = new MutableLiveData<>();
+    
+    // Validation LiveData
+    private final MutableLiveData<String> nameError = new MutableLiveData<>();
+    private final MutableLiveData<String> colorError = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> shouldDismissDialog = new MutableLiveData<>(false);
 
     public CategoriesViewModel(@NonNull Application application) {
         super(application);
@@ -30,11 +40,42 @@ public class CategoriesViewModel extends AndroidViewModel {
         });
     }
 
+    /**
+     * Creates a new category with validation.
+     */
     public void createCategory(String name, String color) {
+        String sanitizedName = Validator.sanitize(name);
+        boolean hasError = false;
+
+        // Name Validation
+        if (!Validator.required(sanitizedName)) {
+            nameError.setValue(getApplication().getString(R.string.validate_msg_field_required));
+            hasError = true;
+        } else if (!Validator.minLength(sanitizedName, 3)) {
+            nameError.setValue(getApplication().getString(R.string.validate_msg_field_min, 3));
+            hasError = true;
+        } else if (!Validator.maxLength(sanitizedName, Validator.MAX_NAME_LENGTH)) {
+            nameError.setValue(getApplication().getString(R.string.validate_msg_field_max, Validator.MAX_NAME_LENGTH));
+            hasError = true;
+        } else {
+            nameError.setValue(null);
+        }
+
+        // Color Validation
+        if (!Validator.isValidHexColor(color)) {
+            colorError.setValue(getApplication().getString(R.string.validate_msg_invalid_color));
+            hasError = true;
+        } else {
+            colorError.setValue(null);
+        }
+
+        if (hasError) return;
+
         appManager.getTaskScheduler().getExecutor().execute(() -> {
             long timestamp = appManager.getAppTimeProvider().currentTimeMillis();
-            appManager.getFacade().createCategory(name, color, timestamp, unused -> {
+            appManager.getFacade().createCategory(sanitizedName, color, timestamp, unused -> {
                 snackbarMessage.postValue(getApplication().getString(R.string.msg_category_created));
+                shouldDismissDialog.postValue(true);
                 refreshCategories();
             });
         });
@@ -49,15 +90,19 @@ public class CategoriesViewModel extends AndroidViewModel {
         });
     }
 
-    public LiveData<List<HabitCategory>> getCategories() {
-        return categories;
-    }
-
-    public LiveData<String> getSnackbarMessage() {
-        return snackbarMessage;
-    }
+    public LiveData<List<HabitCategory>> getCategories() { return categories; }
+    public LiveData<String> getSnackbarMessage() { return snackbarMessage; }
+    public LiveData<String> getNameError() { return nameError; }
+    public LiveData<String> getColorError() { return colorError; }
+    public LiveData<Boolean> getShouldDismissDialog() { return shouldDismissDialog; }
 
     public void clearSnackbarMessage() {
         snackbarMessage.setValue(null);
+    }
+
+    public void resetDialogState() {
+        shouldDismissDialog.setValue(false);
+        nameError.setValue(null);
+        colorError.setValue(null);
     }
 }

@@ -11,6 +11,7 @@ import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
+import org.aristonis.dailytrack.app.utils.validations.Validator;
 
 import java.util.List;
 import java.util.Map;
@@ -27,7 +28,8 @@ public class HabitsViewModel extends AndroidViewModel {
     private final MutableLiveData<Map<Integer, Integer>> counts = new MutableLiveData<>();
     private final MutableLiveData<List<HabitCategory>> categories = new MutableLiveData<>();
     private final MutableLiveData<String> snackbarMessage = new MutableLiveData<>();
-
+    private final MutableLiveData<String> nameError = new MutableLiveData<>();
+    MutableLiveData<Boolean> shouldDismissDialog = new MutableLiveData<>(false);
     public HabitsViewModel(@NonNull Application application) {
         super(application);
         appManager = AppManager.getInstance(application.getApplicationContext());
@@ -56,12 +58,32 @@ public class HabitsViewModel extends AndroidViewModel {
      * @param categoryId ID of the category, or null.
      */
     public void createHabit(String name, Integer categoryId) {
-        appManager.getTaskScheduler().getExecutor().execute(() -> {
-            appManager.getFacade().createHabit(name, categoryId, unused -> {
-                snackbarMessage.postValue(getApplication().getString(R.string.msg_habit_created));
-                refreshHabits();
+        boolean hasError = false;
+        String sanitizedName = Validator.sanitize(name);
+        if(!Validator.required(sanitizedName)){
+            nameError.postValue(getApplication().getString(R.string.validate_msg_field_required));
+            hasError = true;
+        }
+        if(!Validator.minLength(sanitizedName, 4) && !hasError){
+            nameError.postValue(getApplication().getString(R.string.validate_msg_field_min, 4));
+            hasError = true;
+        }
+        if(hasError) {
+            shouldDismissDialog.postValue(false);
+            return;
+        }else{
+            nameError.postValue(null);
+            appManager.getTaskScheduler().getExecutor().execute(() -> {
+                appManager.getFacade().createHabit(name, categoryId, unused -> {
+                    snackbarMessage.postValue(getApplication().getString(R.string.msg_habit_created));
+                    shouldDismissDialog.postValue(true);
+                    refreshHabits();
+
+                });
             });
-        });
+
+        }
+
     }
 
     /**
@@ -84,11 +106,16 @@ public class HabitsViewModel extends AndroidViewModel {
     public LiveData<Map<Integer, Integer>> getCounts() { return counts; }
     public LiveData<List<HabitCategory>> getCategories() { return categories; }
     public LiveData<String> getSnackbarMessage() { return snackbarMessage; }
+    public MutableLiveData<String> getNameError() {return nameError;}
+    public MutableLiveData<Boolean> getShouldDismissDialog() {return shouldDismissDialog;}
 
     /**
      * Clears the snackbar message after it has been shown.
      */
     public void clearSnackbarMessage() {
         snackbarMessage.setValue(null);
+    }
+    public void resetDialogState(){
+        shouldDismissDialog.setValue(false);
     }
 }

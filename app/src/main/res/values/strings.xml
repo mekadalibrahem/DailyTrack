@@ -79,5 +79,12 @@
     <string name="msg_habit_deleted">Habit deleted successfully</string>
     <string name="label_quick_log">Quick Log</string>
     <string name="hint_duration_minutes">Duration (minutes)</string>
-
+    
+    <!-- Validation Messages -->
+    <string name="validate_msg_field_required">This field is required</string>
+    <string name="validate_msg_field_min">Must be at least %1$d characters</string>
+    <string name="validate_msg_field_max">Must be less than %1$d characters</string>
+    <string name="validate_msg_invalid_color">Please select a valid color</string>
+    <string name="validate_msg_invalid_duration">Duration must be greater than zero</string>
+    <string name="err_invalid_name">Please enter a valid name</string>
 </resources>

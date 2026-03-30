@@ -9,12 +9,14 @@ import android.widget.ArrayAdapter;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
+import org.aristonis.dailytrack.app.viewmodels.HabitsViewModel;
 import org.aristonis.dailytrack.databinding.DialogCreateHabitBinding;
 
 import java.util.ArrayList;
@@ -25,6 +27,7 @@ public class CreateHabitDialog extends BottomSheetDialogFragment {
     private List<String> categoryNames;
     private List<Integer> categoryIds;
     private Integer selectedCategoryId;
+    private HabitsViewModel viewModel;
 
     public interface OnCreateHabitListener {
         void onHabitCreated(String name, @Nullable Integer categoryId);
@@ -41,7 +44,20 @@ public class CreateHabitDialog extends BottomSheetDialogFragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = DialogCreateHabitBinding.inflate(inflater, container, false);
+        viewModel = new ViewModelProvider(requireActivity()).get(HabitsViewModel.class);
+        viewModel.resetDialogState();
+        setupObservers();
         return binding.getRoot();
+    }
+    private void setupObservers(){
+        viewModel.getNameError().observe(getViewLifecycleOwner(), error -> {
+            binding.dCreateHabitTextInputLayoutHabitName.setError(error);
+        });
+        viewModel.getShouldDismissDialog().observe(getViewLifecycleOwner(), dismiss -> {
+            if(dismiss){
+                dismiss();
+            }
+        });
     }
 
     @Override
@@ -56,17 +72,10 @@ public class CreateHabitDialog extends BottomSheetDialogFragment {
 
         binding.dCreateHabitMaterialButtonSave.setOnClickListener(v -> {
             String name = binding.dCreateHabitTextInputEditTextHabitName.getText().toString().trim();
-            if (name.isEmpty()) {
-                binding.dCreateHabitTextInputLayoutHabitName.setError(getString(R.string.error_name_required));
-                binding.dCreateHabitTextInputLayoutHabitName.requestFocus();
-                return;
-            }
-            binding.dCreateHabitTextInputLayoutHabitName.setError(null);
-
+            viewModel.createHabit(name, selectedCategoryId);
             if (listener != null) {
                 listener.onHabitCreated(name, selectedCategoryId);
             }
-            dismiss();
         });
 
         binding.dCreateHabitMaterialButtonCancel.setOnClickListener(v -> {

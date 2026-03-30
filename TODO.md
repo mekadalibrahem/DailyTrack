@@ -7,12 +7,15 @@
 - [done] Implement "Quick Log" BottomSheet from Habits list.
 - [done] Improve Empty State visuals with themed illustrations.
 
-## Code Quality & Reliability
+## Code Quality & Reliability (Orchestration Phase)
 ### Task 1: Robust Input Validation & Sanitization
-- [notStarted] [Architect] Design validation rules for Habit/Category names (length, whitespace, unique names) and Log durations.
-- [notStarted] [Developer] Implement validation logic in `HabitService` and `CategoryService`.
-- [notStarted] [Developer] Move hardcoded validation messages to `strings.xml`.
-- [notStarted] [Tester] JUnit tests to verify edge cases (empty strings, extremely long names, special characters).
+- [done] [Architect] Design validation rules for Habit/Category names (length, whitespace, unique names) and Log durations.
+- [done] [Developer] Finalize validation in `HabitsViewModel` and `CreateHabitDialog`.
+- [done] [Developer] Implement validation in `CategoryViewModel` and `CreateCategoryDialog`.
+- [done] [Developer] Implement edit-mode validation in `HabitDetailViewModel` and `CategoryDetailViewModel`.
+- [done] [Developer] Ensure all validation messages are in `strings.xml`.
+- [done] [Developer] Implement validation for `CreateHabitLogDialog` and `QuickLogBottomSheet`.
+- [done] [Tester] JUnit tests to verify `Validator.java` edge cases and Service-layer rejection.
 
 ### Task 2: Advanced Error Handling (Repository & VM)
 - [notStarted] [Architect] Refactor `Repository.Callback<T>` to an interface with `onSuccess(T result)` and `onError(Exception e)`.

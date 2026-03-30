@@ -11,10 +11,15 @@ import org.aristonis.dailytrack.R;
 import org.aristonis.dailytrack.app.AppManager;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
+import org.aristonis.dailytrack.app.utils.validations.Validator;
 
 import java.util.List;
 import java.util.Map;
 
+/**
+ * ViewModel for Category Detail screen.
+ * Manages habits within a category and category update validation.
+ */
 public class CategoryDetailViewModel extends AndroidViewModel {
     private final AppManager appManager;
     private final MutableLiveData<List<Habit>> habits = new MutableLiveData<>();
@@ -22,6 +27,10 @@ public class CategoryDetailViewModel extends AndroidViewModel {
     private final MutableLiveData<Map<Integer, Integer>> counts = new MutableLiveData<>();
     private final MutableLiveData<String> snackbarMessage = new MutableLiveData<>();
     private final MutableLiveData<String> categoryName = new MutableLiveData<>();
+    
+    // Validation
+    private final MutableLiveData<String> nameError = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> editModeFinished = new MutableLiveData<>(false);
 
     public CategoryDetailViewModel(@NonNull Application application) {
         super(application);
@@ -43,18 +52,42 @@ public class CategoryDetailViewModel extends AndroidViewModel {
         });
     }
 
+    /**
+     * Updates category with validation.
+     */
     public void updateCategory(int categoryId, String newName, String color) {
+        String sanitizedName = Validator.sanitize(newName);
+        boolean hasError = false;
+
+        if (!Validator.required(sanitizedName)) {
+            nameError.setValue(getApplication().getString(R.string.validate_msg_field_required));
+            hasError = true;
+        } else if (!Validator.minLength(sanitizedName, 3)) {
+            nameError.setValue(getApplication().getString(R.string.validate_msg_field_min, 3));
+            hasError = true;
+        } else {
+            nameError.setValue(null);
+        }
+
+        if (hasError) return;
+
         appManager.getTaskScheduler().getExecutor().execute(() -> {
-            HabitCategory updatedCategory = new HabitCategory(newName, color, appManager.getAppTimeProvider().currentTimeMillis());
+            HabitCategory updatedCategory = new HabitCategory(sanitizedName, color, appManager.getAppTimeProvider().currentTimeMillis());
             updatedCategory.id = categoryId;
             appManager.getFacade().updateCategory(updatedCategory, unused -> {
-                categoryName.postValue(newName);
+                categoryName.postValue(sanitizedName);
                 snackbarMessage.postValue(getApplication().getString(R.string.msg_category_updated));
+                editModeFinished.postValue(true);
             });
         });
     }
 
     public void quickLogHabit(int habitId, int durationMinutes, int categoryId) {
+        if (durationMinutes <= 0) {
+            snackbarMessage.setValue(getApplication().getString(R.string.validate_msg_invalid_duration));
+            return;
+        }
+
         appManager.getTaskScheduler().getExecutor().execute(() -> {
             long startTimestamp = appManager.getAppTimeProvider().currentTimeMillis();
             int durationSeconds = durationMinutes * 60;
@@ -70,6 +103,12 @@ public class CategoryDetailViewModel extends AndroidViewModel {
     public LiveData<Map<Integer, Integer>> getCounts() { return counts; }
     public LiveData<String> getSnackbarMessage() { return snackbarMessage; }
     public LiveData<String> getCategoryName() { return categoryName; }
+    public LiveData<String> getNameError() { return nameError; }
+    public LiveData<Boolean> getEditModeFinished() { return editModeFinished; }
     
     public void clearSnackbarMessage() { snackbarMessage.setValue(null); }
+    public void resetEditState() {
+        nameError.setValue(null);
+        editModeFinished.setValue(false);
+    }
 }
