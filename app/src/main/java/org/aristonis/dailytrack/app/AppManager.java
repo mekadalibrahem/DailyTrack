@@ -31,7 +31,7 @@ public class AppManager {
         CategoryRepository categoryRepository = new CategoryRepository(database, taskScheduler);
 
         HabitService habitService = new HabitService(habitRepository, logRepository, this.appTimeProvider);
-        CategoryService categoryService = new CategoryService(categoryRepository);
+        CategoryService categoryService = new CategoryService(categoryRepository, this.appTimeProvider);
 
         this.facade = new DatabaseFacade(habitService, categoryService, this.appTimeProvider);
     }

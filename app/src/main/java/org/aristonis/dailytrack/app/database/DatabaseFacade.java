@@ -1,6 +1,8 @@
 package org.aristonis.dailytrack.app.database;
 
 
+import android.icu.util.TimeZone;
+
 import org.aristonis.dailytrack.app.database.common.ResultCallback;
 import org.aristonis.dailytrack.app.database.entities.Habit;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
@@ -153,8 +155,8 @@ public class DatabaseFacade {
     /**
      * Creates a new category.
      */
-    public void createCategory(String name, String color, long timestamp, ResultCallback<Integer> callback) {
-        categoryService.addCategory(name, color, timestamp, callback);
+    public void createCategory(String name, String color, ResultCallback<Integer> callback) {
+        categoryService.addCategory(name, color, callback);
     }
 
     /**
@@ -184,8 +186,9 @@ public class DatabaseFacade {
     public Map<Integer, Integer> getTodayCountForHabits(List<Habit> habits) {
         if (habits.isEmpty()) return new HashMap<>();
         long now = appTimeProvider.currentTimeMillis();
-        long startOfDay = DateTimeUtils.getStartOfDayMillis(now);
-        long endOfDay = DateTimeUtils.getEndOfDayMillis(now);
+        TimeZone tz = appTimeProvider.getUtcTimeZone();
+        long startOfDay = DateTimeUtils.getStartOfDayMillis(now, tz);
+        long endOfDay = DateTimeUtils.getEndOfDayMillis(now, tz);
         return habitService.getCountMapForPeriod(habits, startOfDay, endOfDay);
     }
 
@@ -194,8 +197,9 @@ public class DatabaseFacade {
      */
     public int getCountForHabitToday(int habitId) {
         long now = appTimeProvider.currentTimeMillis();
-        long startOfDay = DateTimeUtils.getStartOfDayMillis(now);
-        long endOfDay = DateTimeUtils.getEndOfDayMillis(now);
+        TimeZone tz = appTimeProvider.getUtcTimeZone();
+        long startOfDay = DateTimeUtils.getStartOfDayMillis(now, tz);
+        long endOfDay = DateTimeUtils.getEndOfDayMillis(now, tz);
         return habitService.getCountForPeriod(habitId, startOfDay, endOfDay);
     }
 

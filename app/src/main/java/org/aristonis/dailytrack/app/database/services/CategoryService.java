@@ -3,6 +3,8 @@ package org.aristonis.dailytrack.app.database.services;
 import org.aristonis.dailytrack.app.database.common.ResultCallback;
 import org.aristonis.dailytrack.app.database.entities.HabitCategory;
 import org.aristonis.dailytrack.app.database.repositories.CategoryRepository;
+import org.aristonis.dailytrack.app.utils.date.AppTimeProvider;
+
 import java.util.List;
 
 /**
@@ -11,15 +13,18 @@ import java.util.List;
  */
 public class CategoryService {
     private final CategoryRepository repository;
+    private final AppTimeProvider timeProvider;
 
-    public CategoryService(CategoryRepository repository) {
+    public CategoryService(CategoryRepository repository, AppTimeProvider timeProvider) {
         this.repository = repository;
+        this.timeProvider = timeProvider;
     }
 
     /**
-     * Adds a new category.
+     * Adds a new category with the current timestamp.
      */
-    public void addCategory(String name, String color, long timestamp, ResultCallback<Integer> callback) {
+    public void addCategory(String name, String color, ResultCallback<Integer> callback) {
+        long timestamp = timeProvider.currentTimeMillis();
         repository.addCategory(name, color, timestamp, callback);
     }
 

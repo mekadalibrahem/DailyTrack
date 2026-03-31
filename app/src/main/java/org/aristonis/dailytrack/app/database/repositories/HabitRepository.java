@@ -23,11 +23,12 @@ public class HabitRepository extends BaseRepository {
      * Creates a new habit asynchronously.
      * @param name Name of the habit.
      * @param categoryId ID of the associated category (can be null).
+     * @param createdAt The timestamp when the habit was created.
      * @param callback ResultCallback to receive the ID of the newly created habit.
      */
-    public void create(String name, Integer categoryId, ResultCallback<Integer> callback) {
+    public void create(String name, Integer categoryId, long createdAt, ResultCallback<Integer> callback) {
         executeAsync(() -> {
-            Habit habit = new Habit(name, categoryId);
+            Habit habit = new Habit(name, categoryId, createdAt);
             return (int) dao.insert(habit);
         }, callback);
     }

@@ -34,9 +34,9 @@ public class Habit {
     @ColumnInfo(name = "created_at")
     public long created_at;
 
-    public Habit(@NonNull String name, @Nullable Integer category_id) {
+    public Habit(@NonNull String name, @Nullable Integer category_id, long created_at) {
         this.name = name;
         this.category_id = category_id;
-        this.created_at = System.currentTimeMillis();
+        this.created_at = created_at;
     }
 }

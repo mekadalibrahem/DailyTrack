@@ -6,8 +6,8 @@
 - [done] **Shared ViewModel Optimization**: Refine communication between Fragments and Dialogs using shared Activity-scoped ViewModels.
 
 ## Code Quality & Improvements
-- [ ] **Resource Consolidation**: Move remaining hardcoded strings and dimensions to `res/values/`.
-- [ ] **Date/Time Logic Audit**: Ensure all temporal operations strictly implement/reside in `app.utils.date`.
+- [done] **Resource Consolidation**: Move remaining hardcoded strings and dimensions to `res/values/`.
+- [done] **Date/Time Logic Audit**: Ensure all temporal operations strictly implement/reside in `app.utils.date`.
 - [ ] **View Binding Lifecycle**: Standardize the `null`ing of binding references in `onDestroyView`.
 - [ ] **JavaDoc Documentation**: Add missing Javadoc for classes and public methods as per project rules.
 

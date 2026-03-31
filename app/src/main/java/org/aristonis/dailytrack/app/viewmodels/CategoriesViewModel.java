@@ -76,8 +76,7 @@ public class CategoriesViewModel extends AndroidViewModel {
         if (hasError) return;
 
         appManager.getTaskScheduler().getExecutor().execute(() -> {
-            long timestamp = appManager.getAppTimeProvider().currentTimeMillis();
-            appManager.getFacade().createCategory(sanitizedName, color, timestamp, result -> {
+            appManager.getFacade().createCategory(sanitizedName, color, result -> {
                 if(result.isSuccess()){
                     snackbarMessage.postValue(getApplication().getString(R.string.msg_category_created));
                     shouldDismissDialog.postValue(true);

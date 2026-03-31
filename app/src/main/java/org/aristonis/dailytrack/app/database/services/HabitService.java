@@ -1,5 +1,7 @@
 package org.aristonis.dailytrack.app.database.services;
 
+import android.icu.util.TimeZone;
+
 import org.aristonis.dailytrack.app.database.common.OperationResult;
 import org.aristonis.dailytrack.app.database.common.ResultCallback;
 import org.aristonis.dailytrack.app.database.entities.Habit;
@@ -23,7 +25,7 @@ public class HabitService {
     private final HabitLogRepository logRepository;
     private final AppTimeProvider timeProvider;
 
-    public static final int MAX_DURATION_SECONDS = 86400; // 24 hours
+    public static final int MAX_DURATION_SECONDS = DateTimeUtils.SECONDS_PER_DAY;
 
     public HabitService(HabitRepository habitRepository, HabitLogRepository logRepository, AppTimeProvider appTimeProvider) {
         this.habitRepository = habitRepository;
@@ -35,14 +37,14 @@ public class HabitService {
      * Creates a new habit without a category.
      */
     public void create(String name, ResultCallback<Integer> callback) {
-        habitRepository.create(name, null, callback);
+        habitRepository.create(name, null, timeProvider.currentTimeMillis(), callback);
     }
 
     /**
      * Creates a new habit with a specific category.
      */
     public void create(String name, Integer categoryId, ResultCallback<Integer> callback) {
-        habitRepository.create(name, categoryId, callback);
+        habitRepository.create(name, categoryId, timeProvider.currentTimeMillis(), callback);
     }
 
     /**
@@ -158,8 +160,9 @@ public class HabitService {
     public Map<Integer, Long> getTodayDurationMap(List<Habit> habits) {
         if (habits.isEmpty()) return new HashMap<>();
         long now = timeProvider.currentTimeMillis();
-        long startOfDay = DateTimeUtils.getStartOfDayMillis(now);
-        long endOfDay = startOfDay + DateTimeUtils.MILLIS_PER_DAY;
+        TimeZone tz = timeProvider.getUtcTimeZone();
+        long startOfDay = DateTimeUtils.getStartOfDayMillis(now, tz);
+        long endOfDay = DateTimeUtils.getEndOfDayMillis(now, tz);
         return getDurationMapForPeriod(habits, startOfDay, endOfDay);
     }
 
