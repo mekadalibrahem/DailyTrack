@@ -75,9 +75,8 @@ public class HabitFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        // Scoped to activity if we want to share with a dialog, 
-        // but here we use the fragment scope and childFragmentManager for the dialog.
-        viewModel = new ViewModelProvider(this).get(HabitDetailViewModel.class);
+        // Shared with Activity scope to allow communication with Dialogs
+        viewModel = new ViewModelProvider(requireActivity()).get(HabitDetailViewModel.class);
 
         setupUI();
         setupObservers();
@@ -227,7 +226,6 @@ public class HabitFragment extends Fragment {
 
     private void showAddLogDialog() {
         CreateHabitLogDialog dialog = new CreateHabitLogDialog();
-        // Passing the habit ID. We will update the dialog to use the Shared ViewModel
         dialog.show(getChildFragmentManager(), "CreateHabitLogDialog");
     }
 

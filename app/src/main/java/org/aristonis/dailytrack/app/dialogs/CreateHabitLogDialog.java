@@ -24,7 +24,7 @@ import java.util.Objects;
 
 /**
  * BottomSheet for creating a manual habit log entry.
- * Uses shared HabitDetailViewModel from parent Fragment.
+ * Uses shared HabitDetailViewModel from Activity scope.
  */
 public class CreateHabitLogDialog extends BottomSheetDialogFragment {
     private DialogCreateHabitLogBinding binding;
@@ -35,8 +35,8 @@ public class CreateHabitLogDialog extends BottomSheetDialogFragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = DialogCreateHabitLogBinding.inflate(inflater, container, false);
-        // Shared with HabitFragment
-        viewModel = new ViewModelProvider(requireParentFragment()).get(HabitDetailViewModel.class);
+        // Shared with HabitFragment via Activity scope
+        viewModel = new ViewModelProvider(requireActivity()).get(HabitDetailViewModel.class);
         return binding.getRoot();
     }
 

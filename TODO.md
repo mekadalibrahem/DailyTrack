@@ -3,7 +3,7 @@
 ## System Design & Architecture
 - [done] **MVVM Standardization**: Ensure all Fragments strictly follow the MVVM pattern with clean separation of concerns.
 - [done] **Naming Convention Alignment**: Refactor XML IDs and View Binding references to follow the `f_`, `a_`, `d_`, `i_`, `v_` schema.
-- [ ] **Shared ViewModel Optimization**: Refine communication between Fragments and Dialogs using shared Activity-scoped ViewModels.
+- [done] **Shared ViewModel Optimization**: Refine communication between Fragments and Dialogs using shared Activity-scoped ViewModels.
 
 ## Code Quality & Improvements
 - [ ] **Resource Consolidation**: Move remaining hardcoded strings and dimensions to `res/values/`.
