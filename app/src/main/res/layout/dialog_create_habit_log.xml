@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="@dimen/dialog_padding">
 
     <TextView
         android:id="@+id/d_CreateHabitLog_TextView_instruction"
@@ -14,7 +14,7 @@
         android:text="@string/add_log_instruction"
         android:textAppearance="?attr/textAppearanceBodyMedium"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginBottom="@dimen/spacing_normal"/>
 
     <!-- Quick Preset Buttons -->
     <LinearLayout
@@ -23,7 +23,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center"
-        android:layout_marginBottom="16dp">
+        android:layout_marginBottom="@dimen/spacing_normal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/d_CreateHabitLog_MaterialButton_preset15"
@@ -31,7 +31,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginEnd="4dp"
+            android:layout_marginEnd="@dimen/spacing_tiny"
             android:text="@string/_15m"/>
 
         <com.google.android.material.button.MaterialButton
@@ -40,7 +40,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginEnd="4dp"
+            android:layout_marginEnd="@dimen/spacing_tiny"
             android:text="@string/_30m"/>
 
         <com.google.android.material.button.MaterialButton
@@ -56,9 +56,9 @@
     <View
         android:id="@+id/d_CreateHabitLog_View_divider"
         android:layout_width="match_parent"
-        android:layout_height="1dp"
+        android:layout_height="@dimen/divider_height"
         android:background="?attr/colorOutline"
-        android:layout_marginVertical="12dp"/>
+        android:layout_marginVertical="@dimen/spacing_medium"/>
 
     <!-- Custom Time Input -->
     <TextView
@@ -68,7 +68,7 @@
         android:text="@string/or_custom_time"
         android:textAppearance="?attr/textAppearanceLabelSmall"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:layout_marginBottom="8dp"/>
+        android:layout_marginBottom="@dimen/spacing_small"/>
 
     <LinearLayout
         android:id="@+id/d_CreateHabitLog_LinearLayout_customInput"
@@ -83,7 +83,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="@dimen/spacing_small"
             android:hint="@string/hours">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -101,7 +101,7 @@
             android:layout_height="wrap_content"
             android:text="@string/_dots"
             android:textAppearance="?attr/textAppearanceHeadlineMedium"
-            android:layout_marginHorizontal="8dp"/>
+            android:layout_marginHorizontal="@dimen/spacing_small"/>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/d_CreateHabitLog_TextInputLayout_minutes"
@@ -109,7 +109,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="@dimen/spacing_small"
             android:hint="@string/minutes">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -126,7 +126,7 @@
         android:id="@+id/d_CreateHabitLog_TextView_preview"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="@dimen/spacing_normal"
         android:textAppearance="?attr/textAppearanceLabelLarge"
         android:textColor="?attr/colorPrimary"/>
 
@@ -136,14 +136,14 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="end"
-        android:layout_marginTop="24dp">
+        android:layout_marginTop="@dimen/spacing_large">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/d_CreateHabitLog_MaterialButton_cancel"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="@dimen/spacing_small"
             android:text="@string/cancel"/>
 
         <com.google.android.material.button.MaterialButton

@@ -5,10 +5,10 @@
     android:id="@+id/i_Habit_MaterialCardView_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    app:cardCornerRadius="16dp"
+    android:layout_marginBottom="@dimen/spacing_medium"
+    app:cardCornerRadius="@dimen/card_corner_radius"
     app:cardElevation="0dp"
-    app:strokeWidth="1dp"
+    app:strokeWidth="@dimen/stroke_width"
     app:strokeColor="?attr/colorOutlineVariant"
     android:clickable="true"
     android:focusable="true"
@@ -18,7 +18,7 @@
         android:id="@+id/i_Habit_ConstraintLayout_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:padding="@dimen/item_padding">
 
         <TextView
             android:id="@+id/i_Habit_TextView_name"
@@ -36,7 +36,7 @@
             android:id="@+id/i_Habit_TextView_duration"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/spacing_small"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
             app:layout_constraintStart_toStartOf="parent"

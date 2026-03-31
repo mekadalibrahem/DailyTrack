@@ -5,10 +5,10 @@
     android:id="@+id/i_Category_MaterialCardView_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
+    android:layout_marginBottom="@dimen/spacing_medium"
     app:cardElevation="0dp"
-    app:cardCornerRadius="16dp"
-    app:strokeWidth="1dp"
+    app:cardCornerRadius="@dimen/card_corner_radius"
+    app:strokeWidth="@dimen/stroke_width"
     app:strokeColor="?attr/colorOutlineVariant"
     android:clickable="true"
     android:focusable="true"
@@ -19,13 +19,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="16dp"
+        android:padding="@dimen/item_padding"
         android:gravity="center_vertical">
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/i_Category_MaterialCardView_colorIndicator"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="@dimen/icon_size_medium"
+            android:layout_height="@dimen/icon_size_medium"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:cardBackgroundColor="?attr/colorTertiaryContainer"/>
@@ -35,7 +35,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="@dimen/spacing_normal"
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textColor="?attr/colorOnSurface"/>
 

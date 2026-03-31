@@ -6,10 +6,10 @@
     android:id="@+id/i_HabitLog_MaterialCardView_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
-    app:cardCornerRadius="16dp"
+    android:layout_marginBottom="@dimen/spacing_small"
+    app:cardCornerRadius="@dimen/card_corner_radius"
     app:cardElevation="0dp"
-    app:strokeWidth="1dp"
+    app:strokeWidth="@dimen/stroke_width"
     app:strokeColor="?attr/colorOutlineVariant"
     android:clickable="false"
     android:focusable="false">
@@ -19,7 +19,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="12dp"
+        android:padding="@dimen/spacing_medium"
         android:gravity="center_vertical">
 
         <LinearLayout
@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:layout_marginStart="4dp">
+            android:layout_marginStart="@dimen/spacing_tiny">
 
             <TextView
                 android:id="@+id/i_HabitLog_TextView_date"
@@ -51,7 +51,7 @@
             android:id="@+id/i_HabitLog_TextView_duration"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="@dimen/spacing_medium"
             android:textAppearance="?attr/textAppearanceLabelLarge"
             android:textColor="?attr/colorPrimary"
             android:textStyle="bold"
@@ -60,8 +60,8 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/i_HabitLog_MaterialButton_delete"
             style="@style/Widget.Material3.Button.IconButton.Ghost"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="@dimen/icon_size_large"
+            android:layout_height="@dimen/icon_size_large"
             app:icon="@drawable/ic_delete_24"
             app:iconTint="?attr/colorError"
             android:contentDescription="@string/delete"/>

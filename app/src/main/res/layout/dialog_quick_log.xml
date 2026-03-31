@@ -5,22 +5,22 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="@dimen/dialog_padding">
 
     <!-- Bottom Sheet Drag Handle -->
     <View
         android:id="@+id/d_QuickLog_View_dragHandle"
-        android:layout_width="32dp"
-        android:layout_height="4dp"
+        android:layout_width="@dimen/icon_size_medium"
+        android:layout_height="@dimen/spacing_tiny"
         android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="@dimen/spacing_normal"
         android:background="?attr/colorOutlineVariant" />
 
     <TextView
         android:id="@+id/d_QuickLog_TextView_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="@dimen/spacing_small"
         android:text="@string/label_quick_log"
         android:textAppearance="?attr/textAppearanceHeadlineSmall" />
 
@@ -28,7 +28,7 @@
         android:id="@+id/d_QuickLog_TextView_habitName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="24dp"
+        android:layout_marginBottom="@dimen/spacing_large"
         android:textAppearance="?attr/textAppearanceTitleMedium"
         android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -37,7 +37,7 @@
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="@dimen/spacing_normal"
         android:hint="@string/hint_duration_minutes"
         app:suffixText="min"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium">
@@ -55,7 +55,7 @@
         android:id="@+id/d_QuickLog_LinearLayout_actions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="@dimen/spacing_large"
         android:gravity="end"
         android:orientation="horizontal">
 
@@ -71,7 +71,7 @@
             style="@style/Widget.Material3.Button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="@dimen/spacing_small"
             android:text="@string/Save" />
     </LinearLayout>
 </LinearLayout>

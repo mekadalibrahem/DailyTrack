@@ -26,7 +26,7 @@
         android:id="@+id/f_Categories_RecyclerView_list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:padding="16dp"
+        android:padding="@dimen/spacing_normal"
         android:clipToPadding="false"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
 
@@ -42,7 +42,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_margin="24dp"
+        android:layout_margin="@dimen/spacing_large"
         android:contentDescription="@string/add_category"
         app:srcCompat="@drawable/ic_add_24"/>
 
