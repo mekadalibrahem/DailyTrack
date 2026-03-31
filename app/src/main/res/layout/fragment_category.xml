@@ -3,17 +3,19 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/f_CategoryDetail_CoordinatorLayout_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?android:attr/colorBackground">
 
     <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/f_CategoryDetail_AppBarLayout_appbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:liftOnScroll="true">
 
         <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/f_category_toolbar"
+            android:id="@+id/f_CategoryDetail_MaterialToolbar_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:navigationIcon="@drawable/ic_arrow_back_24"
@@ -24,11 +26,13 @@
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/f_CategoryDetail_NestedScrollView_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
+            android:id="@+id/f_CategoryDetail_LinearLayout_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
@@ -36,7 +40,7 @@
 
             <!-- VIEW MODE -->
             <LinearLayout
-                android:id="@+id/f_category_layout_view_mode"
+                android:id="@+id/f_CategoryDetail_LinearLayout_viewMode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
@@ -44,7 +48,7 @@
                 android:layout_marginBottom="16dp">
 
                 <TextView
-                    android:id="@+id/f_category_textView_title"
+                    android:id="@+id/f_CategoryDetail_TextView_nameDisplay"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -54,7 +58,7 @@
                     tools:text="Work"/>
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/f_category_imageButton_edit_toggle"
+                    android:id="@+id/f_CategoryDetail_MaterialButton_editToggle"
                     style="@style/Widget.Material3.Button.IconButton.Ghost"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
@@ -64,7 +68,7 @@
 
             <!-- EDIT MODE -->
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/f_category_layout_edit_name"
+                android:id="@+id/f_CategoryDetail_TextInputLayout_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:visibility="gone"
@@ -73,7 +77,7 @@
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/f_category_editText_category_name"
+                    android:id="@+id/f_CategoryDetail_TextInputEditText_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/category_name"
@@ -81,7 +85,7 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <LinearLayout
-                android:id="@+id/f_category_layout_edit_actions"
+                android:id="@+id/f_CategoryDetail_LinearLayout_editActions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
@@ -89,14 +93,14 @@
                 android:layout_marginBottom="24dp">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/f_category_button_saveChanges"
+                    android:id="@+id/f_CategoryDetail_MaterialButton_save"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/Save"/>
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/f_category_button_cancelChanges"
+                    android:id="@+id/f_CategoryDetail_MaterialButton_cancel"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -105,7 +109,7 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/f_category_textView_durationSummary"
+                android:id="@+id/f_CategoryDetail_TextView_durationSummary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
@@ -114,6 +118,7 @@
                 tools:text="14.5 hours tracked in this category"/>
 
             <TextView
+                android:id="@+id/f_CategoryDetail_TextView_habitsLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
@@ -122,14 +127,14 @@
                 android:textColor="?attr/colorOnSurface"/>
 
             <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/f_category_recycler_categoryHabits"
+                android:id="@+id/f_CategoryDetail_RecyclerView_habits"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false"
                 tools:listitem="@layout/item_habit"/>
 
             <org.aristonis.dailytrack.app.views.EmptyStateView
-                android:id="@+id/f_category_emptyStateView_emptyHabits"
+                android:id="@+id/f_CategoryDetail_EmptyStateView_emptyHabits"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:visibility="gone"

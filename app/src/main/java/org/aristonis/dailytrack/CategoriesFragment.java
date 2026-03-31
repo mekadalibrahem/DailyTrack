@@ -47,16 +47,16 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
     }
 
     private void setupUI() {
-        fragmentBinding.recyclerCategories.setLayoutManager(new LinearLayoutManager(getContext()));
-        fragmentBinding.fabAddCategory.setOnClickListener(v ->  new CreateCategoryDialog().show(getParentFragmentManager(), "CreateCategoryDialog"));
-        fragmentBinding.fCategoriesEmptyStateViewEmptyCategories.setState(
+        fragmentBinding.fCategoriesRecyclerViewList.setLayoutManager(new LinearLayoutManager(getContext()));
+        fragmentBinding.fCategoriesFloatingActionButtonAdd.setOnClickListener(v ->  new CreateCategoryDialog().show(getParentFragmentManager(), "CreateCategoryDialog"));
+        fragmentBinding.fCategoriesEmptyStateViewEmptyState.setState(
                 R.drawable.baseline_category_24,
                 getString(R.string.label_empty_categories),
                 getString(R.string.desc_add_category_prompt)
         );
         
         categoryAdapter = new CategoryAdapter(null, this);
-        fragmentBinding.recyclerCategories.setAdapter(categoryAdapter);
+        fragmentBinding.fCategoriesRecyclerViewList.setAdapter(categoryAdapter);
     }
 
     @SuppressLint("NotifyDataSetChanged")
@@ -92,11 +92,11 @@ public class CategoriesFragment extends Fragment implements CategoryAdapter.OnCa
         if (fragmentBinding == null) return;
         boolean isEmpty = items == null || items.isEmpty();
         if (isEmpty) {
-            fragmentBinding.recyclerCategories.setVisibility(View.GONE);
-            fragmentBinding.fCategoriesEmptyStateViewEmptyCategories.show();
+            fragmentBinding.fCategoriesRecyclerViewList.setVisibility(View.GONE);
+            fragmentBinding.fCategoriesEmptyStateViewEmptyState.show();
         } else {
-            fragmentBinding.recyclerCategories.setVisibility(View.VISIBLE);
-            fragmentBinding.fCategoriesEmptyStateViewEmptyCategories.hide();
+            fragmentBinding.fCategoriesRecyclerViewList.setVisibility(View.VISIBLE);
+            fragmentBinding.fCategoriesEmptyStateViewEmptyState.hide();
         }
     }
 

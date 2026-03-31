@@ -2,6 +2,7 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/i_Habit_MaterialCardView_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
@@ -14,12 +15,13 @@
     android:foreground="?attr/selectableItemBackground">
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/i_Habit_ConstraintLayout_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="16dp">
 
         <TextView
-            android:id="@+id/i_Habit_textView_name"
+            android:id="@+id/i_Habit_TextView_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:textAppearance="?attr/textAppearanceTitleMedium"
@@ -28,21 +30,21 @@
             android:ellipsize="end"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/i_Habit_imageButton_quickLog"/>
+            app:layout_constraintEnd_toStartOf="@+id/i_Habit_MaterialButton_quickLog"/>
 
         <TextView
-            android:id="@+id/i_Habit_textView_duration"
+            android:id="@+id/i_Habit_TextView_duration"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/i_Habit_textView_name"
-            app:layout_constraintEnd_toStartOf="@+id/i_Habit_imageButton_quickLog"/>
+            app:layout_constraintTop_toBottomOf="@id/i_Habit_TextView_name"
+            app:layout_constraintEnd_toStartOf="@+id/i_Habit_MaterialButton_quickLog"/>
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/i_Habit_imageButton_quickLog"
+            android:id="@+id/i_Habit_MaterialButton_quickLog"
             style="?attr/materialIconButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

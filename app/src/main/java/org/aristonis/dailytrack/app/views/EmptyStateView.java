@@ -42,17 +42,17 @@ public class EmptyStateView extends LinearLayout {
      * Set the state with text only.
      */
     public void setState(@NonNull String title, @NonNull String subtitle) {
-        binding.vEmptyStateViewTextTitle.setText(title);
-        binding.vEmptyStateViewTextSubtitle.setText(subtitle);
+        binding.vEmptyStateTextViewTitle.setText(title);
+        binding.vEmptyStateTextViewSubtitle.setText(subtitle);
     }
 
     /**
      * Set the state with icon and text.
      */
     public void setState(@DrawableRes int iconResId, @NonNull String title, @NonNull String subtitle) {
-        binding.vEmptyStateViewImageIcon.setImageResource(iconResId);
-        binding.vEmptyStateViewTextTitle.setText(title);
-        binding.vEmptyStateViewTextSubtitle.setText(subtitle);
+        binding.vEmptyStateImageViewIcon.setImageResource(iconResId);
+        binding.vEmptyStateTextViewTitle.setText(title);
+        binding.vEmptyStateTextViewSubtitle.setText(subtitle);
     }
 
     public void show() {

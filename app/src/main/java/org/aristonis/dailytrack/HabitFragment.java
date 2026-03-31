@@ -87,26 +87,26 @@ public class HabitFragment extends Fragment {
 
     private void setupUI() {
         fragmentBinding.fHabitDetailRecyclerViewLogs.setLayoutManager(new LinearLayoutManager(getContext()));
-        fragmentBinding.fHabitDetailToolbar.setNavigationIcon(R.drawable.ic_arrow_back_24);
-        fragmentBinding.fHabitDetailToolbar.setNavigationOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
+        fragmentBinding.fHabitDetailMaterialToolbarToolbar.setNavigationIcon(R.drawable.ic_arrow_back_24);
+        fragmentBinding.fHabitDetailMaterialToolbarToolbar.setNavigationOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
 
-        fragmentBinding.fHabitDetailButtonEditToggle.setOnClickListener(v -> setEditMode(true));
-        fragmentBinding.fHabitDetailButtonCansel.setOnClickListener(v -> {
+        fragmentBinding.fHabitDetailMaterialButtonEditToggle.setOnClickListener(v -> setEditMode(true));
+        fragmentBinding.fHabitDetailMaterialButtonCancel.setOnClickListener(v -> {
             viewModel.resetEditState();
             setEditMode(false);
         });
-        fragmentBinding.fHabitDetailButtonDelete.setOnClickListener(v -> {
+        fragmentBinding.fHabitDetailMaterialButtonDelete.setOnClickListener(v -> {
             Habit h = viewModel.getHabit().getValue();
             if (h != null) viewModel.deleteHabit(h);
         });
-        fragmentBinding.fHabitDetailButtonSave.setOnClickListener(v -> saveAction());
-        fragmentBinding.fHabitDetailButtonAddLog.setOnClickListener(v -> showAddLogDialog());
+        fragmentBinding.fHabitDetailMaterialButtonSave.setOnClickListener(v -> saveAction());
+        fragmentBinding.fHabitDetailMaterialButtonAddLog.setOnClickListener(v -> showAddLogDialog());
 
-        fragmentBinding.fHabitDetailAutoCompleteCategory.setOnItemClickListener((parent, v, position, id) -> {
+        fragmentBinding.fHabitDetailAutoCompleteTextViewCategory.setOnItemClickListener((parent, v, position, id) -> {
             selectedCategoryId = (position < categoryIds.size()) ? categoryIds.get(position) : null;
         });
 
-        fragmentBinding.fHabitEmptyStateViewEmptyLogs.setState(
+        fragmentBinding.fHabitDetailEmptyStateViewEmptyLogs.setState(
                 R.drawable.ic_history_24,
                 getString(R.string.label_no_logs),
                 getString(R.string.desc_add_log_prompt)
@@ -167,22 +167,22 @@ public class HabitFragment extends Fragment {
 
     public void setEditMode(boolean editMode) {
         if (fragmentBinding == null) return;
-        fragmentBinding.fHabitDetailLayoutEditAction.setVisibility(editMode ? View.VISIBLE : View.GONE);
+        fragmentBinding.fHabitDetailLinearLayoutEditAction.setVisibility(editMode ? View.VISIBLE : View.GONE);
         fragmentBinding.fHabitDetailTextInputLayoutName.setVisibility(editMode ? View.VISIBLE : View.GONE);
         fragmentBinding.fHabitDetailTextInputLayoutCategory.setVisibility(editMode ? View.VISIBLE : View.GONE);
-        fragmentBinding.fHabitDetailLayoutViewMode.setVisibility(editMode ? View.GONE : View.VISIBLE);
+        fragmentBinding.fHabitDetailLinearLayoutViewMode.setVisibility(editMode ? View.GONE : View.VISIBLE);
     }
 
     private void bindHabitData(Habit h) {
         if (fragmentBinding == null) return;
-        fragmentBinding.fHabitDetailTextInputName.setText(h.name);
+        fragmentBinding.fHabitDetailTextInputEditTextName.setText(h.name);
         fragmentBinding.fHabitDetailTextViewNameDisplay.setText(h.name);
-        fragmentBinding.fHabitDetailToolbar.setTitle(h.name);
+        fragmentBinding.fHabitDetailMaterialToolbarToolbar.setTitle(h.name);
 
         if (!categoryIds.isEmpty()) {
             int index = categoryIds.indexOf(h.category_id);
             if (index >= 0) {
-                fragmentBinding.fHabitDetailAutoCompleteCategory.setText(categoryNames.get(index), false);
+                fragmentBinding.fHabitDetailAutoCompleteTextViewCategory.setText(categoryNames.get(index), false);
                 selectedCategoryId = h.category_id;
             }
         }
@@ -200,13 +200,13 @@ public class HabitFragment extends Fragment {
         }
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, categoryNames);
-        fragmentBinding.fHabitDetailAutoCompleteCategory.setAdapter(adapter);
+        fragmentBinding.fHabitDetailAutoCompleteTextViewCategory.setAdapter(adapter);
 
         Habit currentHabit = viewModel.getHabit().getValue();
         if (currentHabit != null) {
             int index = categoryIds.indexOf(currentHabit.category_id);
             if (index >= 0) {
-                fragmentBinding.fHabitDetailAutoCompleteCategory.setText(categoryNames.get(index), false);
+                fragmentBinding.fHabitDetailAutoCompleteTextViewCategory.setText(categoryNames.get(index), false);
                 selectedCategoryId = currentHabit.category_id;
             }
         }
@@ -214,7 +214,7 @@ public class HabitFragment extends Fragment {
 
     private void saveAction() {
         if (fragmentBinding == null) return;
-        String newName = Objects.requireNonNull(fragmentBinding.fHabitDetailTextInputName.getText()).toString();
+        String newName = Objects.requireNonNull(fragmentBinding.fHabitDetailTextInputEditTextName.getText()).toString();
 
         Habit h = viewModel.getHabit().getValue();
         if (h != null) {
@@ -235,9 +235,9 @@ public class HabitFragment extends Fragment {
         fragmentBinding.fHabitDetailChipGroupPeriod.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) return;
             int checkedId = checkedIds.get(0);
-            if (checkedId == R.id.f_HabitDetail_chip_today) currentPeriodType = PeriodType.TODAY;
-            else if (checkedId == R.id.f_HabitDetail_chip_week) currentPeriodType = PeriodType.WEEK;
-            else if (checkedId == R.id.f_HabitDetail_chip_month) currentPeriodType = PeriodType.MONTH;
+            if (checkedId == R.id.f_HabitDetail_Chip_today) currentPeriodType = PeriodType.TODAY;
+            else if (checkedId == R.id.f_HabitDetail_Chip_week) currentPeriodType = PeriodType.WEEK;
+            else if (checkedId == R.id.f_HabitDetail_Chip_month) currentPeriodType = PeriodType.MONTH;
             else currentPeriodType = PeriodType.YEAR;
 
             viewModel.refreshStats(habitId, currentPeriodType);
@@ -248,8 +248,8 @@ public class HabitFragment extends Fragment {
         if (fragmentBinding == null) return;
         boolean isEmpty = items == null || items.isEmpty();
         fragmentBinding.fHabitDetailRecyclerViewLogs.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
-        if (isEmpty) fragmentBinding.fHabitEmptyStateViewEmptyLogs.show();
-        else fragmentBinding.fHabitEmptyStateViewEmptyLogs.hide();
+        if (isEmpty) fragmentBinding.fHabitDetailEmptyStateViewEmptyLogs.show();
+        else fragmentBinding.fHabitDetailEmptyStateViewEmptyLogs.hide();
     }
 
     @Override

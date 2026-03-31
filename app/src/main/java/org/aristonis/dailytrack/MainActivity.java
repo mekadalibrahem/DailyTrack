@@ -27,7 +27,7 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         activityBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(activityBinding.getRoot());
-        ViewCompat.setOnApplyWindowInsetsListener(activityBinding.main, (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(activityBinding.aMainConstraintLayoutRoot, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
@@ -35,14 +35,14 @@ public class MainActivity extends AppCompatActivity {
 
         AppManager appManager = AppManager.getInstance(getApplicationContext());
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
-                .findFragmentById(activityBinding.fragmentContainer.getId());
+                .findFragmentById(activityBinding.aMainFragmentContainerViewNavHost.getId());
 
         if (navHostFragment == null) return;
 
         NavController navController = navHostFragment.getNavController();
 
 
-            activityBinding.bottomNavigation.setOnItemSelectedListener(item -> {
+            activityBinding.aMainBottomNavigationViewNav.setOnItemSelectedListener(item -> {
                 int itemId = item.getItemId();
                 NavOptions navOptions = new NavOptions.Builder()
                         .setPopUpTo(R.id.f_Habits, false)
@@ -61,7 +61,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onSupportNavigateUp() {
         NavController navController = ((NavHostFragment) Objects.requireNonNull(getSupportFragmentManager()
-                .findFragmentById(activityBinding.fragmentContainer.getId()))).getNavController();
+                .findFragmentById(activityBinding.aMainFragmentContainerViewNavHost.getId()))).getNavController();
         AppBarConfiguration appBarConfiguration = new AppBarConfiguration.Builder(
                 R.id.f_Categories, R.id.f_Habits).build();
         return NavigationUI.navigateUp(navController, appBarConfiguration) || super.onSupportNavigateUp();

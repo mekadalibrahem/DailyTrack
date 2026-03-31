@@ -2,17 +2,19 @@
 <androidx.coordinatorlayout.widget.CoordinatorLayout 
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/f_Categories_CoordinatorLayout_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?android:attr/colorBackground">
 
     <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/f_Categories_AppBarLayout_appbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:liftOnScroll="true">
 
         <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/f_categories_toolbar"
+            android:id="@+id/f_Categories_MaterialToolbar_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:title="@string/categories"
@@ -21,7 +23,7 @@
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recycler_categories"
+        android:id="@+id/f_Categories_RecyclerView_list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:padding="16dp"
@@ -29,14 +31,14 @@
         app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
 
     <org.aristonis.dailytrack.app.views.EmptyStateView
-        android:id="@+id/f_categories_emptyStateView_emptyCategories"
+        android:id="@+id/f_Categories_EmptyStateView_emptyState"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:visibility="gone" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fab_add_category"
+        android:id="@+id/f_Categories_FloatingActionButton_add"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"

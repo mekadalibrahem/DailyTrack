@@ -85,26 +85,26 @@ public class CategoryFragment extends Fragment implements HabitAdapter.OnHabitCl
     }
 
     private void setupUI() {
-        fragmentBinding.fCategoryToolbar.setNavigationIcon(R.drawable.ic_arrow_back_24);
-        fragmentBinding.fCategoryToolbar.setNavigationOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
+        fragmentBinding.fCategoryDetailMaterialToolbarToolbar.setNavigationIcon(R.drawable.ic_arrow_back_24);
+        fragmentBinding.fCategoryDetailMaterialToolbarToolbar.setNavigationOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
 
-        fragmentBinding.fCategoryRecyclerCategoryHabits.setLayoutManager(new LinearLayoutManager(getContext()));
+        fragmentBinding.fCategoryDetailRecyclerViewHabits.setLayoutManager(new LinearLayoutManager(getContext()));
         habitAdapter = new HabitAdapter(null, this);
-        fragmentBinding.fCategoryRecyclerCategoryHabits.setAdapter(habitAdapter);
+        fragmentBinding.fCategoryDetailRecyclerViewHabits.setAdapter(habitAdapter);
 
-        fragmentBinding.fCategoryEmptyStateViewEmptyHabits.setState(
+        fragmentBinding.fCategoryDetailEmptyStateViewEmptyHabits.setState(
                 R.drawable.ic_habit_24,
                 getString(R.string.label_category_empty_habits),
                 getString(R.string.desc_add_category_habit_prompt)
         );
 
-        fragmentBinding.fCategoryImageButtonEditToggle.setOnClickListener(v -> setEditMode(true));
-        fragmentBinding.fCategoryButtonCancelChanges.setOnClickListener(v -> {
+        fragmentBinding.fCategoryDetailMaterialButtonEditToggle.setOnClickListener(v -> setEditMode(true));
+        fragmentBinding.fCategoryDetailMaterialButtonCancel.setOnClickListener(v -> {
             viewModel.resetEditState();
             setEditMode(false);
         });
-        fragmentBinding.fCategoryButtonSaveChanges.setOnClickListener(v -> {
-            String newName = Objects.requireNonNull(fragmentBinding.fCategoryEditTextCategoryName.getText()).toString().trim();
+        fragmentBinding.fCategoryDetailMaterialButtonSave.setOnClickListener(v -> {
+            String newName = Objects.requireNonNull(fragmentBinding.fCategoryDetailTextInputEditTextName.getText()).toString().trim();
             viewModel.updateCategory(categoryId, newName, categoryColor);
         });
     }
@@ -113,9 +113,9 @@ public class CategoryFragment extends Fragment implements HabitAdapter.OnHabitCl
     private void setupObservers() {
         viewModel.getCategoryName().observe(getViewLifecycleOwner(), name -> {
             categoryName = name;
-            fragmentBinding.fCategoryTextViewTitle.setText(name);
-            fragmentBinding.fCategoryEditTextCategoryName.setText(name);
-            fragmentBinding.fCategoryToolbar.setTitle(name);
+            fragmentBinding.fCategoryDetailTextViewNameDisplay.setText(name);
+            fragmentBinding.fCategoryDetailTextInputEditTextName.setText(name);
+            fragmentBinding.fCategoryDetailMaterialToolbarToolbar.setTitle(name);
         });
 
         viewModel.getHabits().observe(getViewLifecycleOwner(), habits -> {
@@ -123,7 +123,7 @@ public class CategoryFragment extends Fragment implements HabitAdapter.OnHabitCl
             habitAdapter.notifyDataSetChanged();
             updateEmptyState(habits);
             
-            fragmentBinding.fCategoryTextViewDurationSummary.setText(
+            fragmentBinding.fCategoryDetailTextViewDurationSummary.setText(
                     habits.isEmpty() ? getString(R.string.msg_habits_empty) : habits.size() + " " + getString(R.string.Habits)
             );
         });
@@ -162,18 +162,18 @@ public class CategoryFragment extends Fragment implements HabitAdapter.OnHabitCl
 
     private void setEditMode(boolean editMode) {
         if (fragmentBinding == null) return;
-        fragmentBinding.fCategoryLayoutViewMode.setVisibility(editMode ? View.GONE : View.VISIBLE);
-        fragmentBinding.fCategoryLayoutEditName.setVisibility(editMode ? View.VISIBLE : View.GONE);
-        fragmentBinding.fCategoryLayoutEditActions.setVisibility(editMode ? View.VISIBLE : View.GONE);
-        if (editMode) fragmentBinding.fCategoryEditTextCategoryName.requestFocus();
+        fragmentBinding.fCategoryDetailLinearLayoutViewMode.setVisibility(editMode ? View.GONE : View.VISIBLE);
+        fragmentBinding.fCategoryDetailTextInputLayoutName.setVisibility(editMode ? View.VISIBLE : View.GONE);
+        fragmentBinding.fCategoryDetailLinearLayoutEditActions.setVisibility(editMode ? View.VISIBLE : View.GONE);
+        if (editMode) fragmentBinding.fCategoryDetailTextInputEditTextName.requestFocus();
     }
 
     private void updateEmptyState(List<Habit> items) {
         if (fragmentBinding == null) return;
         boolean isEmpty = items == null || items.isEmpty();
-        fragmentBinding.fCategoryRecyclerCategoryHabits.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
-        if (isEmpty) fragmentBinding.fCategoryEmptyStateViewEmptyHabits.show();
-        else fragmentBinding.fCategoryEmptyStateViewEmptyHabits.hide();
+        fragmentBinding.fCategoryDetailRecyclerViewHabits.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        if (isEmpty) fragmentBinding.fCategoryDetailEmptyStateViewEmptyHabits.show();
+        else fragmentBinding.fCategoryDetailEmptyStateViewEmptyHabits.hide();
     }
 
     @Override

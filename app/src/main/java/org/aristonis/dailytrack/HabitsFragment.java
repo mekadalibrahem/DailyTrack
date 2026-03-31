@@ -65,8 +65,8 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
     }
 
     private void bindViews() {
-        fragmentBinding.fHabitsFabAdd.setOnClickListener(v -> new CreateHabitDialog().show(getParentFragmentManager(), "CreateHabitDialog"));
-        fragmentBinding.fHabitsViewEmptyState.setState(
+        fragmentBinding.fHabitsFloatingActionButtonAdd.setOnClickListener(v -> new CreateHabitDialog().show(getParentFragmentManager(), "CreateHabitDialog"));
+        fragmentBinding.fHabitsEmptyStateViewEmptyState.setState(
                 R.drawable.ic_habit_24,
                 getString(R.string.label_no_habits),
                 getString(R.string.desc_create_habit_prompt)
@@ -75,8 +75,8 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
 
     private void setupRecyclerView() {
         adapter = new HabitAdapter(null, this);
-        fragmentBinding.fHabitsRecyclerViewHabits.setLayoutManager(new LinearLayoutManager(getContext()));
-        fragmentBinding.fHabitsRecyclerViewHabits.setAdapter(adapter);
+        fragmentBinding.fHabitsRecyclerViewList.setLayoutManager(new LinearLayoutManager(getContext()));
+        fragmentBinding.fHabitsRecyclerViewList.setAdapter(adapter);
     }
 
     @SuppressLint("NotifyDataSetChanged")
@@ -126,8 +126,8 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         categoryNames.add(getString(R.string.uncategorized));
         categoryIds.add(-1);
 
-        if (fragmentBinding.fHabitsAutoCompleteFilter.getAdapter() != null) {
-            ((ArrayAdapter<?>) fragmentBinding.fHabitsAutoCompleteFilter.getAdapter()).notifyDataSetChanged();
+        if (fragmentBinding.fHabitsAutoCompleteTextViewFilter.getAdapter() != null) {
+            ((ArrayAdapter<?>) fragmentBinding.fHabitsAutoCompleteTextViewFilter.getAdapter()).notifyDataSetChanged();
         }
     }
 
@@ -142,10 +142,10 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
                 android.R.layout.simple_dropdown_item_1line,
                 categoryNames
         );
-        fragmentBinding.fHabitsAutoCompleteFilter.setAdapter(dropdownAdapter);
-        fragmentBinding.fHabitsAutoCompleteFilter.setText(getString(R.string.all), false);
+        fragmentBinding.fHabitsAutoCompleteTextViewFilter.setAdapter(dropdownAdapter);
+        fragmentBinding.fHabitsAutoCompleteTextViewFilter.setText(getString(R.string.all), false);
 
-        fragmentBinding.fHabitsAutoCompleteFilter.setOnItemClickListener((parent, view, position, id) -> {
+        fragmentBinding.fHabitsAutoCompleteTextViewFilter.setOnItemClickListener((parent, view, position, id) -> {
             selectedCategoryId = categoryIds.get(position);
             filterAndSubmitList();
         });
@@ -179,11 +179,11 @@ public class HabitsFragment extends Fragment implements HabitAdapter.OnHabitClic
         if (fragmentBinding == null) return;
         boolean isEmpty = habits == null || habits.isEmpty();
         if (isEmpty) {
-            fragmentBinding.fHabitsRecyclerViewHabits.setVisibility(View.GONE);
-            fragmentBinding.fHabitsViewEmptyState.show();
+            fragmentBinding.fHabitsRecyclerViewList.setVisibility(View.GONE);
+            fragmentBinding.fHabitsEmptyStateViewEmptyState.show();
         } else {
-            fragmentBinding.fHabitsRecyclerViewHabits.setVisibility(View.VISIBLE);
-            fragmentBinding.fHabitsViewEmptyState.hide();
+            fragmentBinding.fHabitsRecyclerViewList.setVisibility(View.VISIBLE);
+            fragmentBinding.fHabitsEmptyStateViewEmptyState.hide();
         }
     }
 

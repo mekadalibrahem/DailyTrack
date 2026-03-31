@@ -51,7 +51,7 @@ public class CreateHabitDialog extends BottomSheetDialogFragment {
     }
     private void setupObservers(){
         viewModel.getNameError().observe(getViewLifecycleOwner(), error -> {
-            binding.dCreateHabitTextInputLayoutHabitName.setError(error);
+            binding.dCreateHabitTextInputLayoutName.setError(error);
         });
         viewModel.getShouldDismissDialog().observe(getViewLifecycleOwner(), dismiss -> {
             if(dismiss){
@@ -68,10 +68,10 @@ public class CreateHabitDialog extends BottomSheetDialogFragment {
     }
 
     private void setupUI() {
-        binding.dCreateHabitAutoCompleteCategory.setOnItemClickListener((parent, view, position, id) -> selectedCategoryId = (position == 0) ? null : categoryIds.get(position));
+        binding.dCreateHabitAutoCompleteTextViewCategory.setOnItemClickListener((parent, view, position, id) -> selectedCategoryId = (position == 0) ? null : categoryIds.get(position));
 
         binding.dCreateHabitMaterialButtonSave.setOnClickListener(v -> {
-            String name = binding.dCreateHabitTextInputEditTextHabitName.getText().toString().trim();
+            String name = binding.dCreateHabitTextInputEditTextName.getText().toString().trim();
             viewModel.createHabit(name, selectedCategoryId);
             if (listener != null) {
                 listener.onHabitCreated(name, selectedCategoryId);
@@ -107,7 +107,7 @@ public class CreateHabitDialog extends BottomSheetDialogFragment {
                             android.R.layout.simple_dropdown_item_1line,
                             categoryNames
                     );
-                    binding.dCreateHabitAutoCompleteCategory.setAdapter(adapter);
+                    binding.dCreateHabitAutoCompleteTextViewCategory.setAdapter(adapter);
                 });
             }
         });

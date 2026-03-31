@@ -78,7 +78,7 @@ public class HabitAdapter extends RecyclerView.Adapter<HabitAdapter.ViewHolder> 
             }
         });
 
-        holder.binding.iHabitImageButtonQuickLog.setOnClickListener(v -> {
+        holder.binding.iHabitMaterialButtonQuickLog.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onQuickLogClick(habit);
             }

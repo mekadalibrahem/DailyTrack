@@ -49,9 +49,9 @@ public class CreateHabitLogDialog extends BottomSheetDialogFragment {
     }
 
     private void setupUI() {
-        binding.dCreateHabitLogButtonPreset15.setOnClickListener(x -> setDuration(0, 15));
-        binding.dCreateHabitLogButtonPreset30.setOnClickListener(x -> setDuration(0, 30));
-        binding.dCreateHabitLogButtonPreset60.setOnClickListener(x -> setDuration(1, 0));
+        binding.dCreateHabitLogMaterialButtonPreset15.setOnClickListener(x -> setDuration(0, 15));
+        binding.dCreateHabitLogMaterialButtonPreset30.setOnClickListener(x -> setDuration(0, 30));
+        binding.dCreateHabitLogMaterialButtonPreset60.setOnClickListener(x -> setDuration(1, 0));
 
         TextWatcher previewWatcher = new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -59,19 +59,19 @@ public class CreateHabitLogDialog extends BottomSheetDialogFragment {
             @Override public void afterTextChanged(Editable s) { updatePreview(); }
         };
 
-        binding.dCreateHabitLogTextInputHours.addTextChangedListener(previewWatcher);
-        binding.dCreateHabitLogTextInputMinutes.addTextChangedListener(previewWatcher);
+        binding.dCreateHabitLogTextInputEditTextHours.addTextChangedListener(previewWatcher);
+        binding.dCreateHabitLogTextInputEditTextMinutes.addTextChangedListener(previewWatcher);
 
-        binding.dCreateHabitLogButtonSave.setOnClickListener(v -> {
+        binding.dCreateHabitLogMaterialButtonSave.setOnClickListener(v -> {
             Habit h = viewModel.getHabit().getValue();
             if (h != null) {
-                String hours = Objects.requireNonNull(binding.dCreateHabitLogTextInputHours.getText()).toString();
-                String minutes = Objects.requireNonNull(binding.dCreateHabitLogTextInputMinutes.getText()).toString();
+                String hours = Objects.requireNonNull(binding.dCreateHabitLogTextInputEditTextHours.getText()).toString();
+                String minutes = Objects.requireNonNull(binding.dCreateHabitLogTextInputEditTextMinutes.getText()).toString();
                 viewModel.validateAndAddLog(h.id, hours, minutes, PeriodType.TODAY);
             }
         });
 
-        binding.dCreateHabitLogButtonCancel.setOnClickListener(v -> dismiss());
+        binding.dCreateHabitLogMaterialButtonCancel.setOnClickListener(v -> dismiss());
     }
 
     private void setupObservers() {
@@ -91,14 +91,14 @@ public class CreateHabitLogDialog extends BottomSheetDialogFragment {
     }
 
     private void setDuration(int hours, int minutes) {
-        binding.dCreateHabitLogTextInputHours.setText(String.valueOf(hours));
-        binding.dCreateHabitLogTextInputMinutes.setText(String.valueOf(minutes));
+        binding.dCreateHabitLogTextInputEditTextHours.setText(String.valueOf(hours));
+        binding.dCreateHabitLogTextInputEditTextMinutes.setText(String.valueOf(minutes));
         updatePreview();
     }
 
     private void updatePreview() {
-        String hStr = Objects.requireNonNull(binding.dCreateHabitLogTextInputHours.getText()).toString().trim();
-        String mStr = Objects.requireNonNull(binding.dCreateHabitLogTextInputMinutes.getText()).toString().trim();
+        String hStr = Objects.requireNonNull(binding.dCreateHabitLogTextInputEditTextHours.getText()).toString().trim();
+        String mStr = Objects.requireNonNull(binding.dCreateHabitLogTextInputEditTextMinutes.getText()).toString().trim();
         
         try {
             int h = hStr.isEmpty() ? 0 : Integer.parseInt(hStr);

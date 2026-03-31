@@ -2,6 +2,7 @@
 <com.google.android.material.card.MaterialCardView 
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/i_Category_MaterialCardView_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
@@ -14,6 +15,7 @@
     android:foreground="?attr/selectableItemBackground">
 
     <LinearLayout
+        android:id="@+id/i_Category_LinearLayout_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
@@ -21,7 +23,7 @@
         android:gravity="center_vertical">
 
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_color_indicator"
+            android:id="@+id/i_Category_MaterialCardView_colorIndicator"
             android:layout_width="32dp"
             android:layout_height="32dp"
             app:cardCornerRadius="16dp"
@@ -29,7 +31,7 @@
             app:cardBackgroundColor="?attr/colorTertiaryContainer"/>
 
         <TextView
-            android:id="@+id/text_category_name"
+            android:id="@+id/i_Category_TextView_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"

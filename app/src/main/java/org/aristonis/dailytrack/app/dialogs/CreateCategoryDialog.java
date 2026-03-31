@@ -59,14 +59,14 @@ public class CreateCategoryDialog extends BottomSheetDialogFragment {
 
         final int[] colorIndex = {0};
 
-        binding.dCreateCategoryButtonColorPicker.setOnClickListener(v -> {
+        binding.dCreateCategoryMaterialButtonColorPicker.setOnClickListener(v -> {
             colorIndex[0] = (colorIndex[0] + 1) % colorPalette.length;
             selectedColor = String.format("#%06X", (0xFFFFFF & colorPalette[colorIndex[0]]));
             binding.dCreateCategoryViewColorPreview.setBackgroundColor(colorPalette[colorIndex[0]]);
         });
 
         binding.dCreateCategoryMaterialButtonSave.setOnClickListener(v -> {
-            String name = binding.dCreateCategoryEditCategoryName.getText().toString().trim();
+            String name = binding.dCreateCategoryTextInputEditTextName.getText().toString().trim();
             viewModel.createCategory(name, selectedColor);
         });
 
@@ -75,7 +75,7 @@ public class CreateCategoryDialog extends BottomSheetDialogFragment {
 
     private void setupObservers() {
         viewModel.getNameError().observe(getViewLifecycleOwner(), error -> {
-            binding.dCreateCategoryLayoutCategoryName.setError(error);
+            binding.dCreateCategoryTextInputLayoutName.setError(error);
         });
 
         viewModel.getColorError().observe(getViewLifecycleOwner(), error -> {

@@ -3,17 +3,19 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/f_HabitDetail_CoordinatorLayout_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?android:attr/colorBackground">
 
     <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/f_HabitDetail_AppBarLayout_appbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:liftOnScroll="true">
 
         <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/f_HabitDetail_toolbar"
+            android:id="@+id/f_HabitDetail_MaterialToolbar_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:navigationIcon="@drawable/ic_arrow_back_24"
@@ -24,11 +26,13 @@
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/f_HabitDetail_NestedScrollView_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
+            android:id="@+id/f_HabitDetail_LinearLayout_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
@@ -36,7 +40,7 @@
 
             <!-- VIEW MODE HEADER -->
             <LinearLayout
-                android:id="@+id/f_HabitDetail_layout_viewMode"
+                android:id="@+id/f_HabitDetail_LinearLayout_viewMode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
@@ -44,7 +48,7 @@
                 android:layout_marginBottom="16dp">
                 
                 <TextView
-                    android:id="@+id/f_HabitDetail_textView_name_display"
+                    android:id="@+id/f_HabitDetail_TextView_nameDisplay"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -54,7 +58,7 @@
                     tools:text="Reading"/>
                 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/f_HabitDetail_button_edit_toggle"
+                    android:id="@+id/f_HabitDetail_MaterialButton_editToggle"
                     style="@style/Widget.Material3.Button.IconButton.Ghost"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
@@ -64,7 +68,7 @@
 
             <!-- EDIT MODE FIELDS -->
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/f_HabitDetail_textInputLayout_name"
+                android:id="@+id/f_HabitDetail_TextInputLayout_name"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -74,14 +78,14 @@
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/f_HabitDetail_textInput_name"
+                    android:id="@+id/f_HabitDetail_TextInputEditText_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textCapSentences"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/f_HabitDetail_textInputLayout_category"
+                android:id="@+id/f_HabitDetail_TextInputLayout_category"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -91,14 +95,14 @@
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium">
 
                 <AutoCompleteTextView
-                    android:id="@+id/f_HabitDetail_autoComplete_category"
+                    android:id="@+id/f_HabitDetail_AutoCompleteTextView_category"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="none"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <LinearLayout
-                android:id="@+id/f_HabitDetail_layout_editAction"
+                android:id="@+id/f_HabitDetail_LinearLayout_editAction"
                 android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -106,7 +110,7 @@
                 android:layout_marginBottom="24dp">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/f_HabitDetail_button_save"
+                    android:id="@+id/f_HabitDetail_MaterialButton_save"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1.5"
@@ -114,7 +118,7 @@
                     android:text="@string/Save"/>
                 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/f_HabitDetail_button_delete"
+                    android:id="@+id/f_HabitDetail_MaterialButton_delete"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -124,7 +128,7 @@
                     android:textColor="?attr/colorError"/>
                 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/f_HabitDetail_button_cansel"
+                    android:id="@+id/f_HabitDetail_MaterialButton_cancel"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -133,6 +137,7 @@
 
             <!-- STATS CARD -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/f_HabitDetail_MaterialCardView_stats"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardCornerRadius="24dp"
@@ -141,33 +146,34 @@
                 android:layout_marginBottom="24dp">
 
                 <LinearLayout
+                    android:id="@+id/f_HabitDetail_LinearLayout_statsContent"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="20dp">
 
                     <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/f_HabitDetail_chipGroup_period"
+                        android:id="@+id/f_HabitDetail_ChipGroup_period"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         app:selectionRequired="true"
                         app:singleSelection="true">
 
                         <com.google.android.material.chip.Chip
-                            android:id="@+id/f_HabitDetail_chip_today"
+                            android:id="@+id/f_HabitDetail_Chip_today"
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/Today"
                             android:checked="true"/>
                         <com.google.android.material.chip.Chip
-                            android:id="@+id/f_HabitDetail_chip_week"
+                            android:id="@+id/f_HabitDetail_Chip_week"
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/Week"/>
                         <com.google.android.material.chip.Chip
-                            android:id="@+id/f_HabitDetail_chip_month"
+                            android:id="@+id/f_HabitDetail_Chip_month"
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -175,7 +181,7 @@
                     </com.google.android.material.chip.ChipGroup>
 
                     <TextView
-                        android:id="@+id/f_HabitDetail_textView_totalDuration"
+                        android:id="@+id/f_HabitDetail_TextView_totalDuration"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
@@ -184,7 +190,7 @@
                         tools:text="2h 15m"/>
                     
                     <TextView
-                        android:id="@+id/f_HabitDetail_textView_totalCount"
+                        android:id="@+id/f_HabitDetail_TextView_totalCount"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
@@ -195,6 +201,7 @@
             </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout
+                android:id="@+id/f_HabitDetail_LinearLayout_logsHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
@@ -202,6 +209,7 @@
                 android:layout_marginBottom="12dp">
                 
                 <TextView
+                    android:id="@+id/f_HabitDetail_TextView_logsLabel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -210,7 +218,7 @@
                     android:textColor="?attr/colorOnSurface"/>
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/f_HabitDetail_button_addLog"
+                    android:id="@+id/f_HabitDetail_MaterialButton_addLog"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -220,14 +228,14 @@
             </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/f_HabitDetail_recyclerView_logs"
+                android:id="@+id/f_HabitDetail_RecyclerView_logs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false"
                 tools:listitem="@layout/item_habit_log"/>
 
             <org.aristonis.dailytrack.app.views.EmptyStateView
-                android:id="@+id/f_Habit_emptyStateView_emptyLogs"
+                android:id="@+id/f_HabitDetail_EmptyStateView_emptyLogs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:visibility="gone"

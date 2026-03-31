@@ -3,6 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/i_HabitLog_MaterialCardView_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
@@ -14,6 +15,7 @@
     android:focusable="false">
 
     <LinearLayout
+        android:id="@+id/i_HabitLog_LinearLayout_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
@@ -21,6 +23,7 @@
         android:gravity="center_vertical">
 
         <LinearLayout
+            android:id="@+id/i_HabitLog_LinearLayout_details"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -28,7 +31,7 @@
             android:layout_marginStart="4dp">
 
             <TextView
-                android:id="@+id/i_HabitLog_textView_date"
+                android:id="@+id/i_HabitLog_TextView_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="?attr/textAppearanceTitleSmall"
@@ -36,7 +39,7 @@
                 tools:text="Oct 24, 2023"/>
 
             <TextView
-                android:id="@+id/i_HabitLog_textView_startTime"
+                android:id="@+id/i_HabitLog_TextView_startTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="?attr/textAppearanceBodySmall"
@@ -45,7 +48,7 @@
         </LinearLayout>
 
         <TextView
-            android:id="@+id/i_HabitLog_textView_duration"
+            android:id="@+id/i_HabitLog_TextView_duration"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="12dp"
@@ -55,7 +58,7 @@
             tools:text="45m"/>
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/i_HabitLog_button_delete"
+            android:id="@+id/i_HabitLog_MaterialButton_delete"
             style="@style/Widget.Material3.Button.IconButton.Ghost"
             android:layout_width="48dp"
             android:layout_height="48dp"

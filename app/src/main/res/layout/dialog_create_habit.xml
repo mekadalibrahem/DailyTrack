@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/d_CreateHabit_LinearLayout_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -8,6 +9,7 @@
 
     <!-- Bottom Sheet Drag Handle -->
     <View
+        android:id="@+id/d_CreateHabit_View_dragHandle"
         android:layout_width="32dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
@@ -23,7 +25,7 @@
         android:textAppearance="?attr/textAppearanceHeadlineSmall" />
 
     <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/d_createHabit_textInputLayout_habitName"
+        android:id="@+id/d_CreateHabit_TextInputLayout_name"
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -32,7 +34,7 @@
         app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium">
 
         <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/d_createHabit_textInputEditText_habitName"
+            android:id="@+id/d_CreateHabit_TextInputEditText_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="textCapSentences"
@@ -40,7 +42,7 @@
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/d_createHabit_textInputLayout_category"
+        android:id="@+id/d_CreateHabit_TextInputLayout_category"
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -48,7 +50,7 @@
         app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium">
 
         <AutoCompleteTextView
-            android:id="@+id/d_createHabit_autoComplete_category"
+            android:id="@+id/d_CreateHabit_AutoCompleteTextView_category"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/Category"
@@ -57,6 +59,7 @@
 
     <!-- Action Buttons -->
     <LinearLayout
+        android:id="@+id/d_CreateHabit_LinearLayout_actions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"

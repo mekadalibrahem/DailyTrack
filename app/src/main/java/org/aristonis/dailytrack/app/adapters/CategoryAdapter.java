@@ -52,13 +52,13 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         HabitCategory category = categories.get(position);
         Context context = holder.itemView.getContext();
 
-        holder.binding.textCategoryName.setText(category.name);
+        holder.binding.iCategoryTextViewName.setText(category.name);
         try {
-            holder.binding.cardColorIndicator.setCardBackgroundColor(
+            holder.binding.iCategoryMaterialCardViewColorIndicator.setCardBackgroundColor(
                     Color.parseColor(category.color != null ? category.color : "#000000")
             );
         } catch (IllegalArgumentException e) {
-            holder.binding.cardColorIndicator.setCardBackgroundColor(Color.BLACK);
+            holder.binding.iCategoryMaterialCardViewColorIndicator.setCardBackgroundColor(Color.BLACK);
         }
 
         holder.itemView.setOnClickListener(v -> {

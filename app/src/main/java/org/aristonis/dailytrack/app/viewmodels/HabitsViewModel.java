@@ -112,6 +112,7 @@ public class HabitsViewModel extends AndroidViewModel {
             appManager.getFacade().createHabitLog(habitId, startTimestamp, durationSeconds, result -> {
                 if(result.isSuccess()){
                     snackbarMessage.postValue(getApplication().getString(R.string.msg_log_created));
+                    shouldDismissDialog.postValue(true);
                     refreshHabits();
                 }else{
                     DailyLog.e(TAG, "Error quick logging habit", result.getError());

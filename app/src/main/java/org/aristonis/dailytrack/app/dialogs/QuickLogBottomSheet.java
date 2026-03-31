@@ -67,9 +67,9 @@ public class QuickLogBottomSheet extends BottomSheetDialogFragment {
 
     private void setupUI() {
         binding.dQuickLogTextViewHabitName.setText(habitName);
-        binding.dQuickLogButtonCancel.setOnClickListener(v -> dismiss());
+        binding.dQuickLogMaterialButtonCancel.setOnClickListener(v -> dismiss());
 
-        binding.dQuickLogButtonSave.setOnClickListener(v -> {
+        binding.dQuickLogMaterialButtonSave.setOnClickListener(v -> {
             String durationStr = Objects.requireNonNull(binding.dQuickLogTextInputEditTextDuration.getText()).toString().trim();
             try {
                 int durationMinutes = durationStr.isEmpty() ? 0 : Integer.parseInt(durationStr);

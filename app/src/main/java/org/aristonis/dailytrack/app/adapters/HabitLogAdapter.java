@@ -45,7 +45,7 @@ public class HabitLogAdapter extends RecyclerView.Adapter<HabitLogAdapter.ViewHo
         holder.binding.iHabitLogTextViewDate.setText(dateTimeFormater.formatDate(habitLog.start_timestamp));
         holder.binding.iHabitLogTextViewStartTime.setText(dateTimeFormater.formatTime(habitLog.start_timestamp));
         holder.binding.iHabitLogTextViewDuration.setText(dateTimeFormater.formatDuration(habitLog.duration_seconds));
-        holder.binding.iHabitLogButtonDelete.setOnClickListener(v -> {
+        holder.binding.iHabitLogMaterialButtonDelete.setOnClickListener(v -> {
             Context context = holder.itemView.getContext();
             String time = dateTimeFormater.formatTime(habitLog.start_timestamp);
             new MaterialAlertDialogBuilder(context)
